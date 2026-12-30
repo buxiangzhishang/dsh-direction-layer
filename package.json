@@ -1,7 +1,7 @@
 {
   "name": "@local/dsh-direction-layer",
   "version": "0.1.0",
-  "description": "Sparse direction layer for software-engineering work in DeepSeek Harness: direction cards, /direction commands, model tools, audit and action gate.",
+  "description": "Sparse direction control and context governance for DeepSeek Harness: direction cards, direction-aware tombstone forgetting, unified compaction engine, evidence-gated long-term task state, audit and action gate.",
   "license": "MIT",
   "author": "buxiangzhishang",
   "repository": {
