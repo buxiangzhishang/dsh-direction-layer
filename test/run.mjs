@@ -26,6 +26,7 @@ import {
 import {
   detectContextOwner, hasActiveCompaction, openTurnOf, selectForgetRange,
   inspectCompactionLock, planDirectedForget, collectProtectedEvidence, executeForgetRange,
+  shouldRecordForgetDecision,
 } from '../lib/context.js';
 import { classifyStandardPressure, completeRoute, computeTargetLimit, isModelSwitch } from '../lib/compaction-policy.js';
 
@@ -2026,6 +2027,17 @@ async function testV06DirectionAwareForgetAndBrief() {
   const tooBig = planDirectedForget(session, state, { retainTailNodes: 2, thresholdChars: 500000, cacheBlockTokens: 0 });
   ok('v06 below-threshold candidate is blocked with a visible reason and reclaim count',
     tooBig.allow === false && tooBig.reason === 'below_threshold' && tooBig.reclaimChars > 0 && tooBig.requiredChars === 500000);
+  const sampledFirst = shouldRecordForgetDecision(undefined, tooBig, { turn: 1 });
+  const sampledSame = shouldRecordForgetDecision({ reason: 'below_threshold', turn: 1, candidateChars: tooBig.reclaimChars }, tooBig, { turn: 1 });
+  const sampledProgress = shouldRecordForgetDecision(
+    { reason: 'below_threshold', turn: 1, candidateChars: tooBig.reclaimChars },
+    { ...tooBig, reclaimChars: tooBig.reclaimChars + Math.ceil(tooBig.requiredChars * 0.1) },
+    { turn: 1 },
+  );
+  const sampledReason = shouldRecordForgetDecision({ reason: 'no_phase_boundary', turn: 1 }, tooBig, { turn: 1 });
+  const sampledTurn = shouldRecordForgetDecision({ reason: 'below_threshold', turn: 1, candidateChars: tooBig.reclaimChars }, tooBig, { turn: 2 });
+  ok('v06 below-threshold decision sampling records first/progress/reason/turn changes without per-step spam',
+    sampledFirst === true && sampledSame === false && sampledProgress === true && sampledReason === true && sampledTurn === true);
 
   // --- blockers: card not initialized, paused/completed, pending promote/conflict, escalation ---
   const uninit = newState({ sessionId: 's-v06-uninit', mode: 'code_change', goal: 'g', at: 1000 });

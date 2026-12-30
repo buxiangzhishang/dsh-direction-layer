@@ -138,7 +138,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 
 ### 4.4 方向模式：tombstone 优先，摘要兜底
 
-- **pressure**：委托 Host 方向感知控制器（`host.govern`）选择可遗忘范围并执行 tombstone 遗忘；自动触发由 Host 按 `contextForgetThresholdChars` 判断，不由 `thresholdRatio` 决定；没有可释放空间/被保护条件阻塞时不硬删；
+- **pressure（常规自动路径审计名为 `content_threshold`）**：委托 Host 方向感知控制器（`host.govern`）选择可遗忘范围并执行 tombstone 遗忘；自动触发由 Host 按 `contextForgetThresholdChars` 判断，不由 `thresholdRatio` 决定；没有可释放空间/被保护条件阻塞时不硬删。未被执行的自动决策按限流采样写入 `context/forget-decision`（`candidateChars`/`requiredChars`/`reason`/`protectedEvidenceCount`），用于区分“没候选/被保护挡住/差一点触发”；
 - **context-overflow**：先最大化遗忘（`maximize:true`、`thresholdChars:0`）；若仍超过安全线，回退一次摘要事务（前缀检查点）并刷新 canonical brief；
 - **model-switch**：切换模型/窗口前按目标模型窗口压缩：方向模式先尝试 tombstone 最大化；不够则摘要回退；仍不够抛出 `MODEL_SWITCH_COMPACTION_FAILED`；
 - **compactRegion / compactNow**：方向模式走 Host 显式范围遗忘/空闲维护（`runMaintenance` + flush）；`layer_inactive` 时回退父类摘要；
@@ -335,7 +335,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 - **证据边界清楚**：外部输出只能 hypothesis；Promote 要过证据账本；高风险自动 Promote 默认拒绝；`done_ready` 有显式 blocker 列表。
 - **预留感知与缓存感知**：提前在 provider 拒绝前压缩；遗忘批量按缓存块对齐、保留稳定前缀锚点，降低 prefix cache 破坏。
 - **可审计与可回滚**：append-only JSONL、写入失败回滚、事务锁/崩溃恢复、完成绕过审计、UI 时间线、用量统计。
-- **零依赖、边缘可复现**：纯 Node 内置模块；388 项 mock 断言 + 真实运行时 engine smoke + 8 个任务验证；无构建链。
+- **零依赖、边缘可复现**：纯 Node 内置模块；389 项 mock 断言 + 真实运行时 engine smoke + 8 个任务验证；无构建链。
 - **可扩展的研究底座**：A 层诊断脚本、P1 预注册方案、配对 A/B harness、自预填 pilot，所有结论都带可复现实验和边界说明。
 
 ## 十一、缺点与已知限制
@@ -355,16 +355,16 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 
 ## 十二、实验证据与诚实结论
 
-- **自动化测试**：`node test/run.mjs` → **388 checks passed**（22 个测试组；新增 12 项 artifact 生命周期/复活/旧状态迁移/GC）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 tasks)**；Electron Node 下 `test/engine-smoke.mjs` → **8 checks passed**（含 `direction-noforget` 的 overflow 摘要兜底回归）。
+- **自动化测试**：`node test/run.mjs` → **389 checks passed**（22 个测试组；新增 12 项 artifact 生命周期/复活/旧状态迁移/GC + 1 项 below-threshold 采样）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 tasks)**；Electron Node 下 `test/engine-smoke.mjs` → **8 checks passed**（含 `direction-noforget` 的 overflow 摘要兜底回归）。
 - **配对 A/B（2026-12-29，8 个单文件 JS 任务 × 2 重复 × 3 组 = 48 runs）**：
   - A 基线 15/16，B1 仅方向层 16/16，B2 方向层+外部 15/16；成功率差异均无统计证据（McNemar p=1）；
   - token 中位配对比值 B1/A 2.047、B2/A 2.237；耗时约 1.95×/1.94×；
   - B2 外部调用 16/16 成功、17,823 tokens，约占 B2 全部 16 个 run 主模型 token 总量（4,288,843）的 0.416%；
   - 结论：当前任务集过易（天花板）、方向层成本明显；不能据此断言长程任务无价值，也不能宣称普遍提升。
 - **自预填 pilot（`experiments/self-prefill`）**：研究任务 baseline 97.2%，positive 100%（仅差 1 题，无法检验）；文学盲评 neutral 8.49 > scaffold 8.17 > positive 7.99（n=8/arm，同模型盲评，仅方向信号）。空泛正向自我暗示没有可靠收益。
-- **A 层诊断**：`scripts/field-diagnostics.mjs` 在真实方向层审计上得到 `pipeline_status=ok_no_activity`（10 个文件，`forget=0`、`recall=0`，9 个旧状态无 memory 字段）；在 A/B/v06 pilot raw 上 `forget=7`、`recall=0`。**P1 必须新增长程任务与数据**。
+- **A 层诊断**：`scripts/field-diagnostics.mjs` 在真实方向层审计上得到 `pipeline_status=ok_no_activity`（10 个文件，`forget=0`、`recall=0`，9 个旧状态无 memory 字段；方向检查点 5 个）；在 A/B/v06 pilot raw 上 `forget=7`、`recall=0`。脚本现在还输出 `belowThresholdDecisions`、`forgetDecisionEvents`、`directionCheckpoints`、最近一次未执行决策的 `candidateChars/requiredChars/protectedEvidenceCount` 与采样原因分布；**P1 必须新增长程任务与数据**。
 - **P1 预注册**：见 [docs/P1-forgetting-threshold-experiment.md](docs/P1-forgetting-threshold-experiment.md)；主因子 `contextForgetThresholdChars`、第一轮 3 档 × 20 任务仅方向性、第二轮 5–6 档 × 50+ 配对 run 才估拐点；`protected_constraints`/`scoping_assertions` 已写入共享任务规格，旧任务的约束违背率仍只能标 proxy。
-- **H1 核心价值实验（未开跑）**：见 [docs/H1-P1-long-horizon-task-spec.md](docs/H1-P1-long-horizon-task-spec.md)。三臂为 `standard`、`direction-noforget`、`direction-full`；H1 主对比是 `direction-full vs standard`，机制对比是 `direction-noforget vs standard`，遗忘对比是 `direction-full vs direction-noforget`。规格明确了 `protected_constraints`、`scoping_assertions`、判分器隔离、回执字段、MDE/功效与固定/可变 token 账本；**任务与判分器尚未构建，H1 尚无结论**。规格 §1.2 还标出一个必须先解决的实现缺口：当前 `direction-noforget` 不会在 0.7 pressure 线上主动摘要，和 `standard` 不对称；不修则 H1 的机制对比不是纯方向卡效应。
+- **H1 核心价值实验（未开跑）**：见 [docs/H1-P1-long-horizon-task-spec.md](docs/H1-P1-long-horizon-task-spec.md)。三臂为 `standard`、`direction-noforget`、`direction-full`；H1 主对比是 `direction-full vs standard`，机制对比是 `direction-noforget vs standard`，遗忘对比是 `direction-full vs direction-noforget`。规格明确了 `protected_constraints`、`scoping_assertions`、判分器隔离、回执字段、MDE/功效与固定/可变 token 账本；**任务与判分器尚未构建，H1 尚无结论**。规格 §1.2 还标出一个必须先解决的实现缺口：当前 `direction-noforget` 不会在 0.7 pressure 线上主动摘要，和 `standard` 不对称；不修则 H1 的机制对比不是纯方向卡效应。§2.3/§3.3 另明确：单用户消息任务必须由方向卡更新制造阶段边界（否则 `direction-full` 不可能产生 `forget`）；scoping 需记录 `direction_update_count`/`phase_boundary_count`、`below_threshold_decisions`、`protected_evidence_count`；`chars/4` 对中文/代码混排只是估算，P1 必须固定语言构成或分层，不能把字符阈值写成 token 剂量。
 
 ## 十三、项目结构、测试与开源
 
@@ -395,7 +395,7 @@ docs/
   DETAILED-NOTES.md            历史开发记录/详细变更/更长的使用说明
   V0.5-optimization-direction.md
 test/
-  run.mjs                     388 项断言
+  run.mjs                     389 项断言
   engine-smoke.mjs            Electron Node 下 8 项引擎 smoke
 ```
 

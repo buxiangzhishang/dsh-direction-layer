@@ -73,8 +73,10 @@ P1-H1 的强版本（只在第二轮检验）：存在候选阈值/拐点，使 
 ### 第一轮（3 档 pilot，仅方向性）
 
 - 20 个新增长程任务；每任务 3 档，共 60 个 run（同一任务内 arm 顺序随机；若并发，固定并发并与 arm 随机化记录在 manifest）。
-- 任务要求：使用 [H1-P1-long-horizon-task-spec.md](H1-P1-long-horizon-task-spec.md) 的 schema；多文件、多阶段、目标 ≥50 步，并通过大日志/整文件 dump/测试回显产生真实上下文压力；每任务至少 1–3 条 `protected_constraints`；必须满足 `scoping_assertions` 中 `direction-full` 的 `forget_events >= 1` 与 `direction_active == true`；任务与判分器在第一轮开始前冻结；不得使用现有 8 个短任务的结果替代。
-- 观测：每 run 的 `tombstoneRecallProbability`（primary）、`rehydrations`、`rehydrationTokens`、`recallPer100Steps`、`forgetPer100Steps`、`done_ready` blockers、`constraint_violation_rate`（由 `protected_constraints` checker 判定；无 checker 的旧任务才标 proxy）、成本与耗时。
+- 任务要求：使用 [H1-P1-long-horizon-task-spec.md](H1-P1-long-horizon-task-spec.md) 的 schema；多文件、多阶段、目标 ≥50 步，并通过大日志/整文件 dump/测试回显产生真实上下文压力；每任务至少 1–3 条 `protected_constraints`；必须满足 `scoping_assertions` 中 `direction-full` 的 `forget_events >= 1`、`direction_active == true`、`direction_update_count >= 1` 与 `phase_boundary_count >= 1`；任务与判分器在第一轮开始前冻结；不得使用现有 8 个短任务的结果替代。
+- **阶段边界**：P1 任务默认单条初始用户消息；没有方向卡更新就没有已完成阶段，`forget_events` 必然为 0（机制没跑，不是遗忘无效）。因此 P1 必须按共享规格 §2.3 记录 `direction_update_count`、`phase_boundary_count`、`user_turn_count`、`model_update_count`、`auto_update_count`；`maxDirectionUpdates` 与阶段数在所有 arm 固定。
+- **语言/单位**：`contextForgetThresholdChars` 是字符阈值，`chars/4` 只是 token 估算；P1 各档任务必须固定语言/字符构成（或按语言分层并预注册），否则剂量-反应会被语言构成污染；报告只写“字符阈值效应”，不写成 token 剂量效应（详见共享规格 §3.3）。
+- 观测：每 run 的 `tombstoneRecallProbability`（primary）、`rehydrations`、`rehydrationTokens`、`recallPer100Steps`、`forgetPer100Steps`、`done_ready` blockers、`constraint_violation_rate`（由 `protected_constraints` checker 判定；无 checker 的旧任务才标 proxy）、成本与耗时；同时报告 `direction_update_count`、`below_threshold_decisions`（采样，区分机制没跑/被保护挡住/差一点）、`protected_evidence_count`、`chars` 与 token 估算/实际值。
 - 第一轮分析只做描述统计与配对方向：按任务配对的剂量-反应曲线、每档均值/中位数、bootstrap 区间；**不做阈值估计、不做“显著拐点”宣称**。
 - 通过标准（进入第二轮）：高/中/低三档的 `forgetPer100Steps` 确实递增（操纵有效，至少中/高档有 forget 事件）；primary 指标点估计随强度上升；任务/判分/日志无系统性缺陷。若方向性不成立或操纵无效：先修触发器和任务，不扩大样本、不回写阈值。
 
@@ -108,7 +110,9 @@ P1-H1 的强版本（只在第二轮检验）：存在候选阈值/拐点，使 
 
 - [ ] 按共享规格构建 20+ 新增长程任务与外部判分器（当前 8 个短任务不够长，现有真实审计也几乎无 forget/recall）。
 - [ ] 将 `protected_constraints` 与 `scoping_assertions` 接入实验 harness 与分析脚本；P1 只接受 `direction-full` 触发有效的任务，invalid 原因必须报告。
-- [ ] 核对/补齐 `memory/recall`、`context/forget` 审计字段（tombstone_id、at、costTokens、escalated）在长程路径下可关联。
+- [ ] 核对/补齐 `memory/recall`、`context/forget` 审计字段（tombstone_id、at、costTokens、escalated）在长程路径下可关联；`context/forget-decision` 采样已写入插件审计，`field-diagnostics` 已输出 below-threshold/方向检查点计数，仍需接入 harness 的 scoping 判定。
+- [ ] token 估计不是 tokenizer：`chars/4` 对中文/代码混排会低估；P1 固定任务语言/字符构成，审计补 `charsDiv4Tokens` 与 provider actual 校准；跨语言 token 剂量另立主因子预注册。
+- [ ] tail 只按节点数保护、无 token floor；保护集只覆盖模型已记入长期状态的证据（`unrecorded_evidence` 风险）。这两项是已知边界，需在 H1 分析里显式报告，不能归因为纯遗忘效果。
 - [ ] 独立约束 checker：每个任务至少 1–3 条 `protected_constraints` 与可运行 `check_spec`；未覆盖 checker 的旧任务才允许 proxy，并单列。
 - [ ] 第一轮 pilot 结束后，把结果与 `pipeline_status` 一并写入 `experiments/` 报告；不开跑第二轮前不写默认阈值。
 - [ ] H1 的 `direction-noforget` 主动摘要对称性缺口（共享规格 §1.2）解决前，不启动 H1；P1 也不在 H1 结论前替代核心价值结论。

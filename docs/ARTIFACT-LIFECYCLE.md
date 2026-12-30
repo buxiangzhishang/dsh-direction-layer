@@ -104,9 +104,9 @@
   - 重载 JSON 后证据账本与 `stale_at` 保留，回执新鲜度仍可校验。
 - `superseded` 记录保留用于 lineage/审计（`superseded_by`、`superseded_at`），但最多 20 条；更早的被 GC。`evidenceLedger` 另有 200 条上限、tombstone 100 条上限。
 
-## 7. 回归测试（`node test/run.mjs`，388 checks）
+## 7. 回归测试（`node test/run.mjs`，389 checks）
 
-新增 12 项，覆盖用户要求的三类及 GC：
+其中与 artifact 相关的新增 12 项，覆盖用户要求的三类及 GC：
 
 1. **① 新回执复活**：promote→active→写入→stale→旧回执被拒（`stale_evidence`）→新硬证据→`verifyArtifact`→active→`done_ready` 通过；另覆盖“内容恢复 hash → `validateArtifacts` 自动复活”。
 2. **② 重 promote supersede**：promote→写入→stale→同 key 再 promote→旧 `superseded`、新 `active`→`done_ready` 通过；且 `currentArtifacts` 只保留最新记录。

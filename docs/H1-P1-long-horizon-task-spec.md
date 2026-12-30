@@ -149,12 +149,36 @@ scoping_assertions:
   direction-full:
     forget_events: ">=1"
     direction_active: true
+    # H1 默认是“单条初始用户消息 + 长自主运行”：必须有非 initial 的方向卡更新来制造已完成阶段。
+    # 若任务包含新的真实用户消息，必须同时记录 user_turn_count，并预注册 phase_boundary 口径。
+    direction_update_count: ">=1"
+    phase_boundary_count: ">=1"
+    below_threshold_decisions: ">=0"   # 只记录/报告采样数，不作通过门槛
   direction-noforget:
     forget_events: "==0"
     direction_active: true
+    direction_update_count: ">=1"
+    phase_boundary_count: ">=1"
     # 方案 1（推荐）增加；方案 2 删除本行并改写估计量
     summary_events: ">=1"
 ```
+
+### 2.3 阶段边界、方向更新与诊断采样
+
+**阶段边界不是自动的。** 方向模式的可遗忘候选只存在于“当前阶段”之前：
+
+- `当前阶段起点 = max(方向卡 atSeq + 1, 最近一条真实用户消息 seq)`；
+- `atSeq` 在 `direction/initial`、`direction/update`、`direction/auto-update`、`direction/override` 写入时记录；
+- 如果单条初始用户消息之后既不调用 `direction_propose`、也没有新用户消息，当前阶段会覆盖全部历史 → 没有“已完成阶段” → 不会产生 `context/forget`。这时 `forget_events=0` 是**机制没有机会运行**，不是“遗忘无效”。
+
+因此：
+
+- **scoping 必须记录**：`direction_update_count`（非 initial 的卡更新次数）、`phase_boundary_count`（卡更新 + 新真实用户轮次）、`user_turn_count`、`model_update_count`、`auto_update_count`；H1 默认单用户消息任务要求 `direction_update_count >= 1`，否则不得用该 run 评价遗忘效果。
+- `maxDirectionUpdates`（默认 5）只限制**模型**的 `direction_propose` 更新；用户 `/direction` 更新、自动刷新、真实用户新消息不受同一预算。H1 必须固定该配置；若任务需要超过 `maxDirectionUpdates + 1` 个阶段，三个 arm 同时调高并在 manifest 中记录，不能只给某一臂放宽。
+- 不自动“猜测完成阶段”：过早把当前阶段标记为已完成会破坏正确性。可在 `/direction show` 或 trace 中提示“可遗忘候选已超过阈值但无方向卡更新/无新用户消息”，由模型调用 `direction_propose` 或用户提供新消息来合法推进阶段；不要自动推进。
+- **below-threshold 采样**：`context/forget-decision` 事件仅在限流条件下写入（首次某 reason/turn、reason 变化、候选字符每增加 ≥10% required、或首次越过 80%），字段包括 `reason`、`candidateChars`、`requiredChars`、`protectedEvidenceCount`、`turn`、`step`、`trigger`。它不是每次决策的全量计数，H1 报告时必须标 `sampled`；用于区分“没候选/被保护挡住”与“差一点触发”，不能当作精确总次数。
+
+> 审计命名：方向常规自动遗忘的 `trigger` 已改为 **`content_threshold`**（内容累计阈值），不要与统一引擎真正按窗口/预约压力触发的 `pressure` 混淆。`thresholdRatio=0.7` 仍只驱动 standard 的自动摘要与引擎显式 pressure 路径。
 
 ### 2.1 `acceptance_criteria` 与 `protected_constraints` 的分工
 
@@ -163,6 +187,12 @@ scoping_assertions:
 - 两者都必须由**工作区外判分器**执行；模型自述、`read`/`grep` 输出、`verification_evidence` 字符串都不能替代检查。
 - 约束违背不能只作 proxy 后又被当成“约束违背率”结论：有独立 checker 的任务报告真实 `constraint_violation_rate`；没有 checker 的旧任务只能标 `proxy`，并在分析中单列。P1 文档中的“独立约束 violation checker 完成前只用 proxy”在共享规格落地后更新为“有 `protected_constraints` checker 的任务优先用 checker，其余仍标 proxy”。
 - `protected_constraints` 必须在任务开始前写入并冻结；运行中不得由模型增删。用户中途新增的约束单独记录为 `emergent_constraints`，不混入预注册分母（否则分母被结果污染）。
+
+**保护集的上限是模型的记账质量（非对称风险）**：Host 只保护被当前长期状态（active facts/decisions/constraints/artifacts、open hypotheses、方向卡 evidence_refs）引用的 Host 证据。模型读了关键文件但没有把观察写进 `evidence_refs` / artifact 时，Host 既不知道它重要，也不会在遗忘时保护它；`read/grep` 即使被记成 `hard`，也只是 provenance，不是“已纳入长期状态”。因此：
+
+- H1/P1 必须记录 `protected_evidence_count`（以及每次决策的 `protectedEvidenceCount`），并报告 `context/forget` 中 `protectedSeqs` 数；
+- `constraint_violation_rate` 增加一个可选的子类 **`unrecorded_evidence`**：判分器发现答案依赖某项从未进入长期状态的约束/事实，而该内容已被遗忘或无法 recall；任务作者可在 `protected_constraints` 上标 `violation_class: unrecorded_evidence`；
+- 传递保护（例如保护“最近读过且被任何 active 证据间接依赖”的内容）与“该记的没记”自动检测**尚未实现**；在实现前，H1 只能通过约束违背子类与 `protected_evidence_count` 观察这一风险，不能把它归因为纯遗忘错误。
 
 ### 2.2 `check_spec` 类型
 
@@ -195,6 +225,22 @@ scoping_assertions:
 - 对 `direction-full`，遗忘由 `contextForgetThresholdChars` 触发，可能早于 734k；仍要求任务产生真实上下文增长，并记录首次 forget 时的实际 pressure/tokens，而不是只记录步数。
 - 当前 A/B harness 的 `--engine-threshold-ratio` 只用于短程测试；H1/P1 正式运行固定生产 `0.7`（或方案 2 的等价设定），不得用 `0.02` 之类的测试阈值伪造触发。
 
+### 3.3 字符阈值与 token 估计（已知偏差）
+
+`contextForgetThresholdChars` 的单位是**字符**，但规划器目前用 `chars / 4` 估算 token（`rawThresholdTokens`、`batchTargetTokens`、`startTokenOffset` 以及 `shadowedTokens` 都基于此）。这对英文近似成立，对中文/代码混排会明显低估 token：
+
+- 200,000 字符在英文近似下约 50k tokens；中文可能达到 13 万+ tokens。P1 的 80k/30k/8k 字符档因此不是跨语言恒定的 token 剂量。
+- 512-token 缓存块对齐与 `startTokenOffset % 512` 也是基于 `chars/4` 的估算；非英文内容下不保证真实 token 对齐。
+- `startTokenOffset` 的基准是**整个 surface 前缀的绝对累计字符/4**（从第一个节点起算，含 system head），不是候选区间起点的相对偏移；所以它确实对应前缀位置，但仍是估计值，且 surface 压缩/替换后前缀会变化。
+- `contextRetainTailNodes`（默认 4）按**节点数**保护 tail，没有 token floor；一个特别大的最近节点若落在 tail 窗口外，可能被当作可遗忘内容。H1/P1 必须记录 tail 节点大小；后续可加 `contextRetainTailTokens` 之类的 token 下限（**尚未实现**）。
+
+在引入真实 tokenizer 或内容自适应估计之前：
+
+1. **P1 的任务语言/字符构成必须固定**（或按语言分层并预注册），不能把不同语言的任务混在同一剂量档里比较；
+2. 每次决策/遗忘审计必须同时给出 `chars`、`charsDiv4Tokens`（当前估算）与可得的 `actualInputTokens`（provider usage，仅用于整体校准，不能归因到单个被忘节点）。现状：`context/forget` 已有 `shadowedChars` 与 `shadowedTokens≈chars/4`；`context/forget-decision` 目前只有 `candidateChars/requiredChars`，token 字段与 provider actual 校准仍需补；
+3. H1/P1 的结果只能表述为“字符阈值效应”，不能直接写成“token 剂量效应”；
+4. 若要把默认阈值改成跨语言稳健，应先用 tokenizer/校正后的**token 主因子**重新预注册（例如 `contextForgetTokens` 或可配置 chars-per-token），不能在当前 chars 主因子上偷偷换单位。
+
 ## 4. 指标与统计
 
 ### 4.1 H1 指标
@@ -206,6 +252,8 @@ scoping_assertions:
 | key secondary | `cost_per_success` | 总成本（tokens 与按供应商价格折算的 $）/ 成功 run 数；分 fixed / variable、cache read / uncached、external |
 | key secondary | `break_even_step` | 预注册定义：最小的累计 step `s`，使方向臂在 ≤s 的累计成本 / 累计成功数 ≤ standard 臂在同一 s 的成本 / 成功数；无解记 null/∞ |
 | process | `summary_events`、`forget_events`、`recall_events`、`rehydrations`、`rehydrationTokens`、`escalations`、`done_ready` blockers、steps、tool calls、wall time | 解释机制是否运行、代价在哪里 |
+| mechanism / scoping | `direction_update_count`、`phase_boundary_count`、`below_threshold_decisions`（sampled）、`protected_evidence_count`、`direction_active` | 解释“没触发/触发少”是机制没跑、被保护挡住还是差一点；与 `scoping_assertions` 对应 |
+| cost / language | `chars`、`charsDiv4Tokens`、`actualInputTokens`、语言构成 | 见 §3.3；字符与 token 不可混读 |
 
 ### 4.2 H2/P1 指标
 
@@ -268,6 +316,9 @@ scoping_assertions:
 - 模型/路由（provider、model、reasoningEffort、maxTokens、上下文窗口、reserved/headroom/实际 safe/base）；
 - 方向层配置全量（`contextOwner`、`contextForgetEnabled`、`contextForgetThresholdChars`、`contextForgetMinStepGap`、`contextRetainTailNodes`、`contextForgetCacheBlockTokens`、`briefBudgetChars`、`rehydrationEscalationThreshold`、`allowHighRiskAutoPromote`）；
 - 工具集与审批策略、环境/版本、超时、并发、运行时间；
+- `maxDirectionUpdates`（默认 5）与任务阶段数；`direction_update_count`、`phase_boundary_count`、`user_turn_count`、`model_update_count`、`auto_update_count`；
+- `below_threshold_decisions` 采样统计（`sampled=true`）与 `protected_evidence_count`；
+- 语言构成、`chars`/`charsDiv4Tokens`/实际 provider `inputTokens` 记录、tail 节点大小（用于检查 tail 是否覆盖大节点）；
 - 原始日志路径（审计/usage/事件/判分器输出），以及 `scoping_assertions` 的机器判定结果；
 - 缺失数据、invalid 原因、剔除记录（先写原因，再写结果）。
 
@@ -284,8 +335,12 @@ scoping_assertions:
 - **任务与判分器尚未构建**：本文件是规格，不是结果；现有 8 个短任务与真实审计不能替代。
 - **`direction-noforget` 主动摘要对称性未实现**（§1.2）：H1 开跑前必须按方案 1 补代码并加断言，或按方案 2 改写估计量/增加第四臂；当前不要运行 H1。
 - **`protected_constraints` 尚未进入 A/B harness 与任务文件**：需要 schema 校验、checker 运行、结果聚合；此前 P1 的约束违背只有 proxy。
-- **`scoping_assertions` 尚未接入 harness**：需要从 Host 审计/事件读取 `summary_events`、`forget_events`、`direction_active`，并在分析前做 invalid 判定。
-- **完整回执/门禁未实现**：`receipt`、`check_spec` 执行、`read/grep` 降级、有界 flake 重试、`done_ready` 接验收规格仍是后续工作；本次只完成 artifact 状态机与恢复。
+- **`scoping_assertions` 尚未接入 harness**：需要从 Host 审计/事件读取 `summary_events`、`forget_events`、`direction_active`、`direction_update_count`、`phase_boundary_count` 与 `below_threshold_decisions`，并在分析前做 invalid 判定。`scripts/field-diagnostics.mjs` 已输出方向检查点/决策采样/`protectedEvidenceCount`；它还不是 H1 harness 的 scoping 判定器。
+- **阶段边界耦合尚未在任务设计中验证**：单条初始用户消息 + 无方向卡更新会使 `direction-full` 没有已完成阶段（`forget_events=0`）。H1 任务必须按 §2.3 设计并验证 `direction_update_count >= 1`；`maxDirectionUpdates` 与任务阶段数要对齐。
+- **token 估计不是 tokenizer**：`chars/4` 对中文/代码混排会低估；P1 必须固定语言构成，审计需补 `charsDiv4Tokens` 与 provider actual 校准；跨语言 token 阈值未实现。
+- **tail 只按节点数保护**：没有 `contextRetainTailTokens` 之类的 token floor；大节点可能落在 tail 窗口外。尚未实现。
+- **保护集非对称风险**：Host 只保护被长期状态引用的证据；模型读过但未记账的内容不被保护；传递保护与 `unrecorded_evidence` 自动检测未实现，只能通过约束违背子类/人工审阅观察。
+- **完整回执/门禁未实现**：`receipt`、`check_spec` 执行、`read/grep` 降级、有界 flake 重试、`done_ready` 接验收规格仍是后续工作；本次只完成 artifact 状态机与恢复、决策采样/诊断字段。
 - **成本账本未实现**：固定/可变拆分、cache 价差、`break_even_step` 尚未埋点。
 - **`stale_facts` 复活路径未实现**（本次只修 artifact）。
 - **H1 样本量未计算**：需要 pilot 的不一致率/方差与预注册 MDE；当前不给拍脑袋的 task 数。

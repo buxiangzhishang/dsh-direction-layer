@@ -40,6 +40,7 @@ import {
   loadDshHelpers,
   planDirectedForget,
   planForgetRange,
+  shouldRecordForgetDecision,
 } from './lib/context.js';
 import { registerDirectionHost } from './lib/compaction-runtime.js';
 import { createStateRoutes } from './lib/state-routes.js';
@@ -1133,11 +1134,13 @@ export function apply(ctx, rawConfig = {}) {
         mode: 'auto',
         turn,
         step,
-        trigger: 'pressure',
+        // This path is a content-accumulation threshold, not a context-window
+        // pressure check. Keep the audit distinction from engine pressure.
+        trigger: 'content_threshold',
       });
       if (outcome?.skipped) {
-        // The planner writes its compact last-decision record only to memory;
-        // do not create an audit record for every below-threshold step.
+        // Skipped decisions are sampled inside performForget (rate-limited);
+        // below-threshold samples explain why no forget event occurred.
       }
     } catch (error) {
       try {
@@ -1424,15 +1427,47 @@ export function apply(ctx, rawConfig = {}) {
         helpers,
       });
       if (!evaluation.allow || !evaluation.plan) {
+        const decisionAt = Date.now();
         state.context = {
           ...(state.context || {}),
           lastForgetDecision: {
-            at: Date.now(), mode: 'auto', trigger, allow: false, reason: evaluation.reason,
+            at: decisionAt, mode: 'auto', trigger, allow: false, reason: evaluation.reason,
             blockers: evaluation.blockers || [], directionVersion: evaluation.directionVersion ?? null,
             reclaimChars: evaluation.reclaimChars ?? null, requiredChars: evaluation.requiredChars ?? threshold,
             rules: evaluation.rules || [],
           },
         };
+        // Rate-limited audit sample: a run with 0 forget events must be able
+        // to distinguish "planner never saw a candidate" (e.g. no phase
+        // boundary / protected evidence) from "candidate was N chars short".
+        // The full lastForgetDecision still updates in memory every step.
+        try {
+          const previousAudit = state.context.lastForgetDecisionAudit;
+          if (shouldRecordForgetDecision(previousAudit, evaluation, { turn })) {
+            const candidateChars = Number.isFinite(evaluation.reclaimChars)
+              ? evaluation.reclaimChars
+              : (Number.isFinite(evaluation.availableChars) ? evaluation.availableChars : null);
+            const requiredChars = Number.isFinite(evaluation.requiredChars) ? evaluation.requiredChars : null;
+            const protectedEvidenceCount = Array.isArray(evaluation.protectedEvidence) ? evaluation.protectedEvidence.length : 0;
+            state.context = {
+              ...state.context,
+              lastForgetDecisionAudit: {
+                at: decisionAt, turn, step, reason: evaluation.reason, trigger,
+                candidateChars, requiredChars, protectedEvidenceCount,
+              },
+            };
+            save(agent, state, 'context/forget-decision', 'system',
+              `未执行遗忘：${evaluation.reason}${candidateChars !== null && requiredChars !== null ? `（候选 ${candidateChars}/${requiredChars} 字符）` : ''}`,
+              {
+                trigger, mode: 'auto', turn, step, reason: evaluation.reason,
+                candidateChars, requiredChars, protectedEvidenceCount,
+                blockers: evaluation.blockers || [], rules: evaluation.rules || [],
+                directionVersion: evaluation.directionVersion ?? null, sampled: true,
+              });
+          }
+        } catch {
+          // Diagnostics sampling must never break task execution.
+        }
         return { skipped: true, evaluation };
       }
       plan = evaluation.plan;

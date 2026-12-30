@@ -119,11 +119,49 @@ function analyzeFile(file) {
       promotionRejected: typeCounts['memory/promotion-rejected'] || 0,
       conflictOpened: typeCounts['memory/conflict-opened'] || 0,
       conflictResolved: typeCounts['memory/conflict-resolved'] || 0,
+      forgetDecision: typeCounts['context/forget-decision'] || 0,
       memoryEvents: Object.entries(typeCounts).filter(([t]) => MEMORY_EVENT_TYPES.has(t)).reduce((s, [, n]) => s + n, 0),
     },
+    forgetDecisions: null,
+    directionUpdates: null,
     slow: null,
     instability: null,
     doneReady: null,
+  };
+  const decisionRecords = records.filter((r) => r.type === 'context/forget-decision');
+  const decisionDetails = decisionRecords.map((r) => (r.detail && typeof r.detail === 'object' ? r.detail : {}));
+  const decisionReasons = {};
+  for (const d of decisionDetails) {
+    const reason = typeof d.reason === 'string' ? d.reason : 'unknown';
+    decisionReasons[reason] = (decisionReasons[reason] || 0) + 1;
+  }
+  const lastDecision = decisionDetails.length ? decisionDetails[decisionDetails.length - 1] : null;
+  base.forgetDecisions = {
+    sampled: true,
+    total: decisionRecords.length,
+    belowThreshold: decisionDetails.filter((d) => d.reason === 'below_threshold').length,
+    reasons: decisionReasons,
+    last: lastDecision ? {
+      at: lastDecision.at ?? null,
+      turn: lastDecision.turn ?? null,
+      step: lastDecision.step ?? null,
+      trigger: lastDecision.trigger ?? null,
+      reason: lastDecision.reason ?? null,
+      candidateChars: lastDecision.candidateChars ?? null,
+      requiredChars: lastDecision.requiredChars ?? null,
+      protectedEvidenceCount: lastDecision.protectedEvidenceCount ?? null,
+    } : null,
+  };
+  base.directionUpdates = {
+    initial: typeCounts['direction/initial'] || 0,
+    update: typeCounts['direction/update'] || 0,
+    auto: typeCounts['direction/auto-update'] || 0,
+    override: typeCounts['direction/override'] || 0,
+    checkpoints: (typeCounts['direction/update'] || 0) + (typeCounts['direction/auto-update'] || 0) + (typeCounts['direction/override'] || 0),
+    stateModelUpdates: num(state?.modelUpdates, null),
+    stateUserUpdates: num(state?.userUpdates, null),
+    stateUpdateCount: num(state?.updateCount, null),
+    autoRefreshCount: num(state?.autoRefreshCount, null),
   };
   if (!records.length || !state) return base;
 
@@ -203,6 +241,9 @@ const totalForget = sessions.reduce((n, s) => n + s.events.forget, 0);
 const totalRecall = sessions.reduce((n, s) => n + s.events.recall, 0);
 const totalRehydrations = sessions.reduce((n, s) => n + (s.instability?.rehydrations || 0), 0);
 const totalTombstones = sessions.reduce((n, s) => n + (s.instability?.tombstones || 0), 0);
+const totalForgetDecision = sessions.reduce((n, s) => n + (s.events.forgetDecision || 0), 0);
+const totalBelowThreshold = sessions.reduce((n, s) => n + (s.forgetDecisions?.belowThreshold || 0), 0);
+const totalCheckpoints = sessions.reduce((n, s) => n + (s.directionUpdates?.checkpoints || 0), 0);
 let pipelineStatus;
 if (selected.length === 0) pipelineStatus = 'no_audit_files';
 else if (countsByStatus.missing_fields === selected.length) pipelineStatus = 'missing_fields';
@@ -210,7 +251,7 @@ else if (countsByStatus.no_memory_data === selected.length) pipelineStatus = 'no
 else if (totalForget + totalRecall + totalRehydrations === 0) pipelineStatus = 'ok_no_activity';
 else pipelineStatus = 'ok_with_events';
 const p1Readiness = totalForget === 0 && totalRecall === 0
-  ? 'P1_not_ready: dataset has 0 forget and 0 recall events; P1 requires new long-horizon runs'
+  ? `P1_not_ready: dataset has 0 forget and 0 recall events (sampled forget-decision events=${totalForgetDecision}, below_threshold=${totalBelowThreshold}, direction checkpoints=${totalCheckpoints}); P1 requires new long-horizon runs`
   : (totalRecall === 0 && totalRehydrations === 0
     ? 'P1_partial: forget events exist but no recall/rehydration events yet'
     : 'P1_data_available: forget and recall/rehydration signals exist');
@@ -221,7 +262,10 @@ const report = {
   sessionFiles: selected.length,
   pipelineStatus,
   countsByStatus,
-  totals: { forgetEvents: totalForget, recallEvents: totalRecall, rehydrations: totalRehydrations, tombstones: totalTombstones },
+  totals: {
+    forgetEvents: totalForget, recallEvents: totalRecall, rehydrations: totalRehydrations, tombstones: totalTombstones,
+    forgetDecisionEvents: totalForgetDecision, belowThresholdDecisions: totalBelowThreshold, directionCheckpoints: totalCheckpoints,
+  },
   p1Readiness,
   sessions,
 };
@@ -236,7 +280,7 @@ console.log(`dirs: ${dirs.join(' | ')}`);
 console.log(`pipeline_status: ${pipelineStatus}`);
 console.log(`p1_readiness: ${p1Readiness}`);
 console.log(`session files: ${selected.length}; status counts: ${JSON.stringify(countsByStatus)}`);
-console.log(`totals: forget=${totalForget} recall=${totalRecall} rehydrations=${totalRehydrations} tombstones=${totalTombstones}`);
+console.log(`totals: forget=${totalForget} recall=${totalRecall} rehydrations=${totalRehydrations} tombstones=${totalTombstones} belowThresholdDecisions=${totalBelowThreshold} forgetDecisionEvents=${totalForgetDecision} directionCheckpoints=${totalCheckpoints}`);
 console.log('');
 if (selected.length === 0) {
   console.log('NEGATIVE RESULT: no audit files found. This is "no_audit_files", not evidence of stability.');
@@ -244,8 +288,8 @@ if (selected.length === 0) {
   console.log('NEGATIVE RESULT: pipeline ran and parsed audit records, but the dataset has no useful forget/recall activity (or no V0.5 memory fields). This does NOT mean forgetting is stable; it means P1 cannot be evaluated on this dataset.');
 }
 console.log('');
-console.log('| session | status | steps | facts a/s/d | decisions | constraints | tombstones | forgetEv | recallEv | rehydrations | jitterP | forget/100 | recall/100 | rehydTokens | doneReady blockers |');
-console.log('|---|---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|');
+console.log('| session | status | steps | dirUpd | facts a/s/d | decisions | constraints | tombstones | forgetEv | belowThr | recallEv | rehydrations | jitterP | forget/100 | recall/100 | rehydTokens | doneReady blockers |');
+console.log('|---|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|');
 for (const s of sessions) {
   const sl = s.slow;
   const inst = s.instability;
@@ -253,5 +297,7 @@ for (const s of sessions) {
   const dec = sl ? `${sl.decisionsActive}/${sl.decisionsTotal}` : '—';
   const con = sl ? `${sl.constraintsActive}/${sl.constraintsTotal}` : '—';
   const blockers = s.doneReady ? (s.doneReady.ready === null ? 'error' : (s.doneReady.blockers.join(',') || 'none')) : '—';
-  console.log(`| ${s.sessionId} | ${s.status} | ${s.steps ?? '—'} | ${facts} | ${dec} | ${con} | ${inst?.tombstones ?? '—'} | ${s.events.forget} | ${s.events.recall} | ${inst?.rehydrations ?? '—'} | ${inst?.tombstoneRecallProbability ?? '—'} | ${inst?.forgetPer100Steps ?? '—'} | ${inst?.recallPer100Steps ?? '—'} | ${inst?.rehydrationTokens ?? '—'} | ${blockers} |`);
+  const dirUpd = s.directionUpdates ? s.directionUpdates.checkpoints : '—';
+  const belowThr = s.forgetDecisions ? s.forgetDecisions.belowThreshold : 0;
+  console.log(`| ${s.sessionId} | ${s.status} | ${s.steps ?? '—'} | ${dirUpd} | ${facts} | ${dec} | ${con} | ${inst?.tombstones ?? '—'} | ${s.events.forget} | ${belowThr} | ${s.events.recall} | ${inst?.rehydrations ?? '—'} | ${inst?.tombstoneRecallProbability ?? '—'} | ${inst?.forgetPer100Steps ?? '—'} | ${inst?.recallPer100Steps ?? '—'} | ${inst?.rehydrationTokens ?? '—'} | ${blockers} |`);
 }
