@@ -455,6 +455,18 @@ B1 两次均自动建立真实方向卡并完成 `direction_complete`（`complet
 - 文件系统 watcher、模式特定 `acceptance_criteria_met(active_mode)` 自动谓词、tombstone→稳定事实自动 escalation 决策流、`dsh-context` 完整观测/UI 对齐仍在后续范围。
 - `billion-context` 已从桌面 profile 彻底卸载；用户数据目录 `~/.config/billion-context`、`~/.local/share/billion-context`、`~/.local/state/billion-context` 保留未删。
 
+## 模式与自动压缩
+
+| 模式 / preset | 自动压缩 | 说明 |
+|---|---|---|
+| `standard` | 有（统一 `direction-compaction`，仅摘要） | `thresholdRatio: 0.9`、`headroomTokens: 32768`；预留感知阈值 |
+| `direction` | 有（统一 `direction-compaction`，方向感知遗忘 + 摘要回退） | 同上；方向模式优先 tombstone 遗忘 |
+| `chat` | 有（本插件覆盖为统一 `direction-compaction`，仅摘要） | `thresholdRatio: 0.95`、`headroomTokens: 32768`；聊天压缩线更高，仍受 completion 预留与安全阈值约束；不自动遗忘 |
+| `ptc` / `minimal` / `cordis` | 有（DSH 内置 `compaction-basic`，`auto` 默认 `true`） | 本插件不覆盖它们；已核对 `@deepseek-ai/dsh-web-app/presets/*.patch.yml` 均挂载 `compaction-basic` 且未设 `auto: false`。若 DSH 后续版本改动这些预设，需要复制对应 preset 列表并挂 `direction-compaction` |
+
+- **聊天方向模式**暂不新增 preset：`self-prefill`/文学 pilot 未显示空泛正向自我暗示有收益；方向层的 `done_ready`、证据门禁与完成检查面向可验证任务，聊天/文学需要一套不同的、更软的状态与完成策略。等 P1 与聊天策略有可验证结果后再决定是否新增独立 preset，避免现在就复制一份聊天预设并引入弱验证的行为。
+- 在 `standard`/`direction` 之外的 preset 手动 `/direction start` 仍可用方向层命令/工具；但只有上述挂载了统一引擎的 preset 才由方向层接管上下文遗忘。`ptc/minimal/cordis` 的自动压缩由 DSH 内置 `compaction-basic` 负责。
+
 ## 研究与开源
 
 - 场分析诊断（A 层）：`node scripts/field-diagnostics.mjs`（可加 `--dir=<raw-root>`、`--json`）。只读审计与 usage，输出慢变量、tombstone/forget/recall、rehydration 概率与每 100 steps 事件率、`done_ready` blockers，以及 `pipeline_status`；数据只有旧状态时会明确输出 `NEGATIVE RESULT`，不把“无事件”当作“稳定”。

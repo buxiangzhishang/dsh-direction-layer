@@ -132,9 +132,21 @@ function buildPatch(runDir, arm, externalCredentialPresent) {
   if (args['context-owner']) extraConfig.push(`        contextOwner: '${String(args['context-owner']).replace(/'/gu, '')}'\n`);
   if (args['context-forget-threshold-chars']) extraConfig.push(`        contextForgetThresholdChars: ${Number(args['context-forget-threshold-chars'])}\n`);
   if (args['context-retain-tail-nodes']) extraConfig.push(`        contextRetainTailNodes: ${Number(args['context-retain-tail-nodes'])}\n`);
-  text = text.replace(configMarker, configMarker + dataLine + extraConfig.join(''));
+  // The bundled cordis.patch.yml lists every default, including dataDir: ''.
+  // Replace that placeholder instead of inserting a second dataDir (duplicate
+  // YAML keys make the overlay unparsable).
+  if (text.includes("        dataDir: ''\n")) {
+    text = text.replace("        dataDir: ''\n", dataLine + extraConfig.join(''));
+  } else {
+    text = text.replace(configMarker, configMarker + dataLine + extraConfig.join(''));
+  }
   if (!text.includes('        keyMode: window\n')) throw new Error('direction keyMode marker not found');
-  text = text.replace('        keyMode: window\n', '        keyMode: environment\n        apiKeyEnv: DIRECTION_API_KEY\n');
+  text = text.replace('        keyMode: window\n', '        keyMode: environment\n');
+  // The bundled patch lists apiKeyEnv among its complete defaults; only add
+  // the marker when an older/custom patch does not already contain it.
+  if (!/^        apiKeyEnv:/mu.test(text)) {
+    text = text.replace('        keyMode: environment\n', '        keyMode: environment\n        apiKeyEnv: DIRECTION_API_KEY\n');
+  }
   if (arm === 'B2') {
     if (!externalCredentialPresent) {
       // Blocked runs are not launched; this branch is only for dry inspection.
