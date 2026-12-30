@@ -355,7 +355,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 
 ## 十二、实验证据与诚实结论
 
-- **自动化测试**：`node test/run.mjs` → **388 checks passed**（22 个测试组；新增 12 项 artifact 生命周期/复活/旧状态迁移/GC）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 tasks)**；Electron Node 下 `test/engine-smoke.mjs` → **7 checks passed**。
+- **自动化测试**：`node test/run.mjs` → **388 checks passed**（22 个测试组；新增 12 项 artifact 生命周期/复活/旧状态迁移/GC）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 tasks)**；Electron Node 下 `test/engine-smoke.mjs` → **8 checks passed**（含 `direction-noforget` 的 overflow 摘要兜底回归）。
 - **配对 A/B（2026-12-29，8 个单文件 JS 任务 × 2 重复 × 3 组 = 48 runs）**：
   - A 基线 15/16，B1 仅方向层 16/16，B2 方向层+外部 15/16；成功率差异均无统计证据（McNemar p=1）；
   - token 中位配对比值 B1/A 2.047、B2/A 2.237；耗时约 1.95×/1.94×；
@@ -396,7 +396,7 @@ docs/
   V0.5-optimization-direction.md
 test/
   run.mjs                     388 项断言
-  engine-smoke.mjs            Electron Node 下 7 项引擎 smoke
+  engine-smoke.mjs            Electron Node 下 8 项引擎 smoke
 ```
 
 ### 测试命令
@@ -407,7 +407,7 @@ node experiments/ab/validate-tasks.mjs
 
 # engine-smoke 必须用 Electron 的 Node（普通 Node 读不到 app.asar）
 $env:ELECTRON_RUN_AS_NODE = '1'
-& $env:DSH_NODE_EXECUTABLE test/engine-smoke.mjs   # 7 checks passed
+& $env:DSH_NODE_EXECUTABLE test/engine-smoke.mjs   # 8 checks passed
 ```
 
 CI（`.github/workflows/ci.yml`）：普通 Node job 运行语法检查 + `test/run.mjs` + `validate-tasks.mjs`；`engine-smoke` 作为可选 self-hosted job，仅在配置 `DSH_NODE_EXECUTABLE`/`DSH_INSTALL_DIR` 时运行。

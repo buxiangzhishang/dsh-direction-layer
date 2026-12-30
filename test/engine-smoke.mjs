@@ -63,4 +63,28 @@ try {
 } finally {
   unregister();
 }
+
+// H1 `direction-noforget` arm: forgetting disabled must still degrade to the
+// summary fallback on overflow rather than leaving the request unrecoverable.
+// (Proactive 0.7-pressure summary parity is a separate, still-open gap documented
+// in docs/H1-P1-long-horizon-task-spec.md §1.2.)
+let overflowFallbackCalls = 0;
+let overflowInjectCalls = 0;
+const baseProto = Object.getPrototypeOf(Engine.prototype);
+const originalBaseCompactIfNeeded = baseProto.compactIfNeeded;
+baseProto.compactIfNeeded = async () => { overflowFallbackCalls += 1; return fakeResult; };
+const noforgetAgent = { ...dirAgent, id: 'agent-noforget' };
+const unregisterNoforget = registerDirectionHost({
+  ownsAgent: (agent) => agent?.id === 'agent-noforget',
+  async govern() { return { skipped: true, reason: 'forget_disabled' }; },
+  injectBrief() { overflowInjectCalls += 1; return true; },
+});
+try {
+  const fallback = await Engine.prototype._directionOverflowCompact.call(fakeThis, noforgetAgent, new AbortController().signal);
+  check('direction overflow with forgetting disabled falls back to summary instead of dying',
+    fallback === fakeResult && overflowFallbackCalls === 1 && overflowInjectCalls === 1);
+} finally {
+  baseProto.compactIfNeeded = originalBaseCompactIfNeeded;
+  unregisterNoforget();
+}
 console.log(`\n${results.length} engine smoke checks passed.`);
