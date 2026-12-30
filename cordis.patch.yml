@@ -4,12 +4,24 @@
       config:
         maxDirectionUpdates: 5
         cooldownMs: 15000
+        dataDir: ''
         guardEnabled: true
-        autoRefreshOnUserInput: true
-        keyMode: window
         providerBaseUrl: ''
         providerModel: ''
+        keyMode: window
+        apiKeyEnv: DIRECTION_API_KEY
+        apiKey: ''
         providerTimeoutMs: 30000
+        autoRefreshOnUserInput: true
+        contextOwner: direction
+        contextForgetEnabled: true
+        contextForgetThresholdChars: 200000
+        contextForgetMinStepGap: 3
+        contextRetainTailNodes: 4
+        contextForgetCacheBlockTokens: 512
+        rehydrationEscalationThreshold: 2
+        briefBudgetChars: 1400
+        allowHighRiskAutoPromote: false
     # Click-to-start mode shown beside Standard mode in the agent mode picker.
     # It is a copy of the shipped Standard preset's plugin list plus automatic
     # activation by the Host plugin above (Host plugin detects preset id
