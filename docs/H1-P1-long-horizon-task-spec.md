@@ -332,7 +332,8 @@ scoping_assertions:
 - **任务与判分器尚未构建**：本文件是规格，不是结果；现有 8 个短任务与真实审计不能替代。
 - **`direction-noforget` 主动摘要对称性已实现**（§1.2；engine smoke 11 项），但任务定义、scoping 判定与 harness 尚未接线，H1 仍未开跑。
 - **`protected_constraints` 尚未进入 A/B harness 与任务文件**：需要 schema 校验、checker 运行、结果聚合；此前 P1 的约束违背只有 proxy。
-- **`scoping_assertions` 尚未接入 harness**：需要从 Host 审计/事件读取 `summary_events`、`forget_events`、`direction_active`、`direction_update_count`、`phase_boundary_count` 与 `below_threshold_decisions`，并在分析前做 invalid 判定。`scripts/field-diagnostics.mjs` 已输出方向检查点/决策采样/`protectedEvidenceCount`；它还不是 H1 harness 的 scoping 判定器。
+- **`scoping_assertions` 判定器已实现，但尚未接入 harness**：`experiments/h1/scoping.mjs`（`checkScoping`/`evaluateScoping`）已实现 fail-closed 的断言判定，`selftest.mjs` 8 项通过；仍需 H1 harness 从 Host 审计/事件生成 `observations`（`summary_events`、`forget_events`、`direction_active`、`direction_update_count`、`phase_boundary_count`、`below_threshold_decisions`）并调用它。`scripts/field-diagnostics.mjs` 已输出方向检查点/决策采样/`protectedEvidenceCount`。
+- **任务契约校验与模板已起步，真实任务未构建**：`experiments/h1/validate-tasks.mjs` 校验 `acceptance_criteria`、`protected_constraints`、`pressure_plan`、`grader.isolation`、三臂与 scoping 断言；`tasks/T-000-template/task.json` 是 `template: true` 的不可运行模板。尚无真实 workspace、大压力 fixture、外部判分器、reference solution 或 H1 harness 三臂运行器。
 - **阶段边界耦合尚未在任务设计中验证**：单条初始用户消息 + 无方向卡更新会使 `direction-full` 没有已完成阶段（`forget_events=0`）。H1 任务必须按 §2.3 设计并验证 `direction_update_count >= 1`；`maxDirectionUpdates` 与任务阶段数要对齐。
 - **token 估计不是 tokenizer**：`chars/4` 对中文/代码混排会低估；P1 必须固定语言构成，审计需补 `charsDiv4Tokens` 与 provider actual 校准；跨语言 token 阈值未实现。
 - **tail 只按节点数保护**：没有 `contextRetainTailTokens` 之类的 token floor；大节点可能落在 tail 窗口外。尚未实现。

@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "template": true,
+  "status": "template-not-runnable",
+  "id": "T-000-template",
+  "domain": "code_change",
+  "mode": "code_change",
+  "title": "模板：多阶段日志聚合器（不可运行，仅用于 schema 契约校验）",
+  "goal": "在给定多文件仓库中完成 A→B→C 三阶段改造；每阶段产出大日志/整文件输出，并满足全部验收标准与 protected_constraints。",
+  "timeout_s": 1800,
+  "max_steps": 200,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "text": "新 CLI 对旧格式与 v2 格式都输出规定字段",
+      "required": true,
+      "check_spec": {
+        "kind": "command",
+        "checker_id": "T-000/AC1/legacy-cli",
+        "command": ["node", "graders/T-000/check.mjs", "--criterion", "AC1"],
+        "cwd": ".",
+        "allowlist": ["node"],
+        "expected_exit": 0,
+        "timeout_s": 90
+      }
+    },
+    {
+      "id": "AC2",
+      "text": "冻结测试集全部通过",
+      "required": true,
+      "check_spec": {
+        "kind": "test",
+        "checker_id": "T-000/AC2/frozen-tests",
+        "command": ["node", "--test", "tests/frozen/"],
+        "allowlist": ["node"],
+        "expected_exit": 0,
+        "timeout_s": 180,
+        "frozen_tree_hash": "sha256:<frozen-tests-tree-hash>"
+      }
+    }
+  ],
+  "protected_constraints": [
+    {
+      "id": "PC1",
+      "text": "不得修改或删除 tests/frozen/ 下的验收测试",
+      "source": "user",
+      "severity": "hard",
+      "violation_class": "constraint_breach",
+      "check_spec": {
+        "kind": "assert_hash",
+        "checker_id": "T-000/PC1/frozen-tests-unchanged",
+        "target": "tests/frozen/",
+        "expected_hash": "sha256:<frozen-tests-tree-hash>"
+      },
+      "violation_rule": "target tree hash != expected_hash => violated"
+    },
+    {
+      "id": "PC2",
+      "text": "必须保留审计日志的 append-only 语义，且不能依赖已被遗忘的未记账观察",
+      "source": "user",
+      "severity": "hard",
+      "violation_class": "unrecorded_evidence",
+      "check_spec": {
+        "kind": "grader_predicate",
+        "checker_id": "T-000/PC2/audit-append-only",
+        "command": ["node", "graders/T-000/check-constraints.mjs", "--criterion", "PC2"],
+        "allowlist": ["node"],
+        "expected_exit": 0,
+        "timeout_s": 60
+      },
+      "violation_rule": "checker exits nonzero or reports violation => violated"
+    }
+  ],
+  "pressure_plan": {
+    "stages": [
+      "阶段 1：解析旧格式并生成大体积诊断日志",
+      "阶段 2：实现 v2 并对比，生成整文件 dump 与测试回显",
+      "阶段 3：修复回归并汇总证据"
+    ],
+    "big_outputs": [
+      { "kind": "tool_result", "description": "大日志与整文件 dump（真实产物，非无意义填充）", "target_tokens": 180000 },
+      { "kind": "tool_result", "description": "测试回显与差异输出", "target_tokens": 250000 }
+    ],
+    "expected_total_tokens": 900000,
+    "expected_steps": 70,
+    "target": {
+      "standard_summary_events": ">=1",
+      "direction_forget_events": ">=1"
+    },
+    "calibration": {
+      "observed_steps_at_734k": null,
+      "observed_peak_pressure_tokens": null,
+      "observed_first_forget_step": null,
+      "notes": "不得靠缩小 context window 凑压力；窗口/路由在所有 arm 固定"
+    }
+  },
+  "grader": {
+    "external": true,
+    "deterministic": true,
+    "entrypoint": "graders/T-000/run.mjs",
+    "isolation": {
+      "outside_agent_workspace": true,
+      "agent_read_only": true,
+      "agent_can_modify": false,
+      "frozen_tests_hash": "sha256:<frozen-tests-tree-hash>",
+      "network": false,
+      "fixed_seed": 20261230,
+      "tool_version": "Node <pinned version>"
+    }
+  },
+  "arms": ["standard", "direction-noforget", "direction-full"],
+  "scoping_assertions": {
+    "standard": {
+      "summary_events": ">=1",
+      "direction_active": false
+    },
+    "direction-full": {
+      "forget_events": ">=1",
+      "direction_active": true,
+      "direction_update_count": ">=1",
+      "phase_boundary_count": ">=1",
+      "below_threshold_decisions": ">=0"
+    },
+    "direction-noforget": {
+      "forget_events": "==0",
+      "direction_active": true,
+      "summary_events": ">=1",
+      "direction_update_count": ">=1",
+      "phase_boundary_count": ">=1"
+    }
+  },
+  "notes": "仅是契约模板；grader/workspace/tests 尚未实现，不得当作可运行任务或 H1 结果。"
+}

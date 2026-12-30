@@ -355,7 +355,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 
 ## 十二、实验证据与诚实结论
 
-- **自动化测试**：`node test/run.mjs` → **389 checks passed**（22 个测试组；新增 12 项 artifact 生命周期/复活/旧状态迁移/GC + 1 项 below-threshold 采样）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 tasks)**；Electron Node 下 `test/engine-smoke.mjs` → **11 checks passed**（含 `direction-noforget` 的 0.7 压力线主动摘要、overflow 摘要兜底、auto pre-step 门控回归）。
+- **自动化测试**：`node test/run.mjs` → **389 checks passed**（22 个测试组；新增 12 项 artifact 生命周期/复活/旧状态迁移/GC + 1 项 below-threshold 采样）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 tasks)**；`node experiments/h1/selftest.mjs` → **8 checks passed**；`node experiments/h1/validate-tasks.mjs` → **1 template definition valid**（真实长程任务尚未构建）；Electron Node 下 `test/engine-smoke.mjs` → **11 checks passed**（含 `direction-noforget` 的 0.7 压力线主动摘要、overflow 摘要兜底、auto pre-step 门控回归）。
 - **配对 A/B（2026-12-29，8 个单文件 JS 任务 × 2 重复 × 3 组 = 48 runs）**：
   - A 基线 15/16，B1 仅方向层 16/16，B2 方向层+外部 15/16；成功率差异均无统计证据（McNemar p=1）；
   - token 中位配对比值 B1/A 2.047、B2/A 2.237；耗时约 1.95×/1.94×；
@@ -388,6 +388,7 @@ scripts/
 experiments/
   ab/                         配对 A/B harness 与 8 任务结果
   self-prefill/               自预填/正向暗示 pilot 与结果
+  h1/                         H1/P1 起步脚手架：scoping 判定器、任务契约校验、T-000 模板（尚无真实长程任务）
 docs/
   ARTIFACT-LIFECYCLE.md        Artifact 状态机、迁移表、verify/supersede/重载恢复
   H1-P1-long-horizon-task-spec.md  H1 核心价值实验 + H2/P1 共享任务规格
@@ -404,13 +405,15 @@ test/
 ```powershell
 node test/run.mjs
 node experiments/ab/validate-tasks.mjs
+node experiments/h1/selftest.mjs            # H1 scoping 判定器 8 checks
+node experiments/h1/validate-tasks.mjs      # 当前 1 个 template definition；真实任务尚未构建
 
 # engine-smoke 必须用 Electron 的 Node（普通 Node 读不到 app.asar）
 $env:ELECTRON_RUN_AS_NODE = '1'
 & $env:DSH_NODE_EXECUTABLE test/engine-smoke.mjs   # 11 checks passed
 ```
 
-CI（`.github/workflows/ci.yml`）：普通 Node job 运行语法检查 + `test/run.mjs` + `validate-tasks.mjs`；`engine-smoke` 作为可选 self-hosted job，仅在配置 `DSH_NODE_EXECUTABLE`/`DSH_INSTALL_DIR` 时运行。
+CI（`.github/workflows/ci.yml`）：普通 Node job 运行语法检查 + `test/run.mjs` + A/B `validate-tasks.mjs` + H1 scoping `selftest.mjs` + H1/P1 任务契约校验；`engine-smoke` 作为可选 self-hosted job，仅在配置 `DSH_NODE_EXECUTABLE`/`DSH_INSTALL_DIR` 时运行。
 
 ### 开源
 
