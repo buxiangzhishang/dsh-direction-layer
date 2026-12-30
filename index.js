@@ -18,6 +18,7 @@ import { AuditStore } from './lib/store.js';
 import {
   dismissPromotion,
   extractWrittenPaths,
+  findCurrentArtifact,
   isDoneReady,
   markArtifactsStale,
   memoryRecall,
@@ -28,6 +29,7 @@ import {
   renderMemorySummary,
   resolveConflict,
   validateArtifacts,
+  verifyArtifact,
 } from './lib/memory.js';
 import {
   detectContextOwner,
@@ -121,7 +123,7 @@ const MEMORY_PARAMETERS = {
   type: 'object',
   additionalProperties: false,
   properties: {
-    action: { type: 'string', enum: ['promote', 'hypothesis', 'recall'], description: 'promote 提交候选给 Host Promote 门禁；hypothesis 只记录未验证假设；recall 按需检索长期状态详情（不自动进入系统提示）。' },
+    action: { type: 'string', enum: ['promote', 'hypothesis', 'recall', 'verify'], description: 'promote 提交候选给 Host Promote 门禁；hypothesis 只记录未验证假设；recall 按需检索长期状态详情（不自动进入系统提示）；verify 用当前文件 hash + 新的硬证据回执复活/复核 artifact（stale→active；同 artifact_key 再 promote 会 supersede 旧记录）。' },
     kind: { type: 'string', enum: ['fact', 'hypothesis', 'decision', 'artifact', 'constraint'], description: '候选类型；promote 时使用。' },
     claim: { type: 'string', description: 'fact 的核验主张。' },
     hypothesis: { type: 'string', description: '未验证假设。' },
@@ -131,6 +133,8 @@ const MEMORY_PARAMETERS = {
     strength: { type: 'string', enum: ['hard', 'soft'] },
     path: { type: 'string' },
     hash: { type: 'string' },
+    artifact_id: { type: 'string', description: 'verify 时按 artifact id 定位当前记录。' },
+    artifact_key: { type: 'string', description: 'artifact 的稳定逻辑键；省略时默认使用 path。同 key 再 promote 会 supersede 旧记录。' },
     line_range: { type: 'array', items: { type: 'number' } },
     key: { type: 'string' },
     scope: { type: 'string' },
@@ -1970,7 +1974,7 @@ export function apply(ctx, rawConfig = {}) {
       if (!state?.active) throw new DirectionError('方向层未启用');
       if (!args || typeof args !== 'object' || Array.isArray(args)) throw new DirectionError('direction_memory 参数必须是对象');
       const action = String(args.action || '');
-      if (!['promote', 'hypothesis', 'recall'].includes(action)) throw new DirectionError('direction_memory action 必须是 promote|hypothesis|recall');
+      if (!['promote', 'hypothesis', 'recall', 'verify'].includes(action)) throw new DirectionError('direction_memory action 必须是 promote|hypothesis|recall|verify');
       if (action === 'recall') {
         const result = memoryRecall(state, {
           kind: args.kind || null,
@@ -1993,6 +1997,53 @@ export function apply(ctx, rawConfig = {}) {
           });
         }
         return { ok: result.ok !== false, applied: false, message: JSON.stringify(result, null, 2) };
+      }
+      if (action === 'verify') {
+        if (state.completed) throw new DirectionError('方向层已完成；不能再验证 artifact，可 /direction off 后开新任务');
+        const wanted = {
+          artifactId: typeof args.artifact_id === 'string' && args.artifact_id.trim() ? args.artifact_id.trim() : null,
+          artifactKey: typeof args.artifact_key === 'string' && args.artifact_key.trim()
+            ? args.artifact_key.trim()
+            : (typeof args.path === 'string' && args.path.trim() ? args.path.trim() : null),
+        };
+        const artifact = findCurrentArtifact(state.memory, wanted);
+        if (!artifact) throw new DirectionError('未找到当前 artifact：请检查 artifact_id / artifact_key / path；若记录已被 supersede，请使用最新记录');
+        if (!artifact.path) throw new DirectionError('artifact 没有 path，无法计算当前内容 hash');
+        let currentHash;
+        try {
+          const cwd = agent.session?.header?.cwd || process.cwd();
+          const full = resolve(cwd, artifact.path);
+          if (!existsSync(full)) throw new Error('artifact missing');
+          currentHash = createHash('sha256').update(readFileSync(full)).digest('hex');
+        } catch (error) {
+          throw new DirectionError(`artifact 当前内容不可读取，无法验证：${messageOf(error)}`);
+        }
+        const verified = verifyArtifact(state, {
+          artifactId: artifact.id,
+          hash: currentHash,
+          evidenceRefs: Array.isArray(args.evidence_refs) ? args.evidence_refs : [],
+          at: Date.now(), actor: 'model', config, reason: 'direction_memory verify',
+        });
+        if (!verified.ok) {
+          try {
+            save(agent, state, 'memory/artifact-verification-rejected', 'model', `artifact 验证被拒绝：${verified.reason}`, {
+              artifactId: artifact.id, reason: verified.reason,
+            });
+          } catch { /* best effort */ }
+          throw new DirectionError(`artifact 验证失败：${verified.reason}（stale→active 需要当前文件 hash 与写入之后产生的硬证据回执）`);
+        }
+        save(agent, state, 'memory/artifact-verified', 'model', `artifact ${artifact.id} ${verified.previousStatus}→active`, {
+          artifactId: artifact.id, previousStatus: verified.previousStatus, hash: currentHash,
+        });
+        return {
+          ok: true,
+          applied: true,
+          message: [
+            `【artifact 已重新验证 · ${artifact.id}】`,
+            `状态：${verified.previousStatus} → active（verified）；artifact_key：${artifact.artifact_key || artifact.path}`,
+            renderMemorySummary(state),
+          ].join('\n'),
+        };
       }
       if (state.completed) throw new DirectionError('方向层已完成；不能再提升长期状态，可 /direction off 后开新任务');
       const candidate = {
@@ -2017,6 +2068,7 @@ export function apply(ctx, rawConfig = {}) {
           message: [
             `【长期状态已更新 · ${result.kind}${result.disputed ? '（disputed，需解决冲突）' : ''}】`,
             `item：${result.item?.id || '—'}`,
+            result.kind === 'artifact' && result.superseded?.length ? `已 supersede 旧记录：${result.superseded.join(', ')}（历史记录不再阻塞 done_ready）` : '',
             result.disputed ? `冲突：${result.conflict?.id}（旧事实已 retracted，新事实 disputed；done_ready=false 直到 /direction resolve）` : '',
             renderMemorySummary(state),
           ].filter(Boolean).join('\n'),
@@ -2078,7 +2130,7 @@ export function apply(ctx, rawConfig = {}) {
         }
         const readiness = isDoneReady(state);
         if (!readiness.ready) {
-          throw new DirectionError(`done_ready=false（${readiness.blockers.join(', ')}）：请先解决事实冲突、重新验证 stale/unresolved artifact 或处理待处理 Promote；不要宣称完成`);
+          throw new DirectionError(`done_ready=false（${readiness.blockers.join(', ')}）：请先解决事实冲突、用 direction_memory(action="verify")（当前 hash + 新硬证据）或同 artifact_key 重新 promote 来恢复 stale/unresolved artifact，或处理待处理 Promote；不要宣称完成`);
         }
         state.completed = true;
         state.paused = false;

@@ -18,10 +18,10 @@ import { matchDangerous, extractCommandText } from '../lib/guard.js';
 import { AuditStore, fileEndsWithNewline } from '../lib/store.js';
 import { UsageTracker, normalizeUsage, estimateTokens, summarizeUsage, renderUsageReport } from '../lib/usage.js';
 import {
-  createMemoryState, dismissPromotion, extractWrittenPaths, isDoneReady, markArtifactsStale,
-  memoryRecall, migrateState, promoteCandidate, recordForget, recordHostEvidence,
-  recordRehydration, renderCanonicalBrief, renderForgottenLine, renderMemorySummary,
-  resolveConflict, validateArtifacts, verifyEvidenceRefs,
+  artifactKeyOf, createMemoryState, currentArtifacts, dismissPromotion, extractWrittenPaths,
+  isDoneReady, markArtifactsStale, memoryRecall, migrateState, promoteCandidate, recordForget,
+  recordHostEvidence, recordRehydration, renderCanonicalBrief, renderForgottenLine,
+  renderMemorySummary, resolveConflict, validateArtifacts, verifyArtifact, verifyEvidenceRefs,
 } from '../lib/memory.js';
 import {
   detectContextOwner, hasActiveCompaction, openTurnOf, selectForgetRange,
@@ -1712,6 +1712,69 @@ async function testV05MemoryAndContext() {
   ok('v05 lazy validation keeps stale artifact blocked and unresolved artifact not hard',
     lazy.some((x) => x.id === a1.item.id && x.reason === 'stale_needs_reparse') && unresolved.item.status === 'unresolved');
 
+  // --- V0.5 artifact lifecycle: verified -> stale -> verified (receipt or
+  // restored hash), or same-key re-promote -> old superseded + new verified. ---
+  const artState = newState({ sessionId: 's-artifacts', mode: 'code_change', goal: 'artifact 状态机', at });
+  const artEv1 = recordHostEvidence(artState, { tool: 'pwsh', callId: 'art-1', command: 'node --test', ok: true, outputText: 'pass v1', at: at + 1 });
+  const artA = promoteCandidate(artState, { kind: 'artifact', path: 'src\\state.js', hash: 'hash-v1', evidence_refs: [`evidence:${artEv1.id}`] }, { actor: 'model', source: 'model', at: at + 2 });
+  ok('v05 artifact lifecycle starts verified with stable artifactKey defaulting to the normalized path',
+    artA.ok === true && artA.item.status === 'active' && artA.item.verified_at === at + 2
+    && artifactKeyOf(artA.item) === 'src/state.js' && artA.item.artifact_key === 'src/state.js');
+  markArtifactsStale(artState, ['src/state.js'], at + 10);
+  const artEv2 = recordHostEvidence(artState, { tool: 'pwsh', callId: 'art-2', command: 'node --test', ok: true, outputText: 'pass v2', at: at + 20 });
+  const staleReceipt = verifyArtifact(artState, { artifactId: artA.item.id, hash: 'hash-v2', evidenceRefs: [`evidence:${artEv1.id}`], at: at + 21 });
+  ok('v05 stale artifact rejects a receipt recorded before the latest write',
+    artA.item.status === 'stale' && staleReceipt.ok === false && staleReceipt.reason === 'stale_evidence');
+  const revived = verifyArtifact(artState, { artifactId: artA.item.id, hash: 'hash-v2', evidenceRefs: [`evidence:${artEv2.id}`], at: at + 22 });
+  ok('v05 fresh hard receipt revives a stale artifact and binds its new verified hash',
+    revived.ok === true && revived.revived === true && revived.previousStatus === 'stale'
+    && artA.item.status === 'active' && artA.item.hash === 'hash-v2'
+    && artA.item.last_verification?.evidence_ids?.includes(artEv2.id) && isDoneReady(artState).ready === true);
+  markArtifactsStale(artState, ['src/state.js'], at + 30);
+  const restored = validateArtifacts(artState, { hashOf: () => 'hash-v2', at: at + 31 });
+  ok('v05 validateArtifacts revives a stale artifact when content returns to its verified hash',
+    restored.some((x) => x.id === artA.item.id && x.reason === 'revalidated_from_stale')
+    && artA.item.status === 'active' && isDoneReady(artState).ready === true);
+  const artB = promoteCandidate(artState, { kind: 'artifact', path: 'src/state.js', hash: 'hash-v3', evidence_refs: [`evidence:${artEv2.id}`] }, { actor: 'model', source: 'model', at: at + 40 });
+  ok('v05 same-key re-promote supersedes the prior artifact and records lineage',
+    artB.ok === true && artB.superseded.includes(artA.item.id) && artA.item.status === 'superseded'
+    && artA.item.superseded_by === artB.item.id && artB.item.status === 'active'
+    && artB.item.artifact_key === 'src/state.js' && artB.item.hash === 'hash-v3');
+  ok('v05 only the latest non-superseded artifact per key participates in done_ready',
+    currentArtifacts(artState.memory).length === 1 && currentArtifacts(artState.memory)[0].id === artB.item.id
+    && isDoneReady(artState).ready === true);
+  const crashState = JSON.parse(JSON.stringify(artState));
+  const oldDup = crashState.memory.artifacts.find((a) => a.id === artA.item.id);
+  oldDup.status = 'stale';
+  oldDup.parse_status = 'stale';
+  oldDup.superseded_by = null;
+  oldDup.superseded_at = null;
+  oldDup.stale_at = at + 50;
+  migrateState(crashState);
+  ok('v05 reloading a legacy same-key duplicate repairs it to superseded instead of blocking forever',
+    oldDup.status === 'superseded' && oldDup.superseded_by === artB.item.id
+    && currentArtifacts(crashState.memory).length === 1 && isDoneReady(crashState).ready === true);
+  const reloadState = newState({ sessionId: 's-artifact-reload', mode: 'code_change', goal: '重载后复活', at });
+  const reloadEv1 = recordHostEvidence(reloadState, { tool: 'pwsh', callId: 'reload-1', command: 'node --test', ok: true, outputText: 'pass v1', at: at + 1 });
+  const reloadA = promoteCandidate(reloadState, { kind: 'artifact', path: 'src/reload.js', hash: 'hash-r1', evidence_refs: [`evidence:${reloadEv1.id}`] }, { actor: 'model', source: 'model', at: at + 2 });
+  markArtifactsStale(reloadState, ['src/reload.js'], at + 10);
+  const reloadEv2 = recordHostEvidence(reloadState, { tool: 'pwsh', callId: 'reload-2', command: 'node --test', ok: true, outputText: 'pass after edit', at: at + 20 });
+  const loaded = JSON.parse(JSON.stringify(reloadState));
+  const loadedVerify = verifyArtifact(loaded, { artifactId: reloadA.item.id, hash: 'hash-r2', evidenceRefs: [`evidence:${reloadEv2.id}`], at: at + 21 });
+  ok('v05 a stale artifact survives JSON reload and is revived by a fresh receipt',
+    loadedVerify.ok === true && loaded.memory.artifacts.find((a) => a.id === reloadA.item.id)?.status === 'active'
+    && isDoneReady(loaded).ready === true);
+  const gcState = newState({ sessionId: 's-artifact-gc', mode: 'code_change', goal: 'artifact GC', at });
+  const gcEv = recordHostEvidence(gcState, { tool: 'pwsh', callId: 'gc-1', command: 'node --test', ok: true, outputText: 'pass', at: at + 1 });
+  for (let i = 0; i < 24; i += 1) {
+    promoteCandidate(gcState, { kind: 'artifact', path: 'src/gc.js', hash: `h${i}`, evidence_refs: [`evidence:${gcEv.id}`] }, { actor: 'model', source: 'model', at: at + 2 + i });
+  }
+  ok('v05 superseded artifact history is bounded by GC while the latest record remains current',
+    gcState.memory.artifacts.filter((a) => a.status === 'superseded').length <= 20
+    && gcState.memory.stats.artifactsGc > 0
+    && currentArtifacts(gcState.memory).length === 1
+    && currentArtifacts(gcState.memory)[0].hash === 'h23' && isDoneReady(gcState).ready === true);
+
   const dec = promoteCandidate(st, { kind: 'decision', decision: '采用长期状态层', key: 'arch', rationale: '证据', evidence_refs: [`evidence:${e1.id}`] }, { actor: 'model', source: 'model', at: at + 9 });
   ok('v05 decision promotion with evidence is active', dec.ok === true && dec.item.status === 'active');
   const derived = promoteCandidate(st, { kind: 'constraint', constraint: '模型自定派生约束', source: 'derived', source_type: 'authority_constraint' }, { actor: 'model', source: 'model', at: at + 10 });
@@ -1779,6 +1842,22 @@ async function testV05MemoryAndContext() {
     const qid = (rejected.message.match(/（(promote-\d+)）/) || [])[1];
     const dismissedShow = await h.command(`dismiss ${qid} 测试驳回`);
     ok('v05 /direction dismiss resolves pending promotion', dismissedShow.kind === 'success' && dismissedShow.text.includes('已驳回'));
+    // Artifact recovery end-to-end through direction_memory: promote -> edit
+    // marks stale -> complete blocked -> verify with fresh Host evidence ->
+    // complete passes. The handler computes the current file hash itself.
+    writeFileSync(join(dir, 'artifact.txt'), 'v1', 'utf8');
+    a.agent.session.header.cwd = dir;
+    const artPromoted = await h.tool('direction_memory', { action: 'promote', kind: 'artifact', path: 'artifact.txt', hash: 'hash-v1', evidence_refs: ['call:call-v05'] });
+    ok('v05 direction_memory promotes an artifact with a stable key', artPromoted.ok === true && artPromoted.message.includes('长期状态已更新 · artifact'));
+    await h.emit('tools/result', { agent: a.agent, name: 'write', callId: 'call-art-w', arguments: { file_path: 'artifact.txt' } }, { isError: false, content: [{ type: 'text', text: 'written' }] });
+    writeFileSync(join(dir, 'artifact.txt'), 'v2', 'utf8');
+    let staleBlocked = '';
+    try { await h.tool('direction_complete', { summary: '完成', verification_evidence: ['17 tests passed'] }); } catch (error) { staleBlocked = error.message; }
+    ok('v05 editing an artifact marks it stale and blocks direction_complete', staleBlocked.includes('stale_required_artifacts'));
+    await h.emit('tools/result', { agent: a.agent, name: 'pwsh', callId: 'call-v2', arguments: { command: 'node --test' } }, { isError: false, content: [{ type: 'text', text: 'tests pass v2' }] });
+    const verified = await h.tool('direction_memory', { action: 'verify', path: 'artifact.txt', evidence_refs: ['call:call-v2'] });
+    ok('v05 direction_memory verify revives the stale artifact via current Host hash and fresh evidence',
+      verified.ok === true && verified.applied === true && verified.message.includes('stale → active'));
     const done = await h.tool('direction_complete', { summary: '完成', verification_evidence: ['17 tests passed'] });
     ok('v05 direction_complete succeeds once done_ready is restored', done.ok === true && done.message.includes('完成检查通过'));
     ok('v05 written-path extraction covers edit/write/apply_patch',

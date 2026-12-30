@@ -209,7 +209,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 | `verified_facts` | 经 Host 证据绑定的已确认事实 | 需 `hard_evidence`/Host 证据账本校验；disputed 需解决；重复/冲突会打开冲突链 |
 | `decisions` | 经确认的决策 | 需证据引用（按 kind/actor 要求） |
 | `constraints` | 用户/权威约束 | `user_confirmed`/`authority_constraint` 有 actor 限制；derived 约束需来源 |
-| `artifacts` | 产物与状态 | `parse_status`/`stale`/`unresolved` 可阻塞 `done_ready` |
+| `artifacts` | 产物与状态 | `parse_status`/`stale`/`unresolved` 可阻塞 `done_ready`；`verify` 或同 `artifact_key` 重 promote 可恢复 |
 | `hypotheses` | 未验证假设 | 外部输出只能进 hypothesis；不能自动升格为事实 |
 | `promoteQueue` | 证据不足/高风险待确认候选 | pending 会阻塞 `done_ready`，可 dismiss / 用户确认 |
 | `conflicts` | 冲突与处理记录 | open conflict 阻塞 `done_ready` |
@@ -220,7 +220,8 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 - **外部/不可信输出**只能走 hypothesis，不能直接 Promote 为 fact；
 - **高风险（`riskTier=high`）自动 Promote** 默认拒绝；只有用户 actor，或显式配置 `allowHighRiskAutoPromote: true` 才允许（默认 `false`）；
 - `done_ready` 会阻塞：`disputed_items`、`open_conflicts`、`stale_required_artifacts`、`stale_facts`、`pending_promotions`、`acceptance_criteria_not_met`、`schema_policy_not_ready`、`brief_budget_not_ready`；
-- `direction_memory(action="recall")` 显式取回 tombstone 详情；重复 recall 触发升级并阻止继续遗忘。
+- `direction_memory(action="recall")` 显式取回 tombstone 详情；重复 recall 触发升级并阻止继续遗忘；
+- **Artifact 生命周期（V0.5.1）**：`unresolved`（pending）→ `active`（verified）→ `stale` → `active`（复活）或 `superseded`（被同 `artifact_key` 新记录取代）。写入/编辑使 artifact 变 stale；`direction_memory(action="verify", artifact_id|artifact_key|path, evidence_refs)` 让 Host 用**当前文件 SHA-256 + 写入之后的新硬证据**复活同一记录；同 `artifact_key` 重新 promote 则旧记录 `superseded`、新记录生效；`done_ready` 只看每个 key 的最新非 superseded 记录。`superseded` 只留最近 20 条，其余 GC；旧的同 key 重复状态在重载时自动修正。详见 [docs/ARTIFACT-LIFECYCLE.md](docs/ARTIFACT-LIFECYCLE.md)。
 
 **Canonical brief**：长期状态的摘要由 `renderCanonicalBrief` 生成，有硬字符预算（`briefBudgetChars`，默认 1400，范围 240–8000），优先级截断并带可见截断标记；V0.6 起作为尾部内容注入，避免污染稳定前缀与 prefix cache。
 
@@ -334,7 +335,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 - **证据边界清楚**：外部输出只能 hypothesis；Promote 要过证据账本；高风险自动 Promote 默认拒绝；`done_ready` 有显式 blocker 列表。
 - **预留感知与缓存感知**：提前在 provider 拒绝前压缩；遗忘批量按缓存块对齐、保留稳定前缀锚点，降低 prefix cache 破坏。
 - **可审计与可回滚**：append-only JSONL、写入失败回滚、事务锁/崩溃恢复、完成绕过审计、UI 时间线、用量统计。
-- **零依赖、边缘可复现**：纯 Node 内置模块；376 项 mock 断言 + 真实运行时 engine smoke + 8 个任务验证；无构建链。
+- **零依赖、边缘可复现**：纯 Node 内置模块；388 项 mock 断言 + 真实运行时 engine smoke + 8 个任务验证；无构建链。
 - **可扩展的研究底座**：A 层诊断脚本、P1 预注册方案、配对 A/B harness、自预填 pilot，所有结论都带可复现实验和边界说明。
 
 ## 十一、缺点与已知限制
@@ -346,14 +347,15 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 - **Host 鉴权是进程级 owner**：不是 per-session 隔离；任何 owner Peer 都能读/改窗口 key 与状态路由。
 - **默认压缩线 0.7 尚未经实验验证，且主要影响 standard 自动摘要**：它把 deepseek-flash 1M 路由的有效触发线从约 759k 提前到约 734k，可能更早、更频繁地摘要；已有实验数据基于 0.9，不能直接外推到 0.7。direction 的常规自动遗忘仍由 `contextForgetThresholdChars` 决定，不受 0.7 影响。
 - **遗忘有真实代价**：被 tombstone 的细节需要 recall 才能取回；重检索达阈值会升级并停止继续遗忘；极端保护条件可能让可遗忘空间不足，只能摘要回退或提前触发。
-- **长期状态/证据门禁有维护成本**：需要模型正确调用 `direction_memory`/`direction_propose`/`direction_complete`；证据不足/冲突/stale 会阻塞 `done_ready`。
+- **长期状态/证据门禁有维护成本**：需要模型正确调用 `direction_memory`/`direction_propose`/`direction_complete`；证据不足/冲突/stale 会阻塞 `done_ready`。artifact stale 现在可通过 `verify` 或同 key 重 promote 恢复；`stale_facts` 仍没有复活路径。
+- **证据门禁仍是“来源可追溯”而非“可证伪”**：`direction_complete` 的 `verification_evidence` 仍是模型填写的字符串，Host 不重跑；`read`/`grep` 仍被记为 hard evidence。完整回执/受控检查设计与“`read`/`grep` 降级为 provenance”的改造已写入 [H1/P1 任务规格](docs/H1-P1-long-horizon-task-spec.md)，尚未实现。
 - **研究结论有限**：8 个短任务的 A/B 未显示可检测成功率提升（baseline 94% 天花板），token 约 2 倍；自预填 pilot 未显示“正向幻觉”收益；P1 遗忘强度阈值实验尚未开始。方向层的长期收益仍需更难/更长程任务验证。
 - **实现规模**：`index.js` 仍约 2.2k 行（已抽出 `lib/state-routes.js`）；命令/Tool 处理器可继续拆分；README 与 `lib/client.js` 仍存在少量重复状态渲染。
 - **非 npm 发布形态**：包名 `@local/dsh-direction-layer`，面向本地/源码安装；`private` 已移除、有 MIT 许可，但 npm 发布名可能需要调整 scope。
 
 ## 十二、实验证据与诚实结论
 
-- **自动化测试**：`node test/run.mjs` → **376 checks passed**（22 个测试组）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 tasks)**；Electron Node 下 `test/engine-smoke.mjs` → **7 checks passed**。
+- **自动化测试**：`node test/run.mjs` → **388 checks passed**（22 个测试组；新增 12 项 artifact 生命周期/复活/旧状态迁移/GC）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 tasks)**；Electron Node 下 `test/engine-smoke.mjs` → **7 checks passed**。
 - **配对 A/B（2026-12-29，8 个单文件 JS 任务 × 2 重复 × 3 组 = 48 runs）**：
   - A 基线 15/16，B1 仅方向层 16/16，B2 方向层+外部 15/16；成功率差异均无统计证据（McNemar p=1）；
   - token 中位配对比值 B1/A 2.047、B2/A 2.237；耗时约 1.95×/1.94×；
@@ -361,7 +363,8 @@ safe = min(base, contextWindow − reserved − headroomTokens)
   - 结论：当前任务集过易（天花板）、方向层成本明显；不能据此断言长程任务无价值，也不能宣称普遍提升。
 - **自预填 pilot（`experiments/self-prefill`）**：研究任务 baseline 97.2%，positive 100%（仅差 1 题，无法检验）；文学盲评 neutral 8.49 > scaffold 8.17 > positive 7.99（n=8/arm，同模型盲评，仅方向信号）。空泛正向自我暗示没有可靠收益。
 - **A 层诊断**：`scripts/field-diagnostics.mjs` 在真实方向层审计上得到 `pipeline_status=ok_no_activity`（10 个文件，`forget=0`、`recall=0`，9 个旧状态无 memory 字段）；在 A/B/v06 pilot raw 上 `forget=7`、`recall=0`。**P1 必须新增长程任务与数据**。
-- **P1 预注册**：见 [docs/P1-forgetting-threshold-experiment.md](docs/P1-forgetting-threshold-experiment.md)；主因子 `contextForgetThresholdChars`、第一轮 3 档 × 20 任务仅方向性、第二轮 5–6 档 × 50+ 配对 run 才估拐点；约束违背率目前仅 proxy。
+- **P1 预注册**：见 [docs/P1-forgetting-threshold-experiment.md](docs/P1-forgetting-threshold-experiment.md)；主因子 `contextForgetThresholdChars`、第一轮 3 档 × 20 任务仅方向性、第二轮 5–6 档 × 50+ 配对 run 才估拐点；`protected_constraints`/`scoping_assertions` 已写入共享任务规格，旧任务的约束违背率仍只能标 proxy。
+- **H1 核心价值实验（未开跑）**：见 [docs/H1-P1-long-horizon-task-spec.md](docs/H1-P1-long-horizon-task-spec.md)。三臂为 `standard`、`direction-noforget`、`direction-full`；H1 主对比是 `direction-full vs standard`，机制对比是 `direction-noforget vs standard`，遗忘对比是 `direction-full vs direction-noforget`。规格明确了 `protected_constraints`、`scoping_assertions`、判分器隔离、回执字段、MDE/功效与固定/可变 token 账本；**任务与判分器尚未构建，H1 尚无结论**。规格 §1.2 还标出一个必须先解决的实现缺口：当前 `direction-noforget` 不会在 0.7 pressure 线上主动摘要，和 `standard` 不对称；不修则 H1 的机制对比不是纯方向卡效应。
 
 ## 十三、项目结构、测试与开源
 
@@ -386,11 +389,13 @@ experiments/
   ab/                         配对 A/B harness 与 8 任务结果
   self-prefill/               自预填/正向暗示 pilot 与结果
 docs/
+  ARTIFACT-LIFECYCLE.md        Artifact 状态机、迁移表、verify/supersede/重载恢复
+  H1-P1-long-horizon-task-spec.md  H1 核心价值实验 + H2/P1 共享任务规格
   P1-forgetting-threshold-experiment.md   P1 预注册 + A 层 spec
   DETAILED-NOTES.md            历史开发记录/详细变更/更长的使用说明
   V0.5-optimization-direction.md
 test/
-  run.mjs                     376 项断言
+  run.mjs                     388 项断言
   engine-smoke.mjs            Electron Node 下 7 项引擎 smoke
 ```
 
@@ -416,4 +421,4 @@ CI（`.github/workflows/ci.yml`）：普通 Node job 运行语法检查 + `test/
 
 ### English summary
 
-Direction Layer is a sparse direction-control and context-governance plugin for DeepSeek Harness. A small direction card (current main item + next verification action, with update budget/cooldown/evidence) steers long-running work instead of rewriting hidden reasoning every step. Direction mode owns its context through a unified compaction engine: reservation-aware thresholds, cache-aligned tombstone forgetting with protected current phase/evidence/tail, crash-safe compaction transactions, and summary fallback only on overflow. A V0.5 long-term state layer adds verified facts, decisions, constraints, artifacts and evidence-gated promotion; `direction_complete` is a soft, auditable completion gate rather than a hard block. External planners are treated as untrusted candidates. The project is MIT-licensed, dependency-free, and documented with paired A/B results, failure modes and a pre-registered P1 forgetting-threshold experiment.
+Direction Layer is a sparse direction-control and context-governance plugin for DeepSeek Harness. A small direction card (current main item + next verification action, with update budget/cooldown/evidence) steers long-running work instead of rewriting hidden reasoning every step. Direction mode owns its context through a unified compaction engine: reservation-aware thresholds, cache-aligned tombstone forgetting with protected current phase/evidence/tail, crash-safe compaction transactions, and summary fallback only on overflow. A V0.5 long-term state layer adds verified facts, decisions, constraints, artifacts and evidence-gated promotion; artifacts now have a recoverable lifecycle (`active`/`unresolved`/`stale`/`superseded`) with Host-hash verification receipts, same-key supersede and legacy-state migration. `direction_complete` is a soft, auditable completion gate rather than a hard block. External planners are treated as untrusted candidates. The project is MIT-licensed, dependency-free, and documented with paired A/B results, failure modes, an artifact-lifecycle spec and a pre-registered H1/H2 experiment plan.

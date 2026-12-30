@@ -2,6 +2,8 @@
 
 状态：**方案冻结，尚未开始长程实验**。本文件同时是 A 层实施 spec 与 P1 预注册草案；开跑第一轮前只允许修改“未冻结”的事项，任何结果相关调整必须记录为方案偏离。
 
+> 2026-12-30 对齐：核心价值 **H1**（方向层净价值）与本文件 **H2/P1**（遗忘强度剂量-反应）分开；共享任务 schema、`protected_constraints`、`scoping_assertions`、三臂定义与判分器隔离见 [H1-P1-long-horizon-task-spec.md](H1-P1-long-horizon-task-spec.md)。P1 只使用 `direction-full` 的阈值臂；本文原来的“H1（方向性）”以下改称 **P1-H1**，避免与核心价值 H1 混淆。
+
 ## 0. 已冻结的三项决定（2026-12-30）
 
 | 决策 | 冻结值 |
@@ -9,7 +11,7 @@
 | P1 主因子 | **`contextForgetThresholdChars`**（字符阈值；越低 = 遗忘越激进）。其余参数固定；`contextForgetMinStepGap` 只在第二轮作为次要因子加入 |
 | 第一轮规模与目的 | **3 档 × 20 个长程任务**，只做 dose-response 方向性验证与方差估计；**不估计、不宣称拐点/阈值** |
 | 主指标 | **rehydration incidence（tombstone 重检索率）**：被 recall 过的 tombstone 数 / tombstone 总数（同时报告事件数/100 steps 与 `rehydrationTokens`） |
-| 约束违背率 | 本轮**仅作 proxy**：用户显式纠错、返工次数、`done_ready` 拒绝原因中的 constraint 类；不得升格为主指标，直到有独立 checker |
+| 约束违背率 | 由 `protected_constraints` 的独立 checker 计分（共享任务规格）；checker 未覆盖的旧任务才标 proxy（用户显式纠错、返工、`done_ready` 中 constraint 类），proxy 不得升格为主指标或用于因果结论 |
 | 拐点确认 | 第二轮 **5–6 档 × 50+ 配对 run**，预注册 hinge/分段回归 + bootstrap 拐点区间，才允许讨论候选阈值 |
 
 其余冻结项：
@@ -58,17 +60,21 @@ node scripts/field-diagnostics.mjs --dir=<raw-root> --json
 
 ## 2. P1 假设与设计
 
+### 与 H1 的关系
+
+H1 先回答“方向模式整体是否值得约 2× token”；P1（H2）只在 H1 的任务、判分器与触发标定完成后运行，不能在 H1 无净收益时用“最优遗忘阈值”替代核心价值结论。H1 的三臂对比与 H1 指标见共享规格；P1 只使用 `direction-full` 的阈值臂。
+
 ### 假设
 
-H1（方向性）：在固定其他参数时，降低 `contextForgetThresholdChars`（提高遗忘强度）会增加 tombstone 在后续被重新检索的比例（rehydration incidence）与重检索 token 成本。
+P1-H1（方向性）：在固定其他参数时，降低 `contextForgetThresholdChars`（提高遗忘强度）会增加 tombstone 在后续被重新检索的比例（rehydration incidence）与重检索 token 成本。
 
-H1 的强版本（只在第二轮检验）：存在候选阈值/拐点，使 rehydration incidence 随遗忘强度呈非线性上升。
+P1-H1 的强版本（只在第二轮检验）：存在候选阈值/拐点，使 rehydration incidence 随遗忘强度呈非线性上升。
 
 ### 第一轮（3 档 pilot，仅方向性）
 
 - 20 个新增长程任务；每任务 3 档，共 60 个 run（同一任务内 arm 顺序随机；若并发，固定并发并与 arm 随机化记录在 manifest）。
-- 任务要求：需要多阶段推进、至少 20–50 步，中途显式写下长期约束/事实/artifact，并触发至少一次 `direction_memory`/上下文遗忘路径；任务与判分器在第一轮开始前冻结；不得使用现有 8 个短任务的结果替代。
-- 观测：每 run 的 `tombstoneRecallProbability`（primary）、`rehydrations`、`rehydrationTokens`、`recallPer100Steps`、`forgetPer100Steps`、`done_ready` blockers、pilot 约束违背 proxy（用户纠错/返工次数）、成本与耗时。
+- 任务要求：使用 [H1-P1-long-horizon-task-spec.md](H1-P1-long-horizon-task-spec.md) 的 schema；多文件、多阶段、目标 ≥50 步，并通过大日志/整文件 dump/测试回显产生真实上下文压力；每任务至少 1–3 条 `protected_constraints`；必须满足 `scoping_assertions` 中 `direction-full` 的 `forget_events >= 1` 与 `direction_active == true`；任务与判分器在第一轮开始前冻结；不得使用现有 8 个短任务的结果替代。
+- 观测：每 run 的 `tombstoneRecallProbability`（primary）、`rehydrations`、`rehydrationTokens`、`recallPer100Steps`、`forgetPer100Steps`、`done_ready` blockers、`constraint_violation_rate`（由 `protected_constraints` checker 判定；无 checker 的旧任务才标 proxy）、成本与耗时。
 - 第一轮分析只做描述统计与配对方向：按任务配对的剂量-反应曲线、每档均值/中位数、bootstrap 区间；**不做阈值估计、不做“显著拐点”宣称**。
 - 通过标准（进入第二轮）：高/中/低三档的 `forgetPer100Steps` 确实递增（操纵有效，至少中/高档有 forget 事件）；primary 指标点估计随强度上升；任务/判分/日志无系统性缺陷。若方向性不成立或操纵无效：先修触发器和任务，不扩大样本、不回写阈值。
 
@@ -80,7 +86,7 @@ H1 的强版本（只在第二轮检验）：存在候选阈值/拐点，使 reh
 - 观测指标层级：
   1. **primary**：`tombstoneRecallProbability`（tombstones with `rehydration_count≥1` / tombstones）；
   2. **key secondary**：`rehydrationTokens`、`recallPer100Steps`、`forgetPer100Steps`；
-  3. **proxy only**：用户显式纠错/返工、`done_ready` blockers 中 constraint 类；不宣称“约束违背率”因果结论；
+  3. **constraint**：`constraint_violation_rate`，由 `protected_constraints` 的独立 checker 计分；checker 未覆盖的旧任务才标 proxy（用户显式纠错/返工、`done_ready` blockers 中 constraint 类），proxy 不用于因果结论；
   4. **descriptive**：steps、tool calls、tokens、耗时、escalations。
 
 ### 排除与缺失
@@ -100,7 +106,9 @@ H1 的强版本（只在第二轮检验）：存在候选阈值/拐点，使 reh
 
 ## 4. 当前阻塞与下一步
 
-- [ ] 构建 20+ 新增长程任务与判分器（当前 8 个短任务不够长，现有真实审计也几乎无 forget/recall）。
+- [ ] 按共享规格构建 20+ 新增长程任务与外部判分器（当前 8 个短任务不够长，现有真实审计也几乎无 forget/recall）。
+- [ ] 将 `protected_constraints` 与 `scoping_assertions` 接入实验 harness 与分析脚本；P1 只接受 `direction-full` 触发有效的任务，invalid 原因必须报告。
 - [ ] 核对/补齐 `memory/recall`、`context/forget` 审计字段（tombstone_id、at、costTokens、escalated）在长程路径下可关联。
-- [ ] 写独立约束 violation checker 之前，约束违背只作 proxy；不要为了它阻塞 P1。
+- [ ] 独立约束 checker：每个任务至少 1–3 条 `protected_constraints` 与可运行 `check_spec`；未覆盖 checker 的旧任务才允许 proxy，并单列。
 - [ ] 第一轮 pilot 结束后，把结果与 `pipeline_status` 一并写入 `experiments/` 报告；不开跑第二轮前不写默认阈值。
+- [ ] H1 的 `direction-noforget` 主动摘要对称性缺口（共享规格 §1.2）解决前，不启动 H1；P1 也不在 H1 结论前替代核心价值结论。

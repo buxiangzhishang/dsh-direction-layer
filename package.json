@@ -31,6 +31,8 @@
     "README.md",
     "LICENSE",
     "scripts/field-diagnostics.mjs",
+    "docs/ARTIFACT-LIFECYCLE.md",
+    "docs/H1-P1-long-horizon-task-spec.md",
     "docs/P1-forgetting-threshold-experiment.md"
   ],
   "engines": {
