@@ -355,7 +355,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 
 ## 十二、实验证据与诚实结论
 
-- **自动化测试**：`node test/run.mjs` → **389 checks passed**（22 个测试组；新增 12 项 artifact 生命周期/复活/旧状态迁移/GC + 1 项 below-threshold 采样）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 tasks)**；Electron Node 下 `test/engine-smoke.mjs` → **8 checks passed**（含 `direction-noforget` 的 overflow 摘要兜底回归）。
+- **自动化测试**：`node test/run.mjs` → **389 checks passed**（22 个测试组；新增 12 项 artifact 生命周期/复活/旧状态迁移/GC + 1 项 below-threshold 采样）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 tasks)**；Electron Node 下 `test/engine-smoke.mjs` → **11 checks passed**（含 `direction-noforget` 的 0.7 压力线主动摘要、overflow 摘要兜底、auto pre-step 门控回归）。
 - **配对 A/B（2026-12-29，8 个单文件 JS 任务 × 2 重复 × 3 组 = 48 runs）**：
   - A 基线 15/16，B1 仅方向层 16/16，B2 方向层+外部 15/16；成功率差异均无统计证据（McNemar p=1）；
   - token 中位配对比值 B1/A 2.047、B2/A 2.237；耗时约 1.95×/1.94×；
@@ -364,7 +364,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 - **自预填 pilot（`experiments/self-prefill`）**：研究任务 baseline 97.2%，positive 100%（仅差 1 题，无法检验）；文学盲评 neutral 8.49 > scaffold 8.17 > positive 7.99（n=8/arm，同模型盲评，仅方向信号）。空泛正向自我暗示没有可靠收益。
 - **A 层诊断**：`scripts/field-diagnostics.mjs` 在真实方向层审计上得到 `pipeline_status=ok_no_activity`（10 个文件，`forget=0`、`recall=0`，9 个旧状态无 memory 字段；方向检查点 5 个）；在 A/B/v06 pilot raw 上 `forget=7`、`recall=0`。脚本现在还输出 `belowThresholdDecisions`、`forgetDecisionEvents`、`directionCheckpoints`、最近一次未执行决策的 `candidateChars/requiredChars/protectedEvidenceCount` 与采样原因分布；**P1 必须新增长程任务与数据**。
 - **P1 预注册**：见 [docs/P1-forgetting-threshold-experiment.md](docs/P1-forgetting-threshold-experiment.md)；主因子 `contextForgetThresholdChars`、第一轮 3 档 × 20 任务仅方向性、第二轮 5–6 档 × 50+ 配对 run 才估拐点；`protected_constraints`/`scoping_assertions` 已写入共享任务规格，旧任务的约束违背率仍只能标 proxy。
-- **H1 核心价值实验（未开跑）**：见 [docs/H1-P1-long-horizon-task-spec.md](docs/H1-P1-long-horizon-task-spec.md)。三臂为 `standard`、`direction-noforget`、`direction-full`；H1 主对比是 `direction-full vs standard`，机制对比是 `direction-noforget vs standard`，遗忘对比是 `direction-full vs direction-noforget`。规格明确了 `protected_constraints`、`scoping_assertions`、判分器隔离、回执字段、MDE/功效与固定/可变 token 账本；**任务与判分器尚未构建，H1 尚无结论**。规格 §1.2 还标出一个必须先解决的实现缺口：当前 `direction-noforget` 不会在 0.7 pressure 线上主动摘要，和 `standard` 不对称；不修则 H1 的机制对比不是纯方向卡效应。§2.3/§3.3 另明确：单用户消息任务必须由方向卡更新制造阶段边界（否则 `direction-full` 不可能产生 `forget`）；scoping 需记录 `direction_update_count`/`phase_boundary_count`、`below_threshold_decisions`、`protected_evidence_count`；`chars/4` 对中文/代码混排只是估算，P1 必须固定语言构成或分层，不能把字符阈值写成 token 剂量。
+- **H1 核心价值实验（未开跑）**：见 [docs/H1-P1-long-horizon-task-spec.md](docs/H1-P1-long-horizon-task-spec.md)。三臂为 `standard`、`direction-noforget`、`direction-full`；H1 主对比是 `direction-full vs standard`，机制对比是 `direction-noforget vs standard`，遗忘对比是 `direction-full vs direction-noforget`。规格明确了 `protected_constraints`、`scoping_assertions`、判分器隔离、回执字段、MDE/功效与固定/可变 token 账本；**任务与判分器尚未构建，H1 尚无结论**。规格 §1.2 的触发对称性已实现：`direction-noforget` 在 `contextForgetEnabled=false` 时与 `standard` 同线在 0.7 pressure 线上主动摘要（不写 tombstone），overflow 仍有摘要兜底；`direction-full` 仍把 pressure 治理交给 Host 字符阈值遗忘。engine smoke 已覆盖该门控。§2.3/§3.3 另明确：单用户消息任务必须由方向卡更新制造阶段边界（否则 `direction-full` 不可能产生 `forget`）；scoping 需记录 `direction_update_count`/`phase_boundary_count`、`below_threshold_decisions`、`protected_evidence_count`；`chars/4` 对中文/代码混排只是估算，P1 必须固定语言构成或分层，不能把字符阈值写成 token 剂量。
 
 ## 十三、项目结构、测试与开源
 
@@ -396,7 +396,7 @@ docs/
   V0.5-optimization-direction.md
 test/
   run.mjs                     389 项断言
-  engine-smoke.mjs            Electron Node 下 8 项引擎 smoke
+  engine-smoke.mjs            Electron Node 下 11 项引擎 smoke
 ```
 
 ### 测试命令
@@ -407,7 +407,7 @@ node experiments/ab/validate-tasks.mjs
 
 # engine-smoke 必须用 Electron 的 Node（普通 Node 读不到 app.asar）
 $env:ELECTRON_RUN_AS_NODE = '1'
-& $env:DSH_NODE_EXECUTABLE test/engine-smoke.mjs   # 8 checks passed
+& $env:DSH_NODE_EXECUTABLE test/engine-smoke.mjs   # 11 checks passed
 ```
 
 CI（`.github/workflows/ci.yml`）：普通 Node job 运行语法检查 + `test/run.mjs` + `validate-tasks.mjs`；`engine-smoke` 作为可选 self-hosted job，仅在配置 `DSH_NODE_EXECUTABLE`/`DSH_INSTALL_DIR` 时运行。

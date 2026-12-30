@@ -2213,6 +2213,14 @@ export function apply(ctx, rawConfig = {}) {
     stateFor(agent) {
       return states.get(agent?.id) ?? getState(agent);
     },
+    /**
+     * Whether Host pre-step owns automatic forgetting. When false (forget
+     * disabled / existing context owner), DirectionCompactionEngine runs the
+     * standard-equivalent summary-only pressure path for direction-noforget.
+     */
+    autoForgetEnabled() {
+      return Boolean(config.contextForgetEnabled) && config.contextOwner !== 'existing';
+    },
     /** Auto/model-switch/overflow direction-aware forget; never summary. */
     async govern(agent, options = {}) {
       const state = states.get(agent.id) ?? getState(agent);

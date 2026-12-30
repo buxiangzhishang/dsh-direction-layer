@@ -19,27 +19,24 @@ H1 的主对比是 `direction-full vs standard`；`direction-noforget vs standar
 | arm | preset | 方向层 | 自动遗忘 | 主动摘要 | overflow 兜底 |
 |---|---|---|---|---|---|
 | `standard` | `standard` | 否 | 否 | 统一引擎，`thresholdRatio=0.7`（当前有效线 734,003 tokens；以实际路由计算为准） | 摘要事务 |
-| `direction-noforget` | `direction` | 是（自动启动、卡、工具、完成检查） | **关闭**（`contextForgetEnabled=false`） | **必须与 `standard` 同线**；见 §1.2 | 摘要事务 |
+| `direction-noforget` | `direction` | 是（自动启动、卡、工具、完成检查） | **关闭**（`contextForgetEnabled=false`） | **与 `standard` 同线**（已实现；见 §1.2） | 摘要事务 |
 | `direction-full` | `direction` | 是 | 是（`contextForgetEnabled=true`，`contextForgetThresholdChars` 按 H1/P1 档位） | 当前实现下不做 pressure 主动摘要；遗忘按字符阈值在 pre-step 触发 | 先最大化遗忘，再摘要回退 |
 
 H1 运行固定配置：同一模型/路由（计划 `deepseek-account/deepseek-flash`，`reasoningEffort=high`，`maxTokens` 固定）、同一工具集与审批策略、同一 prompt 提交、同一 `thresholdRatio=0.7` 与 `headroomTokens=32768`、同一超时。除表中列出的差异外不改变任何实验臂变量。
 
-**`direction-noforget` 的 `contextForgetEnabled=false` 语义**：Host 的自动 `performForget` 跳过；`govern` 返回 `forget_disabled`；`direction` 的 overflow 路径在无法取得遗忘结果时继续走摘要回退，因此不会在溢出处直接死掉。该臂的 `forget_events` 必须为 0。
+**`direction-noforget` 的 `contextForgetEnabled=false` 语义**：Host 的自动 `performForget` 跳过；`govern` 返回 `forget_disabled`；`direction` 的 overflow 路径在无法取得遗忘结果时继续走摘要回退；同时统一引擎在 0.7 pressure 线上执行与 `standard` 相同的主动摘要（见 §1.2），不写 tombstone。该臂的 `forget_events` 必须为 0，`summary_events` 应 ≥ 1。
 
-### 1.2 ⚠️ 开跑前必须解决的触发对称性（当前实现缺口）
+### 1.2 触发对称性：已实现（2026-12-30）
 
-当前代码里 `direction` 的自动 pre-step 把 pressure 治理交给 Host，而 Host 在 `contextForgetEnabled=true` 时按字符阈值触发**遗忘**；当 `contextForgetEnabled=false` 时 Host 直接跳过，`DirectionCompactionEngine` 的自动 pre-step 也直接 `return next()`。结果是：
+H1 的 `direction-noforget` 必须同时满足：关闭遗忘、保留 overflow 摘要兜底、且在 0.7 pressure 线上与 `standard` 同线主动摘要。当前实现：
 
-- `standard` 会在约 734k tokens 时主动摘要；
-- 按当前实现，`direction-noforget` 既不忘也不主动摘要，只会在 overflow 时摘要兜底；
-- 若直接用这个状态跑 H1，`direction-noforget vs standard` 的差异同时包含“方向卡/控制”和“有没有在 734k 主动摘要”，**不是**纯方向层效应。
+- `direction-noforget`（`contextForgetEnabled=false`）：Host pre-step 跳过自动遗忘；Host bridge 的 `autoForgetEnabled()` 返回 false；统一引擎自动 pre-step 不再直接 `return next()`，而是继续调用 `compactIfNeeded('pressure')`；direction pressure 路径的 `host.govern` 返回 `skipped: forget_disabled` 后，回退到 `_summarizeOnPressure`（与 `standard` 相同的 reservation-aware pressure 带与继承摘要事务），**不写 tombstone**；overflow 仍走 `_directionOverflowCompact`，在无法取得遗忘结果时回退摘要。
+- `direction-full`（`contextForgetEnabled=true`）：`autoForgetEnabled()` 返回 true；引擎自动 pre-step 仍把 pressure 治理交给 Host 的字符阈值遗忘，不重复摘要；overflow/model-switch 仍走最大化遗忘 + 摘要回退。
+- `standard`：继续走 `_summarizeOnPressure`。
+- `scoping_assertions`：`direction-noforget` 要求 `forget_events == 0`、`direction_active == true`、`summary_events >= 1`；`direction-full` 要求 `forget_events >= 1`、`direction_active == true`（`summary_events` 不作为其通过门槛，但记录）。
+- 回归：`test/engine-smoke.mjs` 覆盖 700k below 不摘要、734,003 触发 summary、overflow 摘要回退、以及 auto pre-step 只对 `direction-noforget` 走主动摘要、`direction-full` 仍交给 Host（当前 11 项 smoke）。
 
-因此 H1 开跑前必须二选一并写入 manifest：
-
-1. **推荐**：为 `direction-noforget` 补上与 `standard` 相同的 0.7 pressure 主动摘要（仍不写 tombstone、`forget_events=0`，overflow 仍可兜底）。在 `lib/compaction-engine.js` 中当 Host 返回 `forget_disabled` 时回退到 standard 的 pressure 摘要路径；并让 direction 自动 pre-step 在该配置下调用该路径。`scoping_assertions` 随之增加 `direction-noforget.summary_events >= 1`。
-2. 若坚持不补：把第一行对比的估计量明确改名为“方向卡 + 无主动压缩（仅 overflow 兜底）”的联合效应，并增加能匹配 `standard` 压缩策略的第四臂；不得把该对比结果写成纯方向卡因果效应。
-
-**在选定并验证方案 1 或 2 前，H1 不具备开跑资格。** 本文档其余部分按方案 1 的推荐口径写 scoping 目标；若选方案 2，需在冻结 manifest 前同步修改。
+剩余限制：这是“0.7 pressure 线主动摘要”的对称，不是逐字节相同的历史/摘要提示；H1 仍需固定其他参数并记录 summary/forget 行为。P1 的 `thresholdRatio` 仍不驱动 direction 的字符阈值自动遗忘。
 
 ## 2. 任务 schema（规范化字段）
 
@@ -159,7 +156,7 @@ scoping_assertions:
     direction_active: true
     direction_update_count: ">=1"
     phase_boundary_count: ">=1"
-    # 方案 1（推荐）增加；方案 2 删除本行并改写估计量
+    # 与 standard 同线的主动摘要（已实现，见 §1.2）
     summary_events: ">=1"
 ```
 
@@ -333,7 +330,7 @@ scoping_assertions:
 ## 8. 当前缺口（诚实清单）
 
 - **任务与判分器尚未构建**：本文件是规格，不是结果；现有 8 个短任务与真实审计不能替代。
-- **`direction-noforget` 主动摘要对称性未实现**（§1.2）：H1 开跑前必须按方案 1 补代码并加断言，或按方案 2 改写估计量/增加第四臂；当前不要运行 H1。
+- **`direction-noforget` 主动摘要对称性已实现**（§1.2；engine smoke 11 项），但任务定义、scoping 判定与 harness 尚未接线，H1 仍未开跑。
 - **`protected_constraints` 尚未进入 A/B harness 与任务文件**：需要 schema 校验、checker 运行、结果聚合；此前 P1 的约束违背只有 proxy。
 - **`scoping_assertions` 尚未接入 harness**：需要从 Host 审计/事件读取 `summary_events`、`forget_events`、`direction_active`、`direction_update_count`、`phase_boundary_count` 与 `below_threshold_decisions`，并在分析前做 invalid 判定。`scripts/field-diagnostics.mjs` 已输出方向检查点/决策采样/`protectedEvidenceCount`；它还不是 H1 harness 的 scoping 判定器。
 - **阶段边界耦合尚未在任务设计中验证**：单条初始用户消息 + 无方向卡更新会使 `direction-full` 没有已完成阶段（`forget_events=0`）。H1 任务必须按 §2.3 设计并验证 `direction_update_count >= 1`；`maxDirectionUpdates` 与任务阶段数要对齐。

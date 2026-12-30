@@ -115,4 +115,4 @@ P1-H1 的强版本（只在第二轮检验）：存在候选阈值/拐点，使 
 - [ ] tail 只按节点数保护、无 token floor；保护集只覆盖模型已记入长期状态的证据（`unrecorded_evidence` 风险）。这两项是已知边界，需在 H1 分析里显式报告，不能归因为纯遗忘效果。
 - [ ] 独立约束 checker：每个任务至少 1–3 条 `protected_constraints` 与可运行 `check_spec`；未覆盖 checker 的旧任务才允许 proxy，并单列。
 - [ ] 第一轮 pilot 结束后，把结果与 `pipeline_status` 一并写入 `experiments/` 报告；不开跑第二轮前不写默认阈值。
-- [ ] H1 的 `direction-noforget` 主动摘要对称性缺口（共享规格 §1.2）解决前，不启动 H1；P1 也不在 H1 结论前替代核心价值结论。
+- [x] H1 的 `direction-noforget` 主动摘要对称性已实现（共享规格 §1.2；engine smoke 11 项）。H1 仍缺任务/判分器/scoping 接线，尚未开跑；P1 不在 H1 结论前替代核心价值结论。

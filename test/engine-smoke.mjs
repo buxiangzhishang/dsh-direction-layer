@@ -64,27 +64,68 @@ try {
   unregister();
 }
 
-// H1 `direction-noforget` arm: forgetting disabled must still degrade to the
-// summary fallback on overflow rather than leaving the request unrecoverable.
-// (Proactive 0.7-pressure summary parity is a separate, still-open gap documented
-// in docs/H1-P1-long-horizon-task-spec.md §1.2.)
-let overflowFallbackCalls = 0;
+// H1 `direction-noforget` arm: forgetting disabled must keep the same proactive
+// summary policy as standard (0.7 pressure line) while writing no tombstones,
+// and must still degrade to summary on overflow.
 let overflowInjectCalls = 0;
+const summaryCalls = [];
 const baseProto = Object.getPrototypeOf(Engine.prototype);
 const originalBaseCompactIfNeeded = baseProto.compactIfNeeded;
-baseProto.compactIfNeeded = async () => { overflowFallbackCalls += 1; return fakeResult; };
+baseProto.compactIfNeeded = async (agent, trigger) => { summaryCalls.push({ agent: agent.id, trigger }); return fakeResult; };
 const noforgetAgent = { ...dirAgent, id: 'agent-noforget' };
 const unregisterNoforget = registerDirectionHost({
   ownsAgent: (agent) => agent?.id === 'agent-noforget',
+  autoForgetEnabled: () => false,
   async govern() { return { skipped: true, reason: 'forget_disabled' }; },
   injectBrief() { overflowInjectCalls += 1; return true; },
 });
+const fullAgent = { ...dirAgent, id: 'agent-full' };
+const unregisterFull = registerDirectionHost({
+  ownsAgent: (agent) => agent?.id === 'agent-full',
+  autoForgetEnabled: () => true,
+  async govern() { return { skipped: true, reason: 'layer_inactive' }; },
+});
 try {
-  const fallback = await Engine.prototype._directionOverflowCompact.call(fakeThis, noforgetAgent, new AbortController().signal);
+  const noforgetSignal = new AbortController().signal;
+  const savedMeter = fakeThis.ctx.tokenMeter;
+  fakeThis.ctx.tokenMeter = { measure: () => ({ totalTokens: 700000 }) };
+  const below = await Engine.prototype.compactIfNeeded.call(fakeThis, noforgetAgent, 'pressure', noforgetSignal);
+  check('direction-noforget below the 0.7 pressure line does not summarize',
+    below === null && summaryCalls.length === 0);
+  fakeThis.ctx.tokenMeter = { measure: () => ({ totalTokens: 734003 }) };
+  const atLine = await Engine.prototype.compactIfNeeded.call(fakeThis, noforgetAgent, 'pressure', noforgetSignal);
+  check('direction-noforget at the 0.7 pressure line uses summary instead of tombstones',
+    atLine === fakeResult && summaryCalls.length === 1 && summaryCalls[0].agent === 'agent-noforget' && summaryCalls[0].trigger === 'pressure');
+  const fallback = await Engine.prototype._directionOverflowCompact.call(fakeThis, noforgetAgent, noforgetSignal);
   check('direction overflow with forgetting disabled falls back to summary instead of dying',
-    fallback === fakeResult && overflowFallbackCalls === 1 && overflowInjectCalls === 1);
+    fallback === fakeResult && summaryCalls.length === 2 && summaryCalls[1].trigger === 'context-overflow' && overflowInjectCalls === 1);
+  fakeThis.ctx.tokenMeter = savedMeter;
+
+  // Auto pre-step gating: noforget runs the proactive summary path; full
+  // direction must be left to Host pre-step forgetting (no duplicate summary).
+  const autoCalls = [];
+  let preStepHandler = null;
+  const autoEngine = Object.assign(Object.create(Engine.prototype), {
+    ctx: {
+      on: (name, handler) => { if (name === 'agent/pre-step') preStepHandler = handler; },
+      logger: { info() {}, warn() {} },
+    },
+    isDirectionAgent: () => true,
+    async compactIfNeeded(agent, trigger) { autoCalls.push({ agent: agent.id, trigger }); return null; },
+    directionOverflowRetries: new WeakMap(),
+    directionOverflowAgents: new WeakMap(),
+  });
+  Engine.prototype._registerUnifiedAutomatic.call(autoEngine);
+  const next = async () => ({ kind: 'enter' });
+  const selection = { provider: 'deepseek-account', model: 'deepseek-flash' };
+  const withRoute = (agent) => ({ ...agent, session: { ...agent.session, requestHeader: () => ({ config: selection }) } });
+  await preStepHandler({ agent: withRoute(noforgetAgent), signal: noforgetSignal, modelSelection: selection }, next);
+  await preStepHandler({ agent: withRoute(fullAgent), signal: noforgetSignal, modelSelection: selection }, next);
+  check('auto pre-step runs pressure summary for direction-noforget but leaves full direction to Host forgetting',
+    autoCalls.length === 1 && autoCalls[0].agent === 'agent-noforget' && autoCalls[0].trigger === 'pressure');
 } finally {
   baseProto.compactIfNeeded = originalBaseCompactIfNeeded;
   unregisterNoforget();
+  unregisterFull();
 }
 console.log(`\n${results.length} engine smoke checks passed.`);

@@ -39,7 +39,7 @@ jobs:
     # runner's DSH install. Until then it is intentionally skipped; the local
     # verification command is:
     #   $env:ELECTRON_RUN_AS_NODE='1'
-    #   & $env:DSH_NODE_EXECUTABLE test/engine-smoke.mjs   # 8 checks
+    #   & $env:DSH_NODE_EXECUTABLE test/engine-smoke.mjs   # 11 checks
     name: Engine smoke (Electron Node, optional)
     runs-on: [self-hosted, windows]
     if: ${{ vars.DSH_NODE_EXECUTABLE != '' && vars.DSH_INSTALL_DIR != '' }}
