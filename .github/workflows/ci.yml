@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    name: Unit tests and task validation (plain Node)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Syntax check
+        shell: pwsh
+        run: |
+          $failed = 0
+          Get-ChildItem -Recurse -File -Include *.js,*.mjs |
+            Where-Object { $_.FullName -notmatch '\\node_modules\\|\\experiments\\(ab|self-prefill)\\results\\raw\\|\\experiments\\ab\\(fixtures|reference|hidden)\\' } |
+            ForEach-Object {
+              node --check $_.FullName
+              if ($LASTEXITCODE -ne 0) { $failed++ }
+            }
+          if ($failed -gt 0) { exit 1 }
+      - name: Acceptance tests
+        run: node test/run.mjs
+      - name: Validate A/B task fixtures
+        run: node experiments/ab/validate-tasks.mjs
+
+  engine-smoke:
+    # engine-smoke imports the real DSH compaction engine from app.asar, which
+    # needs Electron's Node plus an installed DSH runtime. GitHub-hosted runners
+    # do not have that runtime, so this job only runs when repository variables
+    # DSH_NODE_EXECUTABLE and DSH_INSTALL_DIR point at a self-hosted Windows
+    # runner's DSH install. Until then it is intentionally skipped; the local
+    # verification command is:
+    #   $env:ELECTRON_RUN_AS_NODE='1'
+    #   & $env:DSH_NODE_EXECUTABLE test/engine-smoke.mjs   # 7 checks
+    name: Engine smoke (Electron Node, optional)
+    runs-on: [self-hosted, windows]
+    if: ${{ vars.DSH_NODE_EXECUTABLE != '' && vars.DSH_INSTALL_DIR != '' }}
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run engine smoke with Electron Node
+        shell: pwsh
+        run: |
+          $env:ELECTRON_RUN_AS_NODE = '1'
+          $env:DSH_INSTALL_DIR = '${{ vars.DSH_INSTALL_DIR }}'
+          & '${{ vars.DSH_NODE_EXECUTABLE }}' test/engine-smoke.mjs

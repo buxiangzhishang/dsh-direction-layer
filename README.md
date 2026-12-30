@@ -455,6 +455,12 @@ B1 两次均自动建立真实方向卡并完成 `direction_complete`（`complet
 - 文件系统 watcher、模式特定 `acceptance_criteria_met(active_mode)` 自动谓词、tombstone→稳定事实自动 escalation 决策流、`dsh-context` 完整观测/UI 对齐仍在后续范围。
 - `billion-context` 已从桌面 profile 彻底卸载；用户数据目录 `~/.config/billion-context`、`~/.local/share/billion-context`、`~/.local/state/billion-context` 保留未删。
 
+## 研究与开源
+
+- 场分析诊断（A 层）：`node scripts/field-diagnostics.mjs`（可加 `--dir=<raw-root>`、`--json`）。只读审计与 usage，输出慢变量、tombstone/forget/recall、rehydration 概率与每 100 steps 事件率、`done_ready` blockers，以及 `pipeline_status`；数据只有旧状态时会明确输出 `NEGATIVE RESULT`，不把“无事件”当作“稳定”。
+- P1 遗忘强度与重检索抖动的实验方案、主因子与预注册规则见 [docs/P1-forgetting-threshold-experiment.md](docs/P1-forgetting-threshold-experiment.md)。
+- 开源许可：**MIT**，见 [LICENSE](LICENSE)；仓库地址 <https://github.com/buxiangzhishang/dsh-direction-layer>。
+
 ## English summary
 
 Window-key mode (2026-12-28): the default `keyMode: window` asks for the API key as soon as Direction mode is selected in a blank task (hero gate in `conversation.input.dock`, before the first message) or inside the header-chip popover when the configured provider has no key; it keeps the key only in Host process memory (never on disk or in env), and a saved window key is used immediately for the external starter card on the first message (or runs one external refresh on an already-started session). `keyMode: environment` preserves the previous env/config behavior. 374 mock assertions pass (including the soft completion guard, bypass audit/UI, completed-state gate hint, external-candidate wrapper, V0.5 memory/promote/conflict/artifact-stale/tombstone/context-owner tests, and V0.6 direction-aware/cache-aware forget, tail-brief injection, compaction lock/crash-recovery and reservation-aware pressure tests); both GUI prompt surfaces are confirmed in the real app, while entering/saving/clearing a real key and the external starter-card refresh on a live session remain to be confirmed by the user.

@@ -1,8 +1,17 @@
 {
   "name": "@local/dsh-direction-layer",
   "version": "0.1.0",
-  "private": true,
   "description": "Sparse direction layer for software-engineering work in DeepSeek Harness: direction cards, /direction commands, model tools, audit and action gate.",
+  "license": "MIT",
+  "author": "buxiangzhishang",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/buxiangzhishang/dsh-direction-layer.git"
+  },
+  "homepage": "https://github.com/buxiangzhishang/dsh-direction-layer#readme",
+  "bugs": {
+    "url": "https://github.com/buxiangzhishang/dsh-direction-layer/issues"
+  },
   "type": "module",
   "icon": "icon.svg",
   "exports": {
@@ -19,7 +28,10 @@
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
-    "README.md"
+    "README.md",
+    "LICENSE",
+    "scripts/field-diagnostics.mjs",
+    "docs/P1-forgetting-threshold-experiment.md"
   ],
   "engines": {
     "dsh": "^0.4.0-rc.1",
