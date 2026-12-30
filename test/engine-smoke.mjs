@@ -24,14 +24,14 @@ const fakeCtx = {
 };
 const fakeThis = Object.assign(Object.create(Engine.prototype), {
   ctx: fakeCtx,
-  config: { headroomTokens: 32768, thresholdRatio: 0.9, maxOverflowRetries: 1 },
+  config: { headroomTokens: 32768, thresholdRatio: 0.7, maxOverflowRetries: 1 },
 });
 check('engine class imports from the real DSH runtime', typeof Engine === 'function' && typeof Engine.prototype.compactIfNeeded === 'function');
 check('engine prototype detects direction vs standard preset',
   Engine.prototype.isDirectionAgent.call(fakeThis, dirAgent) === true
   && Engine.prototype.isDirectionAgent.call(fakeThis, stdAgent) === false);
 const limit = await Engine.prototype._targetLimit.call(fakeThis, stdAgent, { provider: 'deepseek-account', model: 'deepseek-flash' }, new AbortController().signal);
-check('engine target limit uses the 1M window and 256400 completion reserve', limit.base === 943718 && limit.safe === 759408);
+check('engine target limit uses the 1M window, 256400 completion reserve and shipped 0.7 trigger', limit.base === 734003 && limit.safe === 734003);
 
 let governCall = null;
 let forgetRangeCall = null;

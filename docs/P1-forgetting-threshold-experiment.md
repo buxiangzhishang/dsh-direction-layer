@@ -14,7 +14,7 @@
 
 其余冻结项：
 
-- **主因子之外固定**：`contextOwner=direction`、`contextForgetEnabled=true`、`contextForgetMinStepGap=3`、`contextRetainTailNodes=4`、`contextForgetCacheBlockTokens=512`、`briefBudgetChars=1400`、`allowHighRiskAutoPromote=false`；统一模型与路由、`reasoningEffort=high`、`maxTokens`、工具集、审批策略与单 run 超时。
+- **主因子之外固定**：`contextOwner=direction`、`thresholdRatio=0.7`、`headroomTokens=32768`、`contextForgetEnabled=true`、`contextForgetMinStepGap=3`、`contextRetainTailNodes=4`、`contextForgetCacheBlockTokens=512`、`briefBudgetChars=1400`、`allowHighRiskAutoPromote=false`；统一模型与路由、`reasoningEffort=high`、`maxTokens`、工具集、审批策略与单 run 超时。`thresholdRatio` 自 2026-12-30 开源默认改为 0.7；P1 各 arm 必须固定同一值，不得随遗忘强度档位变化。
 - **`rehydrationEscalationThreshold` 的处理**：P1 实验期间固定为 **20（配置允许的上限）**，并记录是否触发升级；primary 只看升级前的 recall 行为。不能在各 arm 间用不同 escalation 设置。
 - **阈值候选（pilot 校准，不是结论）**：第一轮暂定 `contextForgetThresholdChars` 三档为 **80000（低强度）/ 30000（中强度）/ 8000（高强度）**。在正式第一轮前允许用 1–2 个 scoping run 调整档位以确保高强度臂确实产生 `context/forget`（只看事件是否发生，不看结果指标），调整须写入 manifest。
 - **自预填（self-prefill / dsh-ai-voice）与 context governor 分开**：self-prefill 测的是 staged assistant 文本对单题/写作的影响；P1 测的是 Forget/Prune/Promote 对长程状态的影响。两套数据、两套指标、两套结论，不互相引用为证据。

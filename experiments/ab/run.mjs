@@ -114,11 +114,13 @@ function buildPatch(runDir, arm, externalCredentialPresent) {
   if (!text.includes('- insert:\n')) throw new Error('unexpected cordis.patch.yml layout');
   text = text.replace('- insert:\n', `- insert:\n${observerRow}`);
   // Test-only tuning of the unified engine's pressure trigger for short pilot
-  // runs (the production defaults are 0.9 / 32768).
+  // runs (the shipped production defaults are 0.7 / 32768). Replace whatever
+  // value the bundled patch currently carries, so changing the shipped default
+  // cannot silently turn this override into a no-op.
   if (args['engine-threshold-ratio'] !== undefined) {
     const ratio = Number(args['engine-threshold-ratio']);
     if (!Number.isFinite(ratio) || ratio <= 0 || ratio > 1) throw new Error('engine-threshold-ratio must be in (0,1]');
-    text = text.replace(/thresholdRatio: 0\.9/gu, `thresholdRatio: ${ratio}`);
+    text = text.replace(/thresholdRatio:\s*[0-9.]+/gu, `thresholdRatio: ${ratio}`);
   }
   if (args['engine-headroom-tokens'] !== undefined) {
     const headroom = Number(args['engine-headroom-tokens']);

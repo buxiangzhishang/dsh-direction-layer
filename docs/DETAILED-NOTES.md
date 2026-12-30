@@ -459,11 +459,12 @@ B1 两次均自动建立真实方向卡并完成 `direction_complete`（`complet
 
 | 模式 / preset | 自动压缩 | 说明 |
 |---|---|---|
-| `standard` | 有（统一 `direction-compaction`，仅摘要） | `thresholdRatio: 0.9`、`headroomTokens: 32768`；预留感知阈值 |
+| `standard` | 有（统一 `direction-compaction`，仅摘要） | `thresholdRatio: 0.7`（开源默认；早期实验为 0.9）、`headroomTokens: 32768`；预留感知阈值 |
 | `direction` | 有（统一 `direction-compaction`，方向感知遗忘 + 摘要回退） | 同上；方向模式优先 tombstone 遗忘 |
 | `chat` | 有（DSH 内置 `compaction-basic`，`auto` 默认 `true`，`thresholdRatio` 默认 0.9） | 本插件不覆盖；纯聊天通常到不了 0.9 × 窗口压缩线，属于 DSH 默认行为 |
 | `ptc` / `minimal` / `cordis` | 有（DSH 内置 `compaction-basic`，`auto` 默认 `true`） | 本插件不覆盖它们；已核对 `@deepseek-ai/dsh-web-app/presets/*.patch.yml` 均挂载 `compaction-basic` 且未设 `auto: false`。若 DSH 后续版本改动这些预设，需要复制对应 preset 列表并挂 `direction-compaction` |
 
+> 2026-12-30 开源发布后，`standard`/`direction` 的 `thresholdRatio` 从 0.9 调为 0.7；本文件的历史实验章节仍按当时的 0.9 记录。
 - **聊天方向模式**暂不新增 preset：`self-prefill`/文学 pilot 未显示空泛正向自我暗示有收益；方向层的 `done_ready`、证据门禁与完成检查面向可验证任务，聊天/文学需要一套不同的、更软的状态与完成策略。等 P1 与聊天策略有可验证结果后再决定是否新增独立 preset，避免现在就复制一份聊天预设并引入弱验证的行为。
 - 在 `standard`/`direction` 之外的 preset 手动 `/direction start` 仍可用方向层命令/工具；但只有上述挂载了统一引擎的 preset 才由方向层接管上下文遗忘。`chat/ptc/minimal/cordis` 的自动压缩由 DSH 内置 `compaction-basic` 负责。
 

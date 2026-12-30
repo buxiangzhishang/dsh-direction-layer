@@ -1848,6 +1848,13 @@ async function testV06DirectionAwareForgetAndBrief() {
   const noReserve = computeTargetLimit({ contextWindow: 1048576, reserved: 0, headroom: 32768, thresholdRatio: 0.9 });
   ok('v06 without a completion reservation safe equals the stock trigger',
     noReserve.safe === noReserve.base && noReserve.safe === 943718);
+  const shippedLimit = computeTargetLimit({ contextWindow: 1048576, reserved: 256400, headroom: 32768, thresholdRatio: 0.7 });
+  ok('v06 shipped 0.7 trigger fires at 734003 on the 1M desktop route, before the 0.9 safe line',
+    shippedLimit.base === 734003 && shippedLimit.safe === 734003);
+  const patchText = readFileSync(new URL('../cordis.patch.yml', import.meta.url), 'utf8');
+  ok('v06 production patch wires thresholdRatio 0.7 for standard and direction only',
+    (patchText.match(/thresholdRatio: 0\.7\b/g) || []).length === 2
+    && !/thresholdRatio: 0\.9\b/.test(patchText));
   const unknownWindow = computeTargetLimit({ contextWindow: null });
   ok('v06 unknown window capacity stays explicitly unknown and never claims a trigger',
     unknownWindow.known === false && classifyStandardPressure(999999, unknownWindow) === 'below');

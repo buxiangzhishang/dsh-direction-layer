@@ -143,7 +143,7 @@ B2 真实运行前请确认启动该命令的进程环境中存在 `DIRECTION_AP
 新增运行参数：
 
 - `--default-preset=standard|direction`：B1/B2 patch 默认 preset（默认 `direction`）；用 `standard` 可在同一 sdk-preset harness 里验证标准模式。
-- `--engine-threshold-ratio=<0..1>`、`--engine-headroom-tokens=<n>`：仅测试用，替换生成 patch 中统一引擎的 `thresholdRatio` / `headroomTokens`（生产默认 `0.9 / 32768`）。短程任务用小阈值触发自动摘要/提前触发，不应把试验参数当生产建议。
+- `--engine-threshold-ratio=<0..1>`、`--engine-headroom-tokens=<n>`：仅测试用，替换生成 patch 中统一引擎的 `thresholdRatio` / `headroomTokens`（生产默认 `0.7 / 32768`）。短程任务用小阈值触发自动摘要/提前触发，不应把试验参数当生产建议。
 
 已保留的运行（`results/raw/`）：
 

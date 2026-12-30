@@ -121,9 +121,10 @@ base = floor(contextWindow × thresholdRatio)
 safe = min(base, contextWindow − reserved − headroomTokens)
 ```
 
-- `thresholdRatio` 默认 `0.9`；`headroomTokens` 默认 `32768`；
+- `thresholdRatio` 默认 `0.7`（生产配置；可用同一配置项改回/调高）；`headroomTokens` 默认 `32768`；
 - `reserved` 优先取当前请求头里显式 `maxTokens`，否则取模型 `defaultMaxTokens`；
-- 以 deepseek-flash（窗口 1,048,576、reserve 256,400）为例：`base=943,718`，`safe=min(943718, 1048576−256400−32768)=759,408`。这就是 V0.6 修复“旧阈值没扣 completion 预留、provider 先报 CONTEXT_WINDOW_EXCEEDED 才压缩”的核心。
+- 以 deepseek-flash（窗口 1,048,576、reserve 256,400）为例：`base=floor(1048576×0.7)=734,003`，`safe=min(734003, 1048576−256400−32768=759,408)=734,003`。相比此前 `0.9` 的有效触发线 `759,408`，提前 25,405 tokens（约 3.4% 窗口）进入压缩/遗忘。V0.6 的预留感知规则仍然保留：当 completion 预留更大或窗口更小时，`safe` 会进一步降低，保证不会等 provider 先报 `CONTEXT_WINDOW_EXCEEDED` 才压缩。
+- `0.7` 是更保守的安全默认，**不是经实验证明的最优阈值**；已有 A/B 与 v06 证据是在 `0.9` 配置下取得，`0.7` 对成本/成功率/遗忘频率的影响需要单独验证。
 
 `classifyStandardPressure` 把标准模式的压力分成 `below → null`、`base → 摘要压力处理`、`early → 预留感知提前摘要`。
 
@@ -332,7 +333,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 - **证据边界清楚**：外部输出只能 hypothesis；Promote 要过证据账本；高风险自动 Promote 默认拒绝；`done_ready` 有显式 blocker 列表。
 - **预留感知与缓存感知**：提前在 provider 拒绝前压缩；遗忘批量按缓存块对齐、保留稳定前缀锚点，降低 prefix cache 破坏。
 - **可审计与可回滚**：append-only JSONL、写入失败回滚、事务锁/崩溃恢复、完成绕过审计、UI 时间线、用量统计。
-- **零依赖、边缘可复现**：纯 Node 内置模块；374 项 mock 断言 + 真实运行时 engine smoke + 8 个任务验证；无构建链。
+- **零依赖、边缘可复现**：纯 Node 内置模块；376 项 mock 断言 + 真实运行时 engine smoke + 8 个任务验证；无构建链。
 - **可扩展的研究底座**：A 层诊断脚本、P1 预注册方案、配对 A/B harness、自预填 pilot，所有结论都带可复现实验和边界说明。
 
 ## 十一、缺点与已知限制
@@ -342,6 +343,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 - **完成检查是软门禁**：不能硬拦截最终回答；绕过会被审计/UI 记录但不会阻止结束；`direction_complete` 只做结构检查，不独立验证测试/证据真伪。
 - **动作门禁是启发式**：不是安全沙箱；可能误报/漏报，真正边界依赖 DSH sandbox/approval。
 - **Host 鉴权是进程级 owner**：不是 per-session 隔离；任何 owner Peer 都能读/改窗口 key 与状态路由。
+- **默认压缩线 0.7 尚未经实验验证**：它把 deepseek-flash 1M 路由的有效触发线从约 759k 提前到约 734k，可能更早、更频繁地摘要/遗忘；已有实验数据基于 0.9，不能直接外推到 0.7。
 - **遗忘有真实代价**：被 tombstone 的细节需要 recall 才能取回；重检索达阈值会升级并停止继续遗忘；极端保护条件可能让可遗忘空间不足，只能摘要回退或提前触发。
 - **长期状态/证据门禁有维护成本**：需要模型正确调用 `direction_memory`/`direction_propose`/`direction_complete`；证据不足/冲突/stale 会阻塞 `done_ready`。
 - **研究结论有限**：8 个短任务的 A/B 未显示可检测成功率提升（baseline 94% 天花板），token 约 2 倍；自预填 pilot 未显示“正向幻觉”收益；P1 遗忘强度阈值实验尚未开始。方向层的长期收益仍需更难/更长程任务验证。
@@ -350,7 +352,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 
 ## 十二、实验证据与诚实结论
 
-- **自动化测试**：`node test/run.mjs` → **374 checks passed**（22 个测试组）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 tasks)**；Electron Node 下 `test/engine-smoke.mjs` → **7 checks passed**。
+- **自动化测试**：`node test/run.mjs` → **376 checks passed**（22 个测试组）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 tasks)**；Electron Node 下 `test/engine-smoke.mjs` → **7 checks passed**。
 - **配对 A/B（2026-12-29，8 个单文件 JS 任务 × 2 重复 × 3 组 = 48 runs）**：
   - A 基线 15/16，B1 仅方向层 16/16，B2 方向层+外部 15/16；成功率差异均无统计证据（McNemar p=1）；
   - token 中位配对比值 B1/A 2.047、B2/A 2.237；耗时约 1.95×/1.94×；
@@ -387,7 +389,7 @@ docs/
   DETAILED-NOTES.md            历史开发记录/详细变更/更长的使用说明
   V0.5-optimization-direction.md
 test/
-  run.mjs                     374 项断言
+  run.mjs                     376 项断言
   engine-smoke.mjs            Electron Node 下 7 项引擎 smoke
 ```
 

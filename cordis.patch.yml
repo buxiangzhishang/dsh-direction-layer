@@ -110,7 +110,8 @@
                 name: '@local/dsh-direction-layer/compaction'
                 config:
                   auto: false
-                  thresholdRatio: 0.9
+                  # 0.7: compact earlier than the stock 0.9 line; reservation-aware cap still applies.
+                  thresholdRatio: 0.7
                   headroomTokens: 32768
               - id: command-compact
                 name: '@deepseek-ai/dsh-command-compact'
@@ -245,7 +246,8 @@
             name: '@local/dsh-direction-layer/compaction'
             config:
               auto: false
-              thresholdRatio: 0.9
+              # 0.7: open-source default; earlier than the stock 0.9 line.
+              thresholdRatio: 0.7
               headroomTokens: 32768
           - id: command-compact
             name: '@deepseek-ai/dsh-command-compact'
