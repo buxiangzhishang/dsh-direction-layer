@@ -1,0 +1,756 @@
+{
+  "generatedAt": "2026-12-29T13:55:26.536Z",
+  "modePrefix": "pilot",
+  "runs": 6,
+  "duplicateKeys": 0,
+  "tasks": [
+    "csv-parser",
+    "inventory-cursor"
+  ],
+  "missingCells": [
+    "csv-parser/A/rep1",
+    "csv-parser/A/rep2",
+    "csv-parser/B1/rep1",
+    "csv-parser/B1/rep2",
+    "csv-parser/B2/rep1",
+    "csv-parser/B2/rep2",
+    "inventory-cursor/A/rep1",
+    "inventory-cursor/A/rep2",
+    "inventory-cursor/B1/rep1",
+    "inventory-cursor/B1/rep2",
+    "inventory-cursor/B2/rep1",
+    "inventory-cursor/B2/rep2"
+  ],
+  "armSummary": {
+    "A": {
+      "label": "baseline-standard",
+      "runs": 2,
+      "success": 2,
+      "successRate": 1,
+      "abnormalStatus": 0,
+      "meanTotalTokens": 106970.5,
+      "medianTotalTokens": 106970.5,
+      "sumTotalTokens": 213941,
+      "meanInputTokens": 8445,
+      "meanOutputTokens": 4189.5,
+      "meanCacheReadTokens": 94336,
+      "meanSteps": 7.5,
+      "meanTools": 9,
+      "meanDurationMs": 28816,
+      "medianDurationMs": 28816,
+      "sumDurationMs": 57632,
+      "externalCalls": 0,
+      "externalTokens": 0,
+      "completedDirection": 0,
+      "bypassedDirection": 0,
+      "cardSources": {
+        "no-direction": 2
+      },
+      "providerStatuses": {
+        "n/a": 2
+      }
+    },
+    "B1": {
+      "label": "direction-main-model-only",
+      "runs": 2,
+      "success": 2,
+      "successRate": 1,
+      "abnormalStatus": 0,
+      "meanTotalTokens": 174930.5,
+      "medianTotalTokens": 174930.5,
+      "sumTotalTokens": 349861,
+      "meanInputTokens": 12047,
+      "meanOutputTokens": 11267.5,
+      "meanCacheReadTokens": 151616,
+      "meanSteps": 8,
+      "meanTools": 10,
+      "meanDurationMs": 55619.5,
+      "medianDurationMs": 55619.5,
+      "sumDurationMs": 111239,
+      "externalCalls": 0,
+      "externalTokens": 0,
+      "completedDirection": 2,
+      "bypassedDirection": 0,
+      "cardSources": {
+        "model": 2
+      },
+      "providerStatuses": {
+        "not_configured": 2
+      }
+    },
+    "B2": {
+      "label": "direction-external-planner",
+      "runs": 2,
+      "success": 2,
+      "successRate": 1,
+      "abnormalStatus": 0,
+      "meanTotalTokens": 189853.5,
+      "medianTotalTokens": 189853.5,
+      "sumTotalTokens": 379707,
+      "meanInputTokens": 9532.5,
+      "meanOutputTokens": 12961,
+      "meanCacheReadTokens": 167360,
+      "meanSteps": 8.5,
+      "meanTools": 12,
+      "meanDurationMs": 62483.5,
+      "medianDurationMs": 62483.5,
+      "sumDurationMs": 124967,
+      "externalCalls": 2,
+      "externalTokens": 2017,
+      "completedDirection": 2,
+      "bypassedDirection": 0,
+      "cardSources": {
+        "external": 2
+      },
+      "providerStatuses": {
+        "ok": 2
+      }
+    }
+  },
+  "taskRows": [
+    {
+      "task": "csv-parser",
+      "arms": {
+        "A": {
+          "n": 1,
+          "success": 1,
+          "meanTotalTokens": 98675,
+          "meanDurationMs": 27022,
+          "externalTokens": 0
+        },
+        "B1": {
+          "n": 1,
+          "success": 1,
+          "meanTotalTokens": 130565,
+          "meanDurationMs": 34973,
+          "externalTokens": 0
+        },
+        "B2": {
+          "n": 1,
+          "success": 1,
+          "meanTotalTokens": 171009,
+          "meanDurationMs": 37910,
+          "externalTokens": 1029
+        }
+      }
+    },
+    {
+      "task": "inventory-cursor",
+      "arms": {
+        "A": {
+          "n": 1,
+          "success": 1,
+          "meanTotalTokens": 115266,
+          "meanDurationMs": 30610,
+          "externalTokens": 0
+        },
+        "B1": {
+          "n": 1,
+          "success": 1,
+          "meanTotalTokens": 219296,
+          "meanDurationMs": 76266,
+          "externalTokens": 0
+        },
+        "B2": {
+          "n": 1,
+          "success": 1,
+          "meanTotalTokens": 208698,
+          "meanDurationMs": 87057,
+          "externalTokens": 988
+        }
+      }
+    }
+  ],
+  "contrastStats": {
+    "B1_vs_A": {
+      "treatment": "B1",
+      "control": "A",
+      "pairs": 2,
+      "successControl": 2,
+      "successTreatment": 2,
+      "successRateControl": 1,
+      "successRateTreatment": 1,
+      "successDiff": 0,
+      "mcnemar": {
+        "controlOnly": 0,
+        "treatmentOnly": 0,
+        "bothSuccess": 2,
+        "bothFail": 0,
+        "exactTwoSidedP": 1
+      },
+      "totalTokens": {
+        "n": 2,
+        "meanDiff": 67960,
+        "medianDiff": 67960,
+        "meanDiffCI": [
+          31890,
+          104030
+        ],
+        "medianRatio": 1.6129,
+        "medianRatioCI": [
+          1.3232,
+          1.9025
+        ],
+        "medianRatioOfMeans": 1.6353,
+        "permutationP": 0.5,
+        "trials": 10000
+      },
+      "inputTokens": {
+        "n": 2,
+        "meanDiff": 3602,
+        "medianDiff": 3602,
+        "meanDiffCI": [
+          2716,
+          4488
+        ],
+        "medianRatio": 1.6121,
+        "medianRatioCI": [
+          1.2186,
+          2.0056
+        ],
+        "medianRatioOfMeans": 1.4265,
+        "permutationP": 0.5,
+        "trials": 10000
+      },
+      "outputTokens": {
+        "n": 2,
+        "meanDiff": 7078,
+        "medianDiff": 7078,
+        "meanDiffCI": [
+          2166,
+          11990
+        ],
+        "medianRatio": 2.5976,
+        "medianRatioCI": [
+          1.5676,
+          3.6277
+        ],
+        "medianRatioOfMeans": 2.6895,
+        "permutationP": 0.5,
+        "trials": 10000
+      },
+      "durationMs": {
+        "n": 2,
+        "meanDiff": 26803.5,
+        "medianDiff": 26803.5,
+        "meanDiffCI": [
+          7951,
+          45656
+        ],
+        "medianRatio": 1.8929,
+        "medianRatioCI": [
+          1.2942,
+          2.4915
+        ],
+        "medianRatioOfMeans": 1.9302,
+        "permutationP": 0.5,
+        "trials": 10000
+      },
+      "tools": {
+        "n": 2,
+        "meanDiff": 1,
+        "medianDiff": 1,
+        "meanDiffCI": [
+          0,
+          2
+        ],
+        "medianRatio": 1.1111,
+        "medianRatioCI": [
+          1,
+          1.2222
+        ],
+        "medianRatioOfMeans": 1.1111,
+        "permutationP": 1,
+        "trials": 10000
+      }
+    },
+    "B2_vs_A": {
+      "treatment": "B2",
+      "control": "A",
+      "pairs": 2,
+      "successControl": 2,
+      "successTreatment": 2,
+      "successRateControl": 1,
+      "successRateTreatment": 1,
+      "successDiff": 0,
+      "mcnemar": {
+        "controlOnly": 0,
+        "treatmentOnly": 0,
+        "bothSuccess": 2,
+        "bothFail": 0,
+        "exactTwoSidedP": 1
+      },
+      "totalTokens": {
+        "n": 2,
+        "meanDiff": 82883,
+        "medianDiff": 82883,
+        "meanDiffCI": [
+          72334,
+          93432
+        ],
+        "medianRatio": 1.7718,
+        "medianRatioCI": [
+          1.7331,
+          1.8106
+        ],
+        "medianRatioOfMeans": 1.7748,
+        "permutationP": 0.5,
+        "trials": 10000
+      },
+      "inputTokens": {
+        "n": 2,
+        "meanDiff": 1087.5,
+        "medianDiff": 1087.5,
+        "meanDiffCI": [
+          -3931,
+          6106
+        ],
+        "medianRatio": 1.5259,
+        "medianRatioCI": [
+          0.6837,
+          2.3681
+        ],
+        "medianRatioOfMeans": 1.1288,
+        "permutationP": 1,
+        "trials": 10000
+      },
+      "outputTokens": {
+        "n": 2,
+        "meanDiff": 8771.5,
+        "medianDiff": 8771.5,
+        "meanDiffCI": [
+          2537,
+          15006
+        ],
+        "medianRatio": 2.9767,
+        "medianRatioCI": [
+          1.6648,
+          4.2886
+        ],
+        "medianRatioOfMeans": 3.0937,
+        "permutationP": 0.5,
+        "trials": 10000
+      },
+      "durationMs": {
+        "n": 2,
+        "meanDiff": 33667.5,
+        "medianDiff": 33667.5,
+        "meanDiffCI": [
+          10888,
+          56447
+        ],
+        "medianRatio": 2.1235,
+        "medianRatioCI": [
+          1.4029,
+          2.8441
+        ],
+        "medianRatioOfMeans": 2.1684,
+        "permutationP": 0.5,
+        "trials": 10000
+      },
+      "tools": {
+        "n": 2,
+        "meanDiff": 3,
+        "medianDiff": 3,
+        "meanDiffCI": [
+          2,
+          4
+        ],
+        "medianRatio": 1.3333,
+        "medianRatioCI": [
+          1.2222,
+          1.4444
+        ],
+        "medianRatioOfMeans": 1.3333,
+        "permutationP": 0.5,
+        "trials": 10000
+      }
+    },
+    "B2_vs_B1": {
+      "treatment": "B2",
+      "control": "B1",
+      "pairs": 2,
+      "successControl": 2,
+      "successTreatment": 2,
+      "successRateControl": 1,
+      "successRateTreatment": 1,
+      "successDiff": 0,
+      "mcnemar": {
+        "controlOnly": 0,
+        "treatmentOnly": 0,
+        "bothSuccess": 2,
+        "bothFail": 0,
+        "exactTwoSidedP": 1
+      },
+      "totalTokens": {
+        "n": 2,
+        "meanDiff": 14923,
+        "medianDiff": 14923,
+        "meanDiffCI": [
+          -10598,
+          40444
+        ],
+        "medianRatio": 1.1307,
+        "medianRatioCI": [
+          0.9517,
+          1.3098
+        ],
+        "medianRatioOfMeans": 1.0853,
+        "permutationP": 1,
+        "trials": 10000
+      },
+      "inputTokens": {
+        "n": 2,
+        "meanDiff": -2514.5,
+        "medianDiff": -2514.5,
+        "meanDiffCI": [
+          -6647,
+          1618
+        ],
+        "medianRatio": 0.8709,
+        "medianRatioCI": [
+          0.5611,
+          1.1808
+        ],
+        "medianRatioOfMeans": 0.7913,
+        "permutationP": 1,
+        "trials": 10000
+      },
+      "outputTokens": {
+        "n": 2,
+        "meanDiff": 1693.5,
+        "medianDiff": 1693.5,
+        "meanDiffCI": [
+          371,
+          3016
+        ],
+        "medianRatio": 1.1221,
+        "medianRatioCI": [
+          1.062,
+          1.1822
+        ],
+        "medianRatioOfMeans": 1.1503,
+        "permutationP": 0.5,
+        "trials": 10000
+      },
+      "durationMs": {
+        "n": 2,
+        "meanDiff": 6864,
+        "medianDiff": 6864,
+        "meanDiffCI": [
+          2937,
+          10791
+        ],
+        "medianRatio": 1.1127,
+        "medianRatioCI": [
+          1.084,
+          1.1415
+        ],
+        "medianRatioOfMeans": 1.1234,
+        "permutationP": 0.5,
+        "trials": 10000
+      },
+      "tools": {
+        "n": 2,
+        "meanDiff": 2,
+        "medianDiff": 2,
+        "meanDiffCI": [
+          2,
+          2
+        ],
+        "medianRatio": 1.202,
+        "medianRatioCI": [
+          1.1818,
+          1.2222
+        ],
+        "medianRatioOfMeans": 1.2,
+        "permutationP": 0.5,
+        "trials": 10000
+      }
+    }
+  },
+  "runDetails": [
+    {
+      "runId": "pilot-csv-parser-A-01",
+      "mode": "pilot",
+      "task": "csv-parser",
+      "arm": "A",
+      "attempt": 1,
+      "status": "completed",
+      "success": true,
+      "grade": {
+        "passed": 17,
+        "total": 17,
+        "ok": true
+      },
+      "durationMs": 27022,
+      "observer": {
+        "steps": 7,
+        "attempts": 7,
+        "retries": 0,
+        "tools": 9,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "usage": {
+          "inputTokens": 12427,
+          "outputTokens": 3816,
+          "reasoningTokens": null,
+          "cacheReadTokens": 82432,
+          "cacheWriteTokens": 0,
+          "totalTokens": 98675
+        }
+      },
+      "external": {
+        "calls": 0,
+        "tokens": 0
+      },
+      "direction": null,
+      "finishReason": "completed",
+      "error": null
+    },
+    {
+      "runId": "pilot-csv-parser-B1-01",
+      "mode": "pilot",
+      "task": "csv-parser",
+      "arm": "B1",
+      "attempt": 1,
+      "status": "completed",
+      "success": true,
+      "grade": {
+        "passed": 17,
+        "total": 17,
+        "ok": true
+      },
+      "durationMs": 34973,
+      "observer": {
+        "steps": 7,
+        "attempts": 7,
+        "retries": 0,
+        "tools": 9,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "usage": {
+          "inputTokens": 15143,
+          "outputTokens": 5982,
+          "reasoningTokens": null,
+          "cacheReadTokens": 109440,
+          "cacheWriteTokens": 0,
+          "totalTokens": 130565
+        }
+      },
+      "external": {
+        "calls": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "completionEvidence": 3,
+        "bypassed": false,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "error": null
+    },
+    {
+      "runId": "pilot-csv-parser-B2-01",
+      "mode": "pilot",
+      "task": "csv-parser",
+      "arm": "B2",
+      "attempt": 1,
+      "status": "completed",
+      "success": true,
+      "grade": {
+        "passed": 17,
+        "total": 17,
+        "ok": true
+      },
+      "durationMs": 37910,
+      "observer": {
+        "steps": 9,
+        "attempts": 9,
+        "retries": 0,
+        "tools": 11,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "usage": {
+          "inputTokens": 8496,
+          "outputTokens": 6353,
+          "reasoningTokens": null,
+          "cacheReadTokens": 156160,
+          "cacheWriteTokens": 0,
+          "totalTokens": 171009
+        }
+      },
+      "external": {
+        "calls": 1,
+        "tokens": 1029
+      },
+      "direction": {
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "external",
+        "providerStatus": "ok",
+        "degraded": false,
+        "updateCount": 0,
+        "completionEvidence": 3,
+        "bypassed": false,
+        "recordTypes": {
+          "started": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "error": null
+    },
+    {
+      "runId": "pilot-inventory-cursor-A-01",
+      "mode": "pilot",
+      "task": "inventory-cursor",
+      "arm": "A",
+      "attempt": 1,
+      "status": "completed",
+      "success": true,
+      "grade": {
+        "passed": 12,
+        "total": 12,
+        "ok": true
+      },
+      "durationMs": 30610,
+      "observer": {
+        "steps": 8,
+        "attempts": 8,
+        "retries": 0,
+        "tools": 9,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "usage": {
+          "inputTokens": 4463,
+          "outputTokens": 4563,
+          "reasoningTokens": null,
+          "cacheReadTokens": 106240,
+          "cacheWriteTokens": 0,
+          "totalTokens": 115266
+        }
+      },
+      "external": {
+        "calls": 0,
+        "tokens": 0
+      },
+      "direction": null,
+      "finishReason": "completed",
+      "error": null
+    },
+    {
+      "runId": "pilot-inventory-cursor-B1-01",
+      "mode": "pilot",
+      "task": "inventory-cursor",
+      "arm": "B1",
+      "attempt": 1,
+      "status": "completed",
+      "success": true,
+      "grade": {
+        "passed": 12,
+        "total": 12,
+        "ok": true
+      },
+      "durationMs": 76266,
+      "observer": {
+        "steps": 9,
+        "attempts": 9,
+        "retries": 0,
+        "tools": 11,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "usage": {
+          "inputTokens": 8951,
+          "outputTokens": 16553,
+          "reasoningTokens": null,
+          "cacheReadTokens": 193792,
+          "cacheWriteTokens": 0,
+          "totalTokens": 219296
+        }
+      },
+      "external": {
+        "calls": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "completionEvidence": 2,
+        "bypassed": false,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "error": null
+    },
+    {
+      "runId": "pilot-inventory-cursor-B2-01",
+      "mode": "pilot",
+      "task": "inventory-cursor",
+      "arm": "B2",
+      "attempt": 1,
+      "status": "completed",
+      "success": true,
+      "grade": {
+        "passed": 12,
+        "total": 12,
+        "ok": true
+      },
+      "durationMs": 87057,
+      "observer": {
+        "steps": 8,
+        "attempts": 8,
+        "retries": 0,
+        "tools": 13,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "usage": {
+          "inputTokens": 10569,
+          "outputTokens": 19569,
+          "reasoningTokens": null,
+          "cacheReadTokens": 178560,
+          "cacheWriteTokens": 0,
+          "totalTokens": 208698
+        }
+      },
+      "external": {
+        "calls": 1,
+        "tokens": 988
+      },
+      "direction": {
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "external",
+        "providerStatus": "ok",
+        "degraded": false,
+        "updateCount": 0,
+        "completionEvidence": 4,
+        "bypassed": false,
+        "recordTypes": {
+          "started": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "error": null
+    }
+  ]
+}

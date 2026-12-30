@@ -1,0 +1,22 @@
+# Local runtime / dependencies
+node_modules/
+.workbuddy/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Local backups (may contain stale snapshots; never the tracked source)
+.backup-*/
+*.bak
+*.bak-*
+*.orig
+
+# Experiment raw outputs (large, regenerable); summaries stay tracked
+experiments/**/results/raw/
+
+# Local secrets must never be committed; env/config key files are local-only
+.env
+.env.*
+*.pem
+*.key

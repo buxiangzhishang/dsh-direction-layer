@@ -1,0 +1,239 @@
+{
+  "generatedAt": "2026-12-30T07:02:49.988Z",
+  "tasks": 8,
+  "allOk": true,
+  "results": [
+    {
+      "task": "csv-parser",
+      "promptChars": 163,
+      "filesOk": true,
+      "buggyHidden": {
+        "ok": false,
+        "passed": 8,
+        "total": 17,
+        "exit": 1
+      },
+      "referenceHidden": {
+        "ok": true,
+        "passed": 17,
+        "total": 17,
+        "exit": 0
+      },
+      "buggyVisible": {
+        "exit": 1,
+        "ok": false,
+        "tail": "    operator: 'deepStrictEqual', |     diff: 'simple' |   }"
+      },
+      "referenceVisible": {
+        "exit": 0,
+        "ok": true,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 81.5687"
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "task": "interval-merge",
+      "promptChars": 330,
+      "filesOk": true,
+      "buggyHidden": {
+        "ok": false,
+        "passed": 6,
+        "total": 27,
+        "exit": 1
+      },
+      "referenceHidden": {
+        "ok": true,
+        "passed": 27,
+        "total": 27,
+        "exit": 0
+      },
+      "buggyVisible": {
+        "exit": 1,
+        "ok": false,
+        "tail": "    operator: 'deepStrictEqual', |     diff: 'simple' |   }"
+      },
+      "referenceVisible": {
+        "exit": 0,
+        "ok": true,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 84.7573"
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "task": "inventory-cursor",
+      "promptChars": 174,
+      "filesOk": true,
+      "buggyHidden": {
+        "ok": false,
+        "passed": 2,
+        "total": 12,
+        "exit": 1
+      },
+      "referenceHidden": {
+        "ok": true,
+        "passed": 12,
+        "total": 12,
+        "exit": 0
+      },
+      "buggyVisible": {
+        "exit": 1,
+        "ok": false,
+        "tail": "    operator: 'throws', |     diff: 'simple' |   }"
+      },
+      "referenceVisible": {
+        "exit": 0,
+        "ok": true,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 83.9475"
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "task": "priority-emitter",
+      "promptChars": 346,
+      "filesOk": true,
+      "buggyHidden": {
+        "ok": false,
+        "passed": 15,
+        "total": 28,
+        "exit": 1
+      },
+      "referenceHidden": {
+        "ok": true,
+        "passed": 28,
+        "total": 28,
+        "exit": 0
+      },
+      "buggyVisible": {
+        "exit": 1,
+        "ok": false,
+        "tail": "    operator: 'deepStrictEqual', |     diff: 'simple' |   }"
+      },
+      "referenceVisible": {
+        "exit": 0,
+        "ok": true,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 79.2028"
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "task": "semver-compare",
+      "promptChars": 244,
+      "filesOk": true,
+      "buggyHidden": {
+        "ok": false,
+        "passed": 7,
+        "total": 22,
+        "exit": 1
+      },
+      "referenceHidden": {
+        "ok": true,
+        "passed": 22,
+        "total": 22,
+        "exit": 0
+      },
+      "buggyVisible": {
+        "exit": 1,
+        "ok": false,
+        "tail": "    operator: 'strictEqual', |     diff: 'simple' |   }"
+      },
+      "referenceVisible": {
+        "exit": 0,
+        "ok": true,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 89.7174"
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "task": "template-engine",
+      "promptChars": 175,
+      "filesOk": true,
+      "buggyHidden": {
+        "ok": false,
+        "passed": 2,
+        "total": 22,
+        "exit": 1
+      },
+      "referenceHidden": {
+        "ok": true,
+        "passed": 22,
+        "total": 22,
+        "exit": 0
+      },
+      "buggyVisible": {
+        "exit": 1,
+        "ok": false,
+        "tail": "    operator: 'throws', |     diff: 'simple' |   }"
+      },
+      "referenceVisible": {
+        "exit": 0,
+        "ok": true,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 92.2053"
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "task": "token-bucket",
+      "promptChars": 258,
+      "filesOk": true,
+      "buggyHidden": {
+        "ok": false,
+        "passed": 5,
+        "total": 15,
+        "exit": 1
+      },
+      "referenceHidden": {
+        "ok": true,
+        "passed": 15,
+        "total": 15,
+        "exit": 0
+      },
+      "buggyVisible": {
+        "exit": 1,
+        "ok": false,
+        "tail": "    operator: 'strictEqual', |     diff: 'simple' |   }"
+      },
+      "referenceVisible": {
+        "exit": 0,
+        "ok": true,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 87.3985"
+      },
+      "ok": true,
+      "errors": []
+    },
+    {
+      "task": "topo-sort",
+      "promptChars": 163,
+      "filesOk": true,
+      "buggyHidden": {
+        "ok": false,
+        "passed": 7,
+        "total": 27,
+        "exit": 1
+      },
+      "referenceHidden": {
+        "ok": true,
+        "passed": 27,
+        "total": 27,
+        "exit": 0
+      },
+      "buggyVisible": {
+        "exit": 1,
+        "ok": false,
+        "tail": "    operator: 'throws', |     diff: 'simple' |   }"
+      },
+      "referenceVisible": {
+        "exit": 0,
+        "ok": true,
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 90.477"
+      },
+      "ok": true,
+      "errors": []
+    }
+  ]
+}

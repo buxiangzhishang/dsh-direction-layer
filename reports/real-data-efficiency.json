@@ -1,0 +1,1398 @@
+{
+  "generatedAt": "2026-12-29T13:18:01.118Z",
+  "node": "v24.22.3",
+  "platform": "win32",
+  "arch": "x64",
+  "source": {
+    "dataDir": "C:\\Users\\Administrator\\.dsh\\direction-layer",
+    "snapshot": "temporary copy; live ledgers are read-only",
+    "usageFiles": 14,
+    "auditFiles": 8,
+    "usageBytes": 1616403,
+    "auditBytes": 181358
+  },
+  "sessions": [
+    {
+      "label": "12fde9d6",
+      "hasAudit": true,
+      "hasUsage": true,
+      "audit": {
+        "fileBytes": 11571,
+        "lines": 3,
+        "invalidLines": 0,
+        "types": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "usage": {
+        "fileBytes": 7891,
+        "lines": 21,
+        "invalidLines": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "active": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 2
+      },
+      "efficiency": {
+        "steps": 11,
+        "attempts": 11,
+        "retries": 0,
+        "missingUsage": 0,
+        "toolCalls": 10,
+        "toolFailures": 0,
+        "repeatedToolCalls": 0,
+        "mainTokens": 263554,
+        "mainInputTokens": 28430,
+        "mainOutputTokens": 6388,
+        "mainReasoningTokens": null,
+        "mainCacheReadTokens": 228736,
+        "mainCacheWriteTokens": 0,
+        "providerCalls": 0,
+        "providerOk": 0,
+        "providerFailed": 0,
+        "providerTokens": 0,
+        "providerAutoCalls": 0,
+        "providerManualCalls": 0,
+        "providerShareOfMainTotal": 0,
+        "maxToolResultChars": 940
+      }
+    },
+    {
+      "label": "31b3e906",
+      "hasAudit": true,
+      "hasUsage": true,
+      "audit": {
+        "fileBytes": 12828,
+        "lines": 2,
+        "invalidLines": 0,
+        "types": {
+          "started": 1,
+          "direction/completed": 1
+        }
+      },
+      "usage": {
+        "fileBytes": 234983,
+        "lines": 637,
+        "invalidLines": 0
+      },
+      "direction": {
+        "mode": "data_analysis",
+        "auto": true,
+        "active": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "external",
+        "providerStatus": "ok",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5
+      },
+      "efficiency": {
+        "steps": 248,
+        "attempts": 248,
+        "retries": 0,
+        "missingUsage": 0,
+        "toolCalls": 388,
+        "toolFailures": 7,
+        "repeatedToolCalls": 37,
+        "mainTokens": 19433850,
+        "mainInputTokens": 1003703,
+        "mainOutputTokens": 190019,
+        "mainReasoningTokens": null,
+        "mainCacheReadTokens": 18240128,
+        "mainCacheWriteTokens": 0,
+        "providerCalls": 1,
+        "providerOk": 1,
+        "providerFailed": 0,
+        "providerTokens": 1097,
+        "providerAutoCalls": 1,
+        "providerManualCalls": 0,
+        "providerShareOfMainTotal": 0.00005644789889805674,
+        "maxToolResultChars": 49932
+      }
+    },
+    {
+      "label": "3d62ed22",
+      "hasAudit": true,
+      "hasUsage": true,
+      "audit": {
+        "fileBytes": 4851,
+        "lines": 2,
+        "invalidLines": 0,
+        "types": {
+          "started": 1,
+          "direction/initial": 1
+        }
+      },
+      "usage": {
+        "fileBytes": 1710,
+        "lines": 5,
+        "invalidLines": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "active": true,
+        "completed": false,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 0
+      },
+      "efficiency": {
+        "steps": 3,
+        "attempts": 3,
+        "retries": 0,
+        "missingUsage": 0,
+        "toolCalls": 2,
+        "toolFailures": 0,
+        "repeatedToolCalls": 0,
+        "mainTokens": 50871,
+        "mainInputTokens": 22800,
+        "mainOutputTokens": 807,
+        "mainReasoningTokens": null,
+        "mainCacheReadTokens": 27264,
+        "mainCacheWriteTokens": 0,
+        "providerCalls": 0,
+        "providerOk": 0,
+        "providerFailed": 0,
+        "providerTokens": 0,
+        "providerAutoCalls": 0,
+        "providerManualCalls": 0,
+        "providerShareOfMainTotal": 0,
+        "maxToolResultChars": 670
+      }
+    },
+    {
+      "label": "61201fea",
+      "hasAudit": true,
+      "hasUsage": true,
+      "audit": {
+        "fileBytes": 15469,
+        "lines": 3,
+        "invalidLines": 0,
+        "types": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "usage": {
+        "fileBytes": 39617,
+        "lines": 111,
+        "invalidLines": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "active": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 7
+      },
+      "efficiency": {
+        "steps": 38,
+        "attempts": 38,
+        "retries": 0,
+        "missingUsage": 0,
+        "toolCalls": 73,
+        "toolFailures": 2,
+        "repeatedToolCalls": 1,
+        "mainTokens": 5280264,
+        "mainInputTokens": 175973,
+        "mainOutputTokens": 57891,
+        "mainReasoningTokens": null,
+        "mainCacheReadTokens": 5046400,
+        "mainCacheWriteTokens": 0,
+        "providerCalls": 0,
+        "providerOk": 0,
+        "providerFailed": 0,
+        "providerTokens": 0,
+        "providerAutoCalls": 0,
+        "providerManualCalls": 0,
+        "providerShareOfMainTotal": 0,
+        "maxToolResultChars": 49930
+      }
+    },
+    {
+      "label": "67ae4096",
+      "hasAudit": true,
+      "hasUsage": true,
+      "audit": {
+        "fileBytes": 35564,
+        "lines": 4,
+        "invalidLines": 0,
+        "types": {
+          "started": 1,
+          "direction/rejected": 1,
+          "direction/update": 1,
+          "direction/completed": 1
+        }
+      },
+      "usage": {
+        "fileBytes": 55138,
+        "lines": 147,
+        "invalidLines": 0
+      },
+      "direction": {
+        "mode": "architecture_review",
+        "auto": true,
+        "active": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "ok",
+        "degraded": false,
+        "updateCount": 1,
+        "modelUpdates": 1,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 10
+      },
+      "efficiency": {
+        "steps": 42,
+        "attempts": 42,
+        "retries": 0,
+        "missingUsage": 0,
+        "toolCalls": 104,
+        "toolFailures": 8,
+        "repeatedToolCalls": 2,
+        "mainTokens": 7939533,
+        "mainInputTokens": 233530,
+        "mainOutputTokens": 72211,
+        "mainReasoningTokens": null,
+        "mainCacheReadTokens": 7633792,
+        "mainCacheWriteTokens": 0,
+        "providerCalls": 1,
+        "providerOk": 1,
+        "providerFailed": 0,
+        "providerTokens": 1041,
+        "providerAutoCalls": 1,
+        "providerManualCalls": 0,
+        "providerShareOfMainTotal": 0.0001311160240784943,
+        "maxToolResultChars": 54135
+      }
+    },
+    {
+      "label": "7c649cf5",
+      "hasAudit": true,
+      "hasUsage": false,
+      "audit": {
+        "fileBytes": 16115,
+        "lines": 3,
+        "invalidLines": 0,
+        "types": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "usage": null,
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "active": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 9
+      },
+      "efficiency": null
+    },
+    {
+      "label": "85c1c866",
+      "hasAudit": true,
+      "hasUsage": true,
+      "audit": {
+        "fileBytes": 54173,
+        "lines": 6,
+        "invalidLines": 0,
+        "types": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/update": 2,
+          "direction/auto-update": 1,
+          "direction/completed": 1
+        }
+      },
+      "usage": {
+        "fileBytes": 38693,
+        "lines": 104,
+        "invalidLines": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "active": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "external",
+        "providerStatus": "ok",
+        "degraded": false,
+        "updateCount": 3,
+        "modelUpdates": 1,
+        "userUpdates": 2,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5
+      },
+      "efficiency": {
+        "steps": 40,
+        "attempts": 40,
+        "retries": 0,
+        "missingUsage": 0,
+        "toolCalls": 62,
+        "toolFailures": 1,
+        "repeatedToolCalls": 0,
+        "mainTokens": 2826217,
+        "mainInputTokens": 176535,
+        "mainOutputTokens": 36690,
+        "mainReasoningTokens": null,
+        "mainCacheReadTokens": 2612992,
+        "mainCacheWriteTokens": 0,
+        "providerCalls": 2,
+        "providerOk": 2,
+        "providerFailed": 0,
+        "providerTokens": 5939,
+        "providerAutoCalls": 1,
+        "providerManualCalls": 1,
+        "providerShareOfMainTotal": 0.0021013956111650307,
+        "maxToolResultChars": 21919
+      }
+    },
+    {
+      "label": "eb5f56b8",
+      "hasAudit": true,
+      "hasUsage": true,
+      "audit": {
+        "fileBytes": 30787,
+        "lines": 3,
+        "invalidLines": 0,
+        "types": {
+          "started": 1,
+          "direction/update": 1,
+          "direction/completed": 1
+        }
+      },
+      "usage": {
+        "fileBytes": 36845,
+        "lines": 101,
+        "invalidLines": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "active": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "ok",
+        "degraded": false,
+        "updateCount": 1,
+        "modelUpdates": 1,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 6
+      },
+      "efficiency": {
+        "steps": 26,
+        "attempts": 26,
+        "retries": 0,
+        "missingUsage": 0,
+        "toolCalls": 74,
+        "toolFailures": 1,
+        "repeatedToolCalls": 0,
+        "mainTokens": 3897298,
+        "mainInputTokens": 202455,
+        "mainOutputTokens": 55419,
+        "mainReasoningTokens": null,
+        "mainCacheReadTokens": 3639424,
+        "mainCacheWriteTokens": 0,
+        "providerCalls": 1,
+        "providerOk": 1,
+        "providerFailed": 0,
+        "providerTokens": 1173,
+        "providerAutoCalls": 1,
+        "providerManualCalls": 0,
+        "providerShareOfMainTotal": 0.0003009777543313342,
+        "maxToolResultChars": 34932
+      }
+    },
+    {
+      "label": "0a97c7a1",
+      "hasAudit": false,
+      "hasUsage": true,
+      "audit": null,
+      "usage": {
+        "fileBytes": 34123,
+        "lines": 87,
+        "invalidLines": 0
+      },
+      "direction": null,
+      "efficiency": {
+        "steps": 38,
+        "attempts": 38,
+        "retries": 0,
+        "missingUsage": 0,
+        "toolCalls": 49,
+        "toolFailures": 3,
+        "repeatedToolCalls": 0,
+        "mainTokens": 4282302,
+        "mainInputTokens": 156204,
+        "mainOutputTokens": 34578,
+        "mainReasoningTokens": null,
+        "mainCacheReadTokens": 4091520,
+        "mainCacheWriteTokens": 0,
+        "providerCalls": 0,
+        "providerOk": 0,
+        "providerFailed": 0,
+        "providerTokens": 0,
+        "providerAutoCalls": 0,
+        "providerManualCalls": 0,
+        "providerShareOfMainTotal": 0,
+        "maxToolResultChars": 54135
+      }
+    },
+    {
+      "label": "14a957fd",
+      "hasAudit": false,
+      "hasUsage": true,
+      "audit": null,
+      "usage": {
+        "fileBytes": 25972,
+        "lines": 67,
+        "invalidLines": 0
+      },
+      "direction": null,
+      "efficiency": {
+        "steps": 31,
+        "attempts": 31,
+        "retries": 0,
+        "missingUsage": 0,
+        "toolCalls": 36,
+        "toolFailures": 4,
+        "repeatedToolCalls": 0,
+        "mainTokens": 1761888,
+        "mainInputTokens": 70984,
+        "mainOutputTokens": 36760,
+        "mainReasoningTokens": null,
+        "mainCacheReadTokens": 1654144,
+        "mainCacheWriteTokens": 0,
+        "providerCalls": 0,
+        "providerOk": 0,
+        "providerFailed": 0,
+        "providerTokens": 0,
+        "providerAutoCalls": 0,
+        "providerManualCalls": 0,
+        "providerShareOfMainTotal": 0,
+        "maxToolResultChars": 36395
+      }
+    },
+    {
+      "label": "556d5ac2",
+      "hasAudit": false,
+      "hasUsage": true,
+      "audit": null,
+      "usage": {
+        "fileBytes": 43352,
+        "lines": 119,
+        "invalidLines": 0
+      },
+      "direction": null,
+      "efficiency": {
+        "steps": 40,
+        "attempts": 40,
+        "retries": 0,
+        "missingUsage": 0,
+        "toolCalls": 79,
+        "toolFailures": 2,
+        "repeatedToolCalls": 0,
+        "mainTokens": 4781210,
+        "mainInputTokens": 171264,
+        "mainOutputTokens": 43290,
+        "mainReasoningTokens": null,
+        "mainCacheReadTokens": 4566656,
+        "mainCacheWriteTokens": 0,
+        "providerCalls": 0,
+        "providerOk": 0,
+        "providerFailed": 0,
+        "providerTokens": 0,
+        "providerAutoCalls": 0,
+        "providerManualCalls": 0,
+        "providerShareOfMainTotal": 0,
+        "maxToolResultChars": 54135
+      }
+    },
+    {
+      "label": "c3377086",
+      "hasAudit": false,
+      "hasUsage": true,
+      "audit": null,
+      "usage": {
+        "fileBytes": 60603,
+        "lines": 153,
+        "invalidLines": 0
+      },
+      "direction": null,
+      "efficiency": {
+        "steps": 75,
+        "attempts": 75,
+        "retries": 0,
+        "missingUsage": 0,
+        "toolCalls": 78,
+        "toolFailures": 1,
+        "repeatedToolCalls": 0,
+        "mainTokens": 11039509,
+        "mainInputTokens": 178578,
+        "mainOutputTokens": 80387,
+        "mainReasoningTokens": null,
+        "mainCacheReadTokens": 10780544,
+        "mainCacheWriteTokens": 0,
+        "providerCalls": 0,
+        "providerOk": 0,
+        "providerFailed": 0,
+        "providerTokens": 0,
+        "providerAutoCalls": 0,
+        "providerManualCalls": 0,
+        "providerShareOfMainTotal": 0,
+        "maxToolResultChars": 54135
+      }
+    },
+    {
+      "label": "98428b19",
+      "hasAudit": false,
+      "hasUsage": true,
+      "audit": null,
+      "usage": {
+        "fileBytes": 947095,
+        "lines": 2650,
+        "invalidLines": 0
+      },
+      "direction": null,
+      "efficiency": {
+        "steps": 1034,
+        "attempts": 1035,
+        "retries": 1,
+        "missingUsage": 1,
+        "toolCalls": 1615,
+        "toolFailures": 54,
+        "repeatedToolCalls": 191,
+        "mainTokens": 181189571,
+        "mainInputTokens": 5143198,
+        "mainOutputTokens": 843429,
+        "mainReasoningTokens": null,
+        "mainCacheReadTokens": 175202944,
+        "mainCacheWriteTokens": 0,
+        "providerCalls": 0,
+        "providerOk": 0,
+        "providerFailed": 0,
+        "providerTokens": 0,
+        "providerAutoCalls": 0,
+        "providerManualCalls": 0,
+        "providerShareOfMainTotal": 0,
+        "maxToolResultChars": 49931
+      }
+    },
+    {
+      "label": "c4f93e08",
+      "hasAudit": false,
+      "hasUsage": true,
+      "audit": null,
+      "usage": {
+        "fileBytes": 27595,
+        "lines": 75,
+        "invalidLines": 0
+      },
+      "direction": null,
+      "efficiency": {
+        "steps": 28,
+        "attempts": 28,
+        "retries": 0,
+        "missingUsage": 0,
+        "toolCalls": 47,
+        "toolFailures": 2,
+        "repeatedToolCalls": 0,
+        "mainTokens": 2326874,
+        "mainInputTokens": 120486,
+        "mainOutputTokens": 32692,
+        "mainReasoningTokens": null,
+        "mainCacheReadTokens": 2173696,
+        "mainCacheWriteTokens": 0,
+        "providerCalls": 0,
+        "providerOk": 0,
+        "providerFailed": 0,
+        "providerTokens": 0,
+        "providerAutoCalls": 0,
+        "providerManualCalls": 0,
+        "providerShareOfMainTotal": 0,
+        "maxToolResultChars": 26981
+      }
+    },
+    {
+      "label": "e0eb6f87",
+      "hasAudit": false,
+      "hasUsage": true,
+      "audit": null,
+      "usage": {
+        "fileBytes": 62786,
+        "lines": 171,
+        "invalidLines": 0
+      },
+      "direction": null,
+      "efficiency": {
+        "steps": 61,
+        "attempts": 61,
+        "retries": 0,
+        "missingUsage": 0,
+        "toolCalls": 110,
+        "toolFailures": 0,
+        "repeatedToolCalls": 0,
+        "mainTokens": 9541054,
+        "mainInputTokens": 132767,
+        "mainOutputTokens": 129055,
+        "mainReasoningTokens": null,
+        "mainCacheReadTokens": 9279232,
+        "mainCacheWriteTokens": 0,
+        "providerCalls": 0,
+        "providerOk": 0,
+        "providerFailed": 0,
+        "providerTokens": 0,
+        "providerAutoCalls": 0,
+        "providerManualCalls": 0,
+        "providerShareOfMainTotal": 0,
+        "maxToolResultChars": 44409
+      }
+    }
+  ],
+  "directionAggregate": {
+    "auditedSessions": 8,
+    "auditedWithUsage": 7,
+    "usageOnlySessions": 7,
+    "completedAudits": 7,
+    "initializedCards": 8,
+    "steps": 408,
+    "attempts": 408,
+    "toolCalls": 713,
+    "toolFailures": 19,
+    "repeatedToolCalls": 40,
+    "directionUpdates": 5,
+    "modelUpdates": 3,
+    "userUpdates": 2,
+    "mainTokens": 39691587,
+    "mainInputTokens": 1843426,
+    "mainOutputTokens": 419425,
+    "mainCacheReadTokens": 37428736,
+    "providerCalls": 5,
+    "providerOk": 5,
+    "providerFailed": 0,
+    "providerAutoCalls": 4,
+    "providerManualCalls": 1,
+    "providerTokens": 9250,
+    "usageOnlyMainTokens": 214922408,
+    "providerShareOfMainTotal": 0.00023304686708546071,
+    "updatesPer100Steps": 1.2254901960784315,
+    "updatesPer100ToolCalls": 0.7012622720897616,
+    "avgProviderTokensPerCall": 1850,
+    "stepsPerDirectionUpdate": 81.6,
+    "auditRecordTypes": {
+      "started": 8,
+      "direction/initial": 5,
+      "direction/completed": 7,
+      "direction/rejected": 1,
+      "direction/update": 4,
+      "direction/auto-update": 1
+    }
+  },
+  "benchmarks": {
+    "audit": {
+      "sessions": [
+        {
+          "label": "12fde9d6",
+          "fileBytes": 11571,
+          "lines": 3,
+          "loadColdAvgMs": 0.1305,
+          "recentColdAvgMs": 0.1508,
+          "recentWarmAvgMs": 0.0493,
+          "recentWarmAvgUs": 49.301,
+          "warmHitRate": 1,
+          "pollingCalls": 24,
+          "pollingBytesRead": 11571,
+          "pollingBytesWithoutCache": 277704,
+          "pollingBytesSaved": 266133
+        },
+        {
+          "label": "31b3e906",
+          "fileBytes": 12828,
+          "lines": 2,
+          "loadColdAvgMs": 0.1189,
+          "recentColdAvgMs": 0.1456,
+          "recentWarmAvgMs": 0.0499,
+          "recentWarmAvgUs": 49.874,
+          "warmHitRate": 1,
+          "pollingCalls": 24,
+          "pollingBytesRead": 12828,
+          "pollingBytesWithoutCache": 307872,
+          "pollingBytesSaved": 295044
+        },
+        {
+          "label": "3d62ed22",
+          "fileBytes": 4851,
+          "lines": 2,
+          "loadColdAvgMs": 0.0894,
+          "recentColdAvgMs": 0.1145,
+          "recentWarmAvgMs": 0.0545,
+          "recentWarmAvgUs": 54.504,
+          "warmHitRate": 1,
+          "pollingCalls": 24,
+          "pollingBytesRead": 4851,
+          "pollingBytesWithoutCache": 116424,
+          "pollingBytesSaved": 111573
+        },
+        {
+          "label": "61201fea",
+          "fileBytes": 15469,
+          "lines": 3,
+          "loadColdAvgMs": 0.1306,
+          "recentColdAvgMs": 0.1595,
+          "recentWarmAvgMs": 0.0492,
+          "recentWarmAvgUs": 49.168,
+          "warmHitRate": 1,
+          "pollingCalls": 24,
+          "pollingBytesRead": 15469,
+          "pollingBytesWithoutCache": 371256,
+          "pollingBytesSaved": 355787
+        },
+        {
+          "label": "67ae4096",
+          "fileBytes": 35564,
+          "lines": 4,
+          "loadColdAvgMs": 0.1937,
+          "recentColdAvgMs": 0.2377,
+          "recentWarmAvgMs": 0.0484,
+          "recentWarmAvgUs": 48.413,
+          "warmHitRate": 1,
+          "pollingCalls": 24,
+          "pollingBytesRead": 35564,
+          "pollingBytesWithoutCache": 853536,
+          "pollingBytesSaved": 817972
+        },
+        {
+          "label": "7c649cf5",
+          "fileBytes": 16115,
+          "lines": 3,
+          "loadColdAvgMs": 0.1273,
+          "recentColdAvgMs": 0.1491,
+          "recentWarmAvgMs": 0.0471,
+          "recentWarmAvgUs": 47.073,
+          "warmHitRate": 1,
+          "pollingCalls": 24,
+          "pollingBytesRead": 16115,
+          "pollingBytesWithoutCache": 386760,
+          "pollingBytesSaved": 370645
+        },
+        {
+          "label": "85c1c866",
+          "fileBytes": 54173,
+          "lines": 6,
+          "loadColdAvgMs": 0.2738,
+          "recentColdAvgMs": 0.3244,
+          "recentWarmAvgMs": 0.0498,
+          "recentWarmAvgUs": 49.843,
+          "warmHitRate": 1,
+          "pollingCalls": 24,
+          "pollingBytesRead": 54173,
+          "pollingBytesWithoutCache": 1300152,
+          "pollingBytesSaved": 1245979
+        },
+        {
+          "label": "eb5f56b8",
+          "fileBytes": 30787,
+          "lines": 3,
+          "loadColdAvgMs": 0.1979,
+          "recentColdAvgMs": 0.2247,
+          "recentWarmAvgMs": 0.0476,
+          "recentWarmAvgUs": 47.581,
+          "warmHitRate": 1,
+          "pollingCalls": 24,
+          "pollingBytesRead": 30787,
+          "pollingBytesWithoutCache": 738888,
+          "pollingBytesSaved": 708101
+        }
+      ],
+      "aggregate": {
+        "sessions": 8,
+        "avgRecentColdMs": 0.1883,
+        "avgRecentWarmMs": 0.0495,
+        "recentSpeedup": 3.806,
+        "warmHitRate": 1,
+        "pollingBytesRead": 181358,
+        "pollingBytesWithoutCache": 4352592,
+        "pollingBytesSavedPct": 95.83333333333334
+      },
+      "append": {
+        "sessions": [
+          {
+            "label": "12fde9d6",
+            "records": 3,
+            "ms": 1.054,
+            "avgUs": 351.4,
+            "lineCount": 3
+          },
+          {
+            "label": "31b3e906",
+            "records": 2,
+            "ms": 0.552,
+            "avgUs": 276.15,
+            "lineCount": 2
+          },
+          {
+            "label": "3d62ed22",
+            "records": 2,
+            "ms": 0.448,
+            "avgUs": 223.8,
+            "lineCount": 2
+          },
+          {
+            "label": "61201fea",
+            "records": 3,
+            "ms": 0.71,
+            "avgUs": 236.5,
+            "lineCount": 3
+          },
+          {
+            "label": "67ae4096",
+            "records": 4,
+            "ms": 0.943,
+            "avgUs": 235.675,
+            "lineCount": 4
+          },
+          {
+            "label": "7c649cf5",
+            "records": 3,
+            "ms": 0.671,
+            "avgUs": 223.8,
+            "lineCount": 3
+          },
+          {
+            "label": "85c1c866",
+            "records": 6,
+            "ms": 1.354,
+            "avgUs": 225.717,
+            "lineCount": 6
+          },
+          {
+            "label": "eb5f56b8",
+            "records": 3,
+            "ms": 0.683,
+            "avgUs": 227.6,
+            "lineCount": 3
+          }
+        ],
+        "aggregate": {
+          "records": 26,
+          "ms": 6.415,
+          "avgUs": 246.723,
+          "allLineCountsMatch": true
+        }
+      }
+    },
+    "usage": {
+      "sessions": [
+        {
+          "label": "0a97c7a1",
+          "fileBytes": 34123,
+          "lines": 87,
+          "records": {
+            "attempts": 38,
+            "tools": 49,
+            "providers": 0
+          },
+          "coldLoadAvgMs": 0.2807,
+          "coldSummaryAvgMs": 0.2492,
+          "warmSummaryAvgMs": 0.0314,
+          "warmSummaryAvgUs": 31.411,
+          "warmLoadAvgUs": 0.045,
+          "warmLoadOpsPerSec": 22192632.046,
+          "reportRenderAvgMs": 0.1682,
+          "summarySpeedup": 7.936
+        },
+        {
+          "label": "14a957fd",
+          "fileBytes": 25972,
+          "lines": 67,
+          "records": {
+            "attempts": 31,
+            "tools": 36,
+            "providers": 0
+          },
+          "coldLoadAvgMs": 0.1792,
+          "coldSummaryAvgMs": 0.218,
+          "warmSummaryAvgMs": 0.0229,
+          "warmSummaryAvgUs": 22.894,
+          "warmLoadAvgUs": 0.042,
+          "warmLoadOpsPerSec": 23646252.069,
+          "reportRenderAvgMs": 0.084,
+          "summarySpeedup": 9.52
+        },
+        {
+          "label": "556d5ac2",
+          "fileBytes": 43352,
+          "lines": 119,
+          "records": {
+            "attempts": 40,
+            "tools": 79,
+            "providers": 0
+          },
+          "coldLoadAvgMs": 0.2437,
+          "coldSummaryAvgMs": 0.2812,
+          "warmSummaryAvgMs": 0.0363,
+          "warmSummaryAvgUs": 36.265,
+          "warmLoadAvgUs": 0.017,
+          "warmLoadOpsPerSec": 57273768.614,
+          "reportRenderAvgMs": 0.1133,
+          "summarySpeedup": 7.747
+        },
+        {
+          "label": "c3377086",
+          "fileBytes": 60603,
+          "lines": 153,
+          "records": {
+            "attempts": 75,
+            "tools": 78,
+            "providers": 0
+          },
+          "coldLoadAvgMs": 0.3635,
+          "coldSummaryAvgMs": 0.395,
+          "warmSummaryAvgMs": 0.0546,
+          "warmSummaryAvgUs": 54.6,
+          "warmLoadAvgUs": 0.016,
+          "warmLoadOpsPerSec": 61804697.157,
+          "reportRenderAvgMs": 0.2037,
+          "summarySpeedup": 7.234
+        },
+        {
+          "label": "12fde9d6",
+          "fileBytes": 7891,
+          "lines": 21,
+          "records": {
+            "attempts": 11,
+            "tools": 10,
+            "providers": 0
+          },
+          "coldLoadAvgMs": 0.0991,
+          "coldSummaryAvgMs": 0.1061,
+          "warmSummaryAvgMs": 0.0103,
+          "warmSummaryAvgUs": 10.289,
+          "warmLoadAvgUs": 0.008,
+          "warmLoadOpsPerSec": 123001230.012,
+          "reportRenderAvgMs": 0.0352,
+          "summarySpeedup": 10.301
+        },
+        {
+          "label": "31b3e906",
+          "fileBytes": 234983,
+          "lines": 637,
+          "records": {
+            "attempts": 248,
+            "tools": 388,
+            "providers": 1
+          },
+          "coldLoadAvgMs": 1.5053,
+          "coldSummaryAvgMs": 1.354,
+          "warmSummaryAvgMs": 0.2255,
+          "warmSummaryAvgUs": 225.47,
+          "warmLoadAvgUs": 0.008,
+          "warmLoadOpsPerSec": 117924528.302,
+          "reportRenderAvgMs": 0.6081,
+          "summarySpeedup": 6.004
+        },
+        {
+          "label": "3d62ed22",
+          "fileBytes": 1710,
+          "lines": 5,
+          "records": {
+            "attempts": 3,
+            "tools": 2,
+            "providers": 0
+          },
+          "coldLoadAvgMs": 0.0763,
+          "coldSummaryAvgMs": 0.0832,
+          "warmSummaryAvgMs": 0.0052,
+          "warmSummaryAvgUs": 5.169,
+          "warmLoadAvgUs": 0.02,
+          "warmLoadOpsPerSec": 50838840.874,
+          "reportRenderAvgMs": 0.0126,
+          "summarySpeedup": 16
+        },
+        {
+          "label": "61201fea",
+          "fileBytes": 39617,
+          "lines": 111,
+          "records": {
+            "attempts": 38,
+            "tools": 73,
+            "providers": 0
+          },
+          "coldLoadAvgMs": 0.2488,
+          "coldSummaryAvgMs": 0.2664,
+          "warmSummaryAvgMs": 0.0347,
+          "warmSummaryAvgUs": 34.723,
+          "warmLoadAvgUs": 0.02,
+          "warmLoadOpsPerSec": 50994390.617,
+          "reportRenderAvgMs": 0.1076,
+          "summarySpeedup": 7.677
+        },
+        {
+          "label": "67ae4096",
+          "fileBytes": 55138,
+          "lines": 147,
+          "records": {
+            "attempts": 42,
+            "tools": 104,
+            "providers": 1
+          },
+          "coldLoadAvgMs": 0.2879,
+          "coldSummaryAvgMs": 0.3398,
+          "warmSummaryAvgMs": 0.0384,
+          "warmSummaryAvgUs": 38.41,
+          "warmLoadAvgUs": 0.013,
+          "warmLoadOpsPerSec": 77220077.22,
+          "reportRenderAvgMs": 0.1123,
+          "summarySpeedup": 8.849
+        },
+        {
+          "label": "85c1c866",
+          "fileBytes": 38693,
+          "lines": 104,
+          "records": {
+            "attempts": 40,
+            "tools": 62,
+            "providers": 2
+          },
+          "coldLoadAvgMs": 0.2354,
+          "coldSummaryAvgMs": 0.2646,
+          "warmSummaryAvgMs": 0.0324,
+          "warmSummaryAvgUs": 32.372,
+          "warmLoadAvgUs": 0.009,
+          "warmLoadOpsPerSec": 110864745.011,
+          "reportRenderAvgMs": 0.1133,
+          "summarySpeedup": 8.167
+        },
+        {
+          "label": "98428b19",
+          "fileBytes": 947095,
+          "lines": 2650,
+          "records": {
+            "attempts": 1035,
+            "tools": 1615,
+            "providers": 0
+          },
+          "coldLoadAvgMs": 4.6335,
+          "coldSummaryAvgMs": 5.5152,
+          "warmSummaryAvgMs": 0.8916,
+          "warmSummaryAvgUs": 891.638,
+          "warmLoadAvgUs": 0.009,
+          "warmLoadOpsPerSec": 114810562.572,
+          "reportRenderAvgMs": 2.6282,
+          "summarySpeedup": 6.186
+        },
+        {
+          "label": "c4f93e08",
+          "fileBytes": 27595,
+          "lines": 75,
+          "records": {
+            "attempts": 28,
+            "tools": 47,
+            "providers": 0
+          },
+          "coldLoadAvgMs": 0.1787,
+          "coldSummaryAvgMs": 0.199,
+          "warmSummaryAvgMs": 0.0198,
+          "warmSummaryAvgUs": 19.792,
+          "warmLoadAvgUs": 0.008,
+          "warmLoadOpsPerSec": 122850122.85,
+          "reportRenderAvgMs": 0.0766,
+          "summarySpeedup": 10.051
+        },
+        {
+          "label": "e0eb6f87",
+          "fileBytes": 62786,
+          "lines": 171,
+          "records": {
+            "attempts": 61,
+            "tools": 110,
+            "providers": 0
+          },
+          "coldLoadAvgMs": 0.3186,
+          "coldSummaryAvgMs": 0.3742,
+          "warmSummaryAvgMs": 0.0432,
+          "warmSummaryAvgUs": 43.248,
+          "warmLoadAvgUs": 0.009,
+          "warmLoadOpsPerSec": 113250283.126,
+          "reportRenderAvgMs": 0.1512,
+          "summarySpeedup": 8.662
+        },
+        {
+          "label": "eb5f56b8",
+          "fileBytes": 36845,
+          "lines": 101,
+          "records": {
+            "attempts": 26,
+            "tools": 74,
+            "providers": 1
+          },
+          "coldLoadAvgMs": 0.2215,
+          "coldSummaryAvgMs": 0.2705,
+          "warmSummaryAvgMs": 0.0279,
+          "warmSummaryAvgUs": 27.865,
+          "warmLoadAvgUs": 0.01,
+          "warmLoadOpsPerSec": 99304865.938,
+          "reportRenderAvgMs": 0.0889,
+          "summarySpeedup": 9.695
+        }
+      ],
+      "aggregate": {
+        "sessions": 14,
+        "avgColdSummaryMs": 0.7083,
+        "avgWarmSummaryMs": 0.1053,
+        "avgWarmLoadUs": 0.0167,
+        "largestLabel": "98428b19",
+        "largestSummarySpeedup": 6.186
+      }
+    },
+    "replay": {
+      "sessions": [
+        {
+          "label": "0a97c7a1",
+          "records": 87,
+          "bytes": 34123,
+          "minTotalMs": 14.058,
+          "avgUsPerRecord": 161.59,
+          "recordsPerSec": 6188.515,
+          "summaryMatches": true
+        },
+        {
+          "label": "14a957fd",
+          "records": 67,
+          "bytes": 25972,
+          "minTotalMs": 10.527,
+          "avgUsPerRecord": 157.127,
+          "recordsPerSec": 6364.284,
+          "summaryMatches": true
+        },
+        {
+          "label": "556d5ac2",
+          "records": 119,
+          "bytes": 43352,
+          "minTotalMs": 18.317,
+          "avgUsPerRecord": 153.929,
+          "recordsPerSec": 6496.52,
+          "summaryMatches": true
+        },
+        {
+          "label": "c3377086",
+          "records": 153,
+          "bytes": 60603,
+          "minTotalMs": 23.172,
+          "avgUsPerRecord": 151.453,
+          "recordsPerSec": 6602.711,
+          "summaryMatches": true
+        },
+        {
+          "label": "12fde9d6",
+          "records": 21,
+          "bytes": 7891,
+          "minTotalMs": 3.337,
+          "avgUsPerRecord": 158.89,
+          "recordsPerSec": 6293.643,
+          "summaryMatches": true
+        },
+        {
+          "label": "31b3e906",
+          "records": 637,
+          "bytes": 234983,
+          "minTotalMs": 99.086,
+          "avgUsPerRecord": 155.551,
+          "recordsPerSec": 6428.778,
+          "summaryMatches": true
+        },
+        {
+          "label": "3d62ed22",
+          "records": 5,
+          "bytes": 1710,
+          "minTotalMs": 0.884,
+          "avgUsPerRecord": 176.82,
+          "recordsPerSec": 5655.469,
+          "summaryMatches": true
+        },
+        {
+          "label": "61201fea",
+          "records": 111,
+          "bytes": 39617,
+          "minTotalMs": 16.775,
+          "avgUsPerRecord": 151.126,
+          "recordsPerSec": 6616.99,
+          "summaryMatches": true
+        },
+        {
+          "label": "67ae4096",
+          "records": 147,
+          "bytes": 55138,
+          "minTotalMs": 22.331,
+          "avgUsPerRecord": 151.911,
+          "recordsPerSec": 6582.807,
+          "summaryMatches": true
+        },
+        {
+          "label": "85c1c866",
+          "records": 104,
+          "bytes": 38693,
+          "minTotalMs": 15.945,
+          "avgUsPerRecord": 153.313,
+          "recordsPerSec": 6522.584,
+          "summaryMatches": true
+        },
+        {
+          "label": "98428b19",
+          "records": 2650,
+          "bytes": 947095,
+          "minTotalMs": 411.59,
+          "avgUsPerRecord": 155.317,
+          "recordsPerSec": 6438.446,
+          "summaryMatches": true
+        },
+        {
+          "label": "c4f93e08",
+          "records": 75,
+          "bytes": 27595,
+          "minTotalMs": 11.384,
+          "avgUsPerRecord": 151.792,
+          "recordsPerSec": 6587.962,
+          "summaryMatches": true
+        },
+        {
+          "label": "e0eb6f87",
+          "records": 171,
+          "bytes": 62786,
+          "minTotalMs": 25.929,
+          "avgUsPerRecord": 151.631,
+          "recordsPerSec": 6594.958,
+          "summaryMatches": true
+        },
+        {
+          "label": "eb5f56b8",
+          "records": 101,
+          "bytes": 36845,
+          "minTotalMs": 15.413,
+          "avgUsPerRecord": 152.604,
+          "recordsPerSec": 6552.91,
+          "summaryMatches": true
+        }
+      ],
+      "aggregate": {
+        "sessions": 14,
+        "records": 4448,
+        "totalMsMinRuns": 688.748,
+        "weightedAvgUsPerRecord": 154.845,
+        "allSummariesMatch": true
+      },
+      "appendScaling": [
+        {
+          "records": 1,
+          "ledgerBytes": 250,
+          "lineCount": 1,
+          "minTotalMs": 0.179,
+          "avgUsPerRecord": 178.9,
+          "recordsPerSec": 5589.715
+        },
+        {
+          "records": 50,
+          "ledgerBytes": 16956,
+          "lineCount": 50,
+          "minTotalMs": 7.632,
+          "avgUsPerRecord": 152.632,
+          "recordsPerSec": 6551.706
+        },
+        {
+          "records": 200,
+          "ledgerBytes": 70775,
+          "lineCount": 200,
+          "minTotalMs": 30.362,
+          "avgUsPerRecord": 151.809,
+          "recordsPerSec": 6587.203
+        },
+        {
+          "records": 500,
+          "ledgerBytes": 183443,
+          "lineCount": 500,
+          "minTotalMs": 78.533,
+          "avgUsPerRecord": 157.065,
+          "recordsPerSec": 6366.783
+        },
+        {
+          "records": 1000,
+          "ledgerBytes": 367119,
+          "lineCount": 1000,
+          "minTotalMs": 151.481,
+          "avgUsPerRecord": 151.481,
+          "recordsPerSec": 6601.488
+        },
+        {
+          "records": 2000,
+          "ledgerBytes": 716083,
+          "lineCount": 2000,
+          "minTotalMs": 308.786,
+          "avgUsPerRecord": 154.393,
+          "recordsPerSec": 6476.988
+        },
+        {
+          "records": 2650,
+          "ledgerBytes": 947095,
+          "lineCount": 2650,
+          "minTotalMs": 419.696,
+          "avgUsPerRecord": 158.376,
+          "recordsPerSec": 6314.091
+        }
+      ]
+    }
+  },
+  "notes": [
+    "真实账本只读：基准在临时快照与临时重放目录中运行，不修改用户数据。",
+    "冷读取=每次新建 Store/Tracker；热读取=同一实例命中缓存。",
+    "token 来自账本记录（供应商 usage）；主模型总计含缓存读写口径，外部思考占比仅作量级参考，不是金额或因果结论。",
+    "真实样本较小（审计会话 8 个，其中 7 个有 usage），结果代表当前本机账本快照。"
+  ]
+}

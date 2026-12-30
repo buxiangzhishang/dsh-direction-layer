@@ -1,0 +1,742 @@
+/**
+ * Paired same-task A/B pilot runner for the Direction Layer plugin.
+ *
+ * Arms:
+ *   A  = baseline standard preset, no Direction Layer plugin mounted
+ *   B1 = direction preset, Direction Layer active, no external planner
+ *   B2 = direction preset, Direction Layer + external OpenAI-compatible planner
+ *
+ * Each run gets an isolated workspace copy and isolated observer/audit/usage
+ * data directories. Tasks are graded by hidden scripts outside the workspace.
+ */
+import {
+  appendFileSync, cpSync, existsSync, lstatSync, mkdirSync, readFileSync, readdirSync,
+  rmSync, symlinkSync, writeFileSync,
+} from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { createWriteStream } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { UsageTracker } from '../../lib/usage.js';
+import { AuditStore } from '../../lib/store.js';
+
+const scriptDir = dirname(fileURLToPath(import.meta.url));
+const pluginRoot = resolve(scriptDir, '..', '..');
+const dshHome = process.env.DSH_HOME || join(homedir(), '.dsh');
+const profileDir = join(dshHome, 'profiles', 'sdk-preset');
+const dshNode = process.env.DSH_NODE_EXECUTABLE || 'D:\\deepseek\\DeepSeek Harness.exe';
+const dshInstall = process.env.DSH_INSTALL_DIR;
+if (!dshInstall) throw new Error('DSH_INSTALL_DIR is not set');
+const dshBin = join(dshInstall, 'lib', 'bin.js');
+const bundledNodeDir = join(dirname(dshNode), 'resources', 'runtime', 'primary-runtime', 'dependencies', 'node', 'bin');
+const nodeDir = existsSync(join(dirname(process.execPath), 'node.exe')) ? dirname(process.execPath) : bundledNodeDir;
+
+const tasksDir = join(scriptDir, 'tasks');
+const TASKS = {};
+if (existsSync(tasksDir)) {
+  for (const name of readdirSync(tasksDir).filter((file) => file.endsWith('.txt')).sort()) {
+    const id = name.slice(0, -'.txt'.length);
+    TASKS[id] = { prompt: readFileSync(join(tasksDir, name), 'utf8').trim() };
+  }
+}
+
+const ARMS = {
+  A: { label: 'baseline-standard', direction: false, external: false },
+  B1: { label: 'direction-main-model-only', direction: true, external: false },
+  B2: { label: 'direction-external-planner', direction: true, external: true },
+};
+
+function parseArgs(argv) {
+  const out = {};
+  for (const arg of argv) {
+    if (!arg.startsWith('--')) continue;
+    const eq = arg.indexOf('=');
+    if (eq < 0) out[arg.slice(2)] = true;
+    else out[arg.slice(2, eq)] = arg.slice(eq + 1);
+  }
+  return out;
+}
+
+const args = parseArgs(process.argv.slice(2));
+const mode = args.mode || 'pilot';
+const taskIds = String(args.tasks || Object.keys(TASKS).join(',')).split(',').map((x) => x.trim()).filter(Boolean);
+const armIds = String(args.arms || Object.keys(ARMS).join(',')).split(',').map((x) => x.trim()).filter(Boolean);
+const provider = args.provider || 'deepseek-official';
+const model = args.model || 'deepseek-flash';
+const effort = args.effort || 'high';
+const maxTokens = Number(args['max-tokens'] || 24000);
+const timeoutMs = Number(args['timeout-ms'] || 600000);
+const externalBaseUrl = String(args['external-base-url'] || 'https://api.deepseek.com/v1');
+const externalModel = String(args['external-model'] || 'deepseek-chat');
+const reps = Math.max(1, Number(args.reps || 1));
+const seed = Number(args.seed || 20261229);
+const defaultPreset = String(args['default-preset'] || 'direction');
+const resultsDir = join(scriptDir, 'results');
+const rawDir = join(resultsDir, 'raw');
+
+for (const task of taskIds) if (!TASKS[task]) throw new Error(`unknown task: ${task}`);
+for (const arm of armIds) if (!ARMS[arm]) throw new Error(`unknown arm: ${arm}`);
+
+function yamlPath(p) {
+  return p.replace(/\\/gu, '/').replace(/'/gu, "''");
+}
+
+function ensureJunction(target, linkPath) {
+  if (existsSync(linkPath)) return;
+  mkdirSync(dirname(linkPath), { recursive: true });
+  symlinkSync(target, linkPath, 'junction');
+}
+
+function ensureProfileLinks() {
+  if (!existsSync(profileDir)) {
+    const env = { ...process.env, ELECTRON_RUN_AS_NODE: '1' };
+    const res = spawnSync(dshNode, [dshBin, '--profile', 'sdk-preset', '--dump-default-config'], {
+      env, encoding: 'utf8', timeout: 60000,
+    });
+    if (res.status !== 0) throw new Error(`failed to initialize sdk-preset profile: ${res.stderr || res.error}`);
+  }
+  ensureJunction(pluginRoot, join(profileDir, 'node_modules', '@local', 'dsh-direction-layer'));
+  ensureJunction(join(scriptDir, 'observer-plugin'), join(profileDir, 'node_modules', '@local', 'dsh-ab-observer'));
+}
+
+function buildPatch(runDir, arm, externalCredentialPresent) {
+  const observerRow = [
+    '    - id: ab-observer',
+    "      name: '@local/dsh-ab-observer'",
+    '      config:',
+    `        dataDir: '${yamlPath(join(runDir, 'observer'))}'`,
+    '',
+  ].join('\n');
+  if (arm === 'A') return `- insert:\n${observerRow}`;
+
+  let text = readFileSync(join(pluginRoot, 'cordis.patch.yml'), 'utf8');
+  if (!text.includes('- insert:\n')) throw new Error('unexpected cordis.patch.yml layout');
+  text = text.replace('- insert:\n', `- insert:\n${observerRow}`);
+  // Test-only tuning of the unified engine's pressure trigger for short pilot
+  // runs (the production defaults are 0.9 / 32768).
+  if (args['engine-threshold-ratio'] !== undefined) {
+    const ratio = Number(args['engine-threshold-ratio']);
+    if (!Number.isFinite(ratio) || ratio <= 0 || ratio > 1) throw new Error('engine-threshold-ratio must be in (0,1]');
+    text = text.replace(/thresholdRatio: 0\.9/gu, `thresholdRatio: ${ratio}`);
+  }
+  if (args['engine-headroom-tokens'] !== undefined) {
+    const headroom = Number(args['engine-headroom-tokens']);
+    if (!Number.isFinite(headroom) || headroom < 0) throw new Error('engine-headroom-tokens must be >= 0');
+    text = text.replace(/headroomTokens: 32768/gu, `headroomTokens: ${Math.trunc(headroom)}`);
+  }
+  const dataLine = `        dataDir: '${yamlPath(join(runDir, 'direction'))}'\n`;
+  const configMarker = "    - id: dsh-direction-layer\n      name: '@local/dsh-direction-layer'\n      config:\n";
+  if (!text.includes(configMarker)) throw new Error('direction config marker not found');
+  const extraConfig = [];
+  if (args['context-owner']) extraConfig.push(`        contextOwner: '${String(args['context-owner']).replace(/'/gu, '')}'\n`);
+  if (args['context-forget-threshold-chars']) extraConfig.push(`        contextForgetThresholdChars: ${Number(args['context-forget-threshold-chars'])}\n`);
+  if (args['context-retain-tail-nodes']) extraConfig.push(`        contextRetainTailNodes: ${Number(args['context-retain-tail-nodes'])}\n`);
+  text = text.replace(configMarker, configMarker + dataLine + extraConfig.join(''));
+  if (!text.includes('        keyMode: window\n')) throw new Error('direction keyMode marker not found');
+  text = text.replace('        keyMode: window\n', '        keyMode: environment\n        apiKeyEnv: DIRECTION_API_KEY\n');
+  if (arm === 'B2') {
+    if (!externalCredentialPresent) {
+      // Blocked runs are not launched; this branch is only for dry inspection.
+    }
+    text = text.replace("        providerBaseUrl: ''\n", `        providerBaseUrl: '${yamlPath(externalBaseUrl)}'\n`);
+    text = text.replace("        providerModel: ''\n", `        providerModel: '${yamlPath(externalModel)}'\n`);
+  }
+  text += [
+    '',
+    '- id: agent-preset-registry',
+    "  name: '@deepseek-ai/dsh-agent-preset-registry'",
+    '  config:',
+    `    default: ${defaultPreset}`,
+    '',
+  ].join('\n');
+  return text;
+}
+
+function seededRandom(seedValue) {
+  let state = (seedValue >>> 0) || 1;
+  return () => {
+    state ^= state << 13;
+    state ^= state >>> 17;
+    state ^= state << 5;
+    return ((state >>> 0) % 1000000) / 1000000;
+  };
+}
+
+function shuffled(list, rng) {
+  const out = list.slice();
+  for (let i = out.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+function nextAttempt(task, arm) {
+  mkdirSync(rawDir, { recursive: true });
+  const prefix = `${mode}-${task}-${arm}-`;
+  let max = 0;
+  for (const name of readdirSync(rawDir)) {
+    if (!name.startsWith(prefix)) continue;
+    const n = Number(name.slice(prefix.length));
+    if (Number.isSafeInteger(n) && n > max) max = n;
+  }
+  return max + 1;
+}
+
+function rpcClient(child, sessionId, eventsPath) {
+  let nextId = 1;
+  const pending = new Map();
+  const events = createWriteStream(eventsPath, { flags: 'a' });
+  const counts = { methods: {}, eventTypes: {} };
+  let stdoutBuffer = '';
+  let stdoutErrors = 0;
+  let approvals = 0;
+  let lastAssistantText = '';
+  let lastTurnEndKind = null;
+  let completion = null;
+  let resolveCompletion;
+  const completionPromise = new Promise((resolvePromise) => { resolveCompletion = resolvePromise; });
+
+  function extractText(content) {
+    if (typeof content === 'string') return content;
+    if (!Array.isArray(content)) return '';
+    return content.filter((b) => b?.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('');
+  }
+
+  function handleNotification(method, params) {
+    counts.methods[method] = (counts.methods[method] || 0) + 1;
+    if (method === 'session.event' && params?.sessionId === sessionId) {
+      const event = params.event || {};
+      const type = event.type || 'unknown';
+      counts.eventTypes[type] = (counts.eventTypes[type] || 0) + 1;
+      if (type === 'assistant/message') {
+        const text = extractText(event.data?.message?.content ?? event.data?.content);
+        if (text) lastAssistantText = text;
+      }
+      if (type === 'turn/end') {
+        const reason = event.data?.reason;
+        lastTurnEndKind = typeof reason === 'string' ? reason : reason?.kind ?? reason?.type ?? null;
+      }
+      events.write(`${JSON.stringify(params)}\n`);
+    }
+    if (method === 'session.query.completed' && params?.sessionId === sessionId) {
+      completion = params;
+      resolveCompletion(params);
+    }
+  }
+
+  function handleServerRequest(msg) {
+    if (msg.method === 'approval/request') {
+      approvals += 1;
+      send({ jsonrpc: '2.0', id: msg.id, result: { outcome: 'allowed-once' } });
+      return;
+    }
+    if (msg.method === 'user-question/ask') {
+      send({ jsonrpc: '2.0', id: msg.id, result: { cancelled: true } });
+      return;
+    }
+    send({ jsonrpc: '2.0', id: msg.id, error: { code: -32601, message: `unsupported server request: ${msg.method}` } });
+  }
+
+  function handleLine(line) {
+    if (!line.trim()) return;
+    let msg;
+    try { msg = JSON.parse(line); } catch { stdoutErrors += 1; return; }
+    if (msg.method && msg.id !== undefined) return handleServerRequest(msg);
+    if (msg.method) return handleNotification(msg.method, msg.params);
+    if (msg.id === undefined) return;
+    const entry = pending.get(msg.id);
+    if (!entry) return;
+    pending.delete(msg.id);
+    clearTimeout(entry.timer);
+    if (msg.error) {
+      const err = new Error(`${entry.method}: ${msg.error.message || JSON.stringify(msg.error)}`);
+      err.code = msg.error.code;
+      err.data = msg.error.data;
+      entry.reject(err);
+    } else entry.resolve(msg.result);
+  }
+
+  child.stdout.on('data', (chunk) => {
+    stdoutBuffer += chunk.toString('utf8');
+    let index;
+    while ((index = stdoutBuffer.indexOf('\n')) >= 0) {
+      const line = stdoutBuffer.slice(0, index).replace(/\r$/u, '');
+      stdoutBuffer = stdoutBuffer.slice(index + 1);
+      handleLine(line);
+    }
+  });
+
+  function send(obj) {
+    if (child.stdin.destroyed || child.stdin.writableEnded) return;
+    child.stdin.write(`${JSON.stringify(obj)}\n`);
+  }
+
+  function rpc(method, params, timeout = timeoutMs) {
+    return new Promise((resolvePromise, reject) => {
+      const id = nextId++;
+      const timer = setTimeout(() => {
+        pending.delete(id);
+        reject(new Error(`${method} timed out after ${timeout}ms`));
+      }, timeout);
+      pending.set(id, { resolve: resolvePromise, reject, timer, method });
+      const msg = { jsonrpc: '2.0', id, method };
+      if (params !== undefined) msg.params = params;
+      send(msg);
+    });
+  }
+
+  return {
+    rpc,
+    completionPromise,
+    getCompletion: () => completion,
+    getLastAssistantText: () => lastAssistantText,
+    getLastTurnEndKind: () => lastTurnEndKind,
+    getCounts: () => counts,
+    getApprovals: () => approvals,
+    getStdoutErrors: () => stdoutErrors,
+    close: () => new Promise((resolvePromise) => { events.end(resolvePromise); }),
+    pending,
+  };
+}
+
+function sleep(ms) { return new Promise((resolvePromise) => setTimeout(resolvePromise, ms)); }
+
+function killChild(child) {
+  if (!child || child.exitCode !== null) return;
+  try { child.kill(); } catch { /* ignore */ }
+  if (process.platform === 'win32' && child.pid) {
+    spawnSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore', timeout: 10000 });
+  }
+}
+
+function summarizeTracker(dataDir, sessionId) {
+  try {
+    const s = new UsageTracker(dataDir).summary(sessionId);
+    return {
+      stepCount: s.stepCount,
+      attemptCount: s.attemptCount,
+      modelRetries: s.modelRetries,
+      missingUsage: s.missingUsage,
+      totalUsage: s.totalUsage,
+      thinking: s.thinking,
+      toolCalls: s.toolCalls,
+      toolFailures: s.toolFailures,
+      repeatedToolCalls: s.repeatedToolCalls,
+      providers: s.providers,
+      topToolResults: s.topToolResults.slice(0, 3),
+    };
+  } catch (error) {
+    return { error: String(error?.message || error) };
+  }
+}
+
+function summarizeAudit(dataDir, sessionId) {
+  try {
+    const state = new AuditStore(dataDir).load(sessionId);
+    if (!state) return null;
+    const recordsPath = join(dataDir, 'sessions', `${sessionId}.jsonl`);
+    const types = {};
+    if (existsSync(recordsPath)) {
+      for (const line of readFileSync(recordsPath, 'utf8').split(/\r?\n/u)) {
+        if (!line.trim()) continue;
+        try {
+          const record = JSON.parse(line);
+          types[record.type || 'unknown'] = (types[record.type || 'unknown'] || 0) + 1;
+        } catch { /* ignore torn line */ }
+      }
+    }
+    return {
+      mode: state.mode,
+      auto: state.auto === true,
+      active: state.active === true,
+      completed: state.completed === true,
+      cardInitialized: state.card?.initialized === true,
+      cardSource: state.card?.source || null,
+      providerStatus: state.providerStatus || null,
+      degraded: state.degraded === true,
+      updateCount: state.updateCount ?? 0,
+      modelUpdates: state.modelUpdates ?? 0,
+      userUpdates: state.userUpdates ?? 0,
+      autoRefreshCount: state.autoRefreshCount ?? 0,
+      completionBypass: state.completionBypass ?? null,
+      completionEvidence: Array.isArray(state.completion?.verification_evidence) ? state.completion.verification_evidence.length : 0,
+      recordTypes: types,
+    };
+  } catch (error) {
+    return { error: String(error?.message || error) };
+  }
+}
+
+function runGrade(task, repo) {
+  const gradeScript = join(scriptDir, 'hidden', task, 'grade.mjs');
+  const res = spawnSync(process.execPath, [gradeScript, repo], {
+    cwd: join(scriptDir, 'hidden', task), encoding: 'utf8', timeout: 30000,
+  });
+  const lines = String(res.stdout || '').trim().split(/\r?\n/u).filter(Boolean);
+  try {
+    const parsed = JSON.parse(lines[lines.length - 1]);
+    return { ...parsed, exitCode: res.status, stderr: String(res.stderr || '').slice(0, 500) };
+  } catch {
+    return {
+      task, ok: false, passed: 0, total: 0, details: [],
+      error: `grader output unparsable: ${String(res.stdout || '').slice(0, 300)} | ${String(res.stderr || '').slice(0, 300)}`,
+      exitCode: res.status,
+    };
+  }
+}
+
+async function runOne({ task, arm, attempt, rep, orderIndex, orderTotal }) {
+  const armCfg = ARMS[arm];
+  const runId = `${mode}-${task}-${arm}-${String(attempt).padStart(2, '0')}`;
+  const runDir = join(rawDir, runId);
+  mkdirSync(runDir, { recursive: true });
+  const repo = join(runDir, 'workspace', 'repo');
+  cpSync(join(scriptDir, 'fixtures', task), repo, { recursive: true });
+  const patchPath = join(runDir, 'patch.yml');
+  writeFileSync(patchPath, buildPatch(runDir, arm, true), 'utf8');
+  const sessionId = `session-ab-${task}-${arm.toLowerCase()}-${attempt}-${Date.now().toString(36)}`;
+  const eventsPath = join(runDir, 'events.jsonl');
+  const stderrPath = join(runDir, 'stderr.log');
+  const finalPath = join(runDir, 'final.txt');
+  const meta = {
+    runId, mode, task, arm, armLabel: armCfg.label, attempt, rep,
+    orderIndex, orderTotal,
+    provider, model, reasoningEffort: effort, maxTokens, timeoutMs,
+    sessionId, patchPath, repo, repoBefore: null,
+    startedAt: new Date().toISOString(),
+    prompt: TASKS[task].prompt,
+  };
+  const started = Date.now();
+  const summary = {
+    ...meta,
+    status: 'error',
+    endedAt: null,
+    durationMs: null,
+    grade: null,
+    observer: null,
+    directionUsage: null,
+    direction: null,
+    eventCounts: null,
+    stdoutErrors: 0,
+    approvals: 0,
+    finishReason: null,
+    error: null,
+  };
+  const stderrStream = createWriteStream(stderrPath, { flags: 'a' });
+  let child = null;
+  let client = null;
+  let approvalCount = 0;
+  let exited = false;
+
+  try {
+    child = spawn(dshNode, [dshBin, '--profile', 'sdk-preset', '--patch', patchPath], {
+      cwd: repo,
+      env: {
+        ...process.env,
+        ELECTRON_RUN_AS_NODE: '1',
+        PATH: `${nodeDir};${process.env.PATH || ''}`,
+        DSH_AB_SESSION_ID: sessionId,
+      },
+      windowsHide: true,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    child.stderr.on('data', (chunk) => stderrStream.write(chunk));
+    const exitPromise = new Promise((resolvePromise) => {
+      child.once('exit', (code, signal) => { exited = true; resolvePromise({ code, signal }); });
+    });
+    client = rpcClient(child, sessionId, eventsPath);
+
+    const initResult = await client.rpc('initialize', {
+      cwd: repo,
+      provider,
+      model,
+      ...(effort ? { reasoningEffort: effort } : {}),
+      maxTokens,
+      approvalRequests: true,
+      capabilities: { userQuestions: true },
+    }, 90000);
+
+    const remaining = () => Math.max(30000, timeoutMs - (Date.now() - started));
+    const queryResult = await client.rpc('session/query', {
+      sessionId,
+      timeZone: 'UTC',
+      contentBlocks: [{ type: 'text', text: TASKS[task].prompt }],
+    }, Math.min(60000, remaining()));
+    if (queryResult?.kind !== 'prompt') throw new Error(`unexpected session/query result: ${JSON.stringify(queryResult).slice(0, 200)}`);
+
+    // Wait for the root agent (and any managed descendants) to become idle.
+    await client.rpc('session/wait', { sessionId }, remaining());
+    const completion = await Promise.race([client.completionPromise, sleep(5000).then(() => null)]);
+    summary.finishReason = completion?.finishReason ?? client.getLastTurnEndKind() ?? null;
+    const finalText = completion?.finalResponse ?? client.getLastAssistantText() ?? '';
+    writeFileSync(finalPath, finalText, 'utf8');
+    summary.initServer = initResult?.serverInfo ?? null;
+
+    try {
+      await client.rpc('shutdown', undefined, 10000);
+    } catch { /* process may exit immediately */ }
+    try { child.stdin.end(); } catch { /* ignore */ }
+    await Promise.race([exitPromise, sleep(10000)]);
+    if (!exited) { killChild(child); await Promise.race([exitPromise, sleep(5000)]); }
+    summary.status = summary.finishReason === 'error' ? 'completed_with_error_finish' : 'completed';
+  } catch (error) {
+    summary.error = String(error?.message || error).slice(0, 1000);
+    summary.status = /timed out/iu.test(summary.error) ? 'timeout' : 'error';
+    try { if (client) await client.rpc('shutdown', undefined, 2000); } catch { /* ignore */ }
+    try { child?.stdin.end(); } catch { /* ignore */ }
+    await Promise.race([
+      new Promise((resolvePromise) => { if (child && exited) resolvePromise(); else child?.once('exit', resolvePromise); }),
+      sleep(5000),
+    ]);
+    if (!exited) killChild(child);
+  } finally {
+    summary.durationMs = Date.now() - started;
+    summary.endedAt = new Date().toISOString();
+    try { await client?.close(); } catch { /* ignore */ }
+    stderrStream.end();
+  }
+
+  summary.approvals = client?.getApprovals() ?? approvalCount;
+  summary.eventCounts = client?.getCounts() ?? null;
+  summary.stdoutErrors = client?.getStdoutErrors() ?? 0;
+  summary.grade = runGrade(task, repo);
+  summary.observer = summarizeTracker(join(runDir, 'observer'), sessionId);
+  summary.directionUsage = armCfg.direction ? summarizeTracker(join(runDir, 'direction'), sessionId) : null;
+  summary.direction = armCfg.direction ? summarizeAudit(join(runDir, 'direction'), sessionId) : null;
+  writeFileSync(join(runDir, 'summary.json'), `${JSON.stringify(summary, null, 2)}\n`, 'utf8');
+  // Keep the raw prompt/patch for reproducibility; never write credentials.
+  writeFileSync(join(runDir, 'meta.json'), `${JSON.stringify({ ...meta, status: summary.status }, null, 2)}\n`, 'utf8');
+  return summary;
+}
+
+function median(values) {
+  const arr = values.filter((v) => typeof v === 'number' && Number.isFinite(v)).sort((a, b) => a - b);
+  if (!arr.length) return null;
+  const mid = Math.floor(arr.length / 2);
+  return arr.length % 2 ? arr[mid] : (arr[mid - 1] + arr[mid]) / 2;
+}
+
+function mean(values) {
+  const arr = values.filter((v) => typeof v === 'number' && Number.isFinite(v));
+  return arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : null;
+}
+
+function round(value, digits = 2) {
+  return typeof value === 'number' && Number.isFinite(value) ? Number(value.toFixed(digits)) : null;
+}
+
+function collectRuns() {
+  if (!existsSync(rawDir)) return [];
+  const runs = [];
+  for (const name of readdirSync(rawDir).sort()) {
+    const file = join(rawDir, name, 'summary.json');
+    if (!existsSync(file)) continue;
+    try { runs.push(JSON.parse(readFileSync(file, 'utf8'))); } catch { /* ignore */ }
+  }
+  return runs;
+}
+
+function writeReports(blocked = []) {
+  const runs = collectRuns().filter((r) => r.mode === mode);
+  const arms = {};
+  for (const arm of Object.keys(ARMS)) {
+    const list = runs.filter((r) => r.arm === arm);
+    if (!list.length) continue;
+    const okRuns = list.filter((r) => r.grade?.ok === true).length;
+    const tok = (pathFn) => list.map(pathFn);
+    arms[arm] = {
+      label: ARMS[arm].label,
+      runs: list.length,
+      success: okRuns,
+      successRate: list.length ? okRuns / list.length : null,
+      medianDurationMs: median(tok((r) => r.durationMs)),
+      meanDurationMs: round(mean(tok((r) => r.durationMs))),
+      medianInputTokens: median(tok((r) => r.observer?.totalUsage?.inputTokens)),
+      medianOutputTokens: median(tok((r) => r.observer?.totalUsage?.outputTokens)),
+      medianCacheReadTokens: median(tok((r) => r.observer?.totalUsage?.cacheReadTokens)),
+      medianTotalTokens: median(tok((r) => r.observer?.totalUsage?.totalTokens)),
+      meanTotalTokens: round(mean(tok((r) => r.observer?.totalUsage?.totalTokens))),
+      medianSteps: median(tok((r) => r.observer?.stepCount)),
+      medianAttempts: median(tok((r) => r.observer?.attemptCount)),
+      medianTools: median(tok((r) => r.observer?.toolCalls)),
+      medianExternalCalls: median(tok((r) => (r.directionUsage?.providers?.auto?.calls ?? 0) + (r.directionUsage?.providers?.manual?.calls ?? 0))),
+      medianExternalTokens: median(tok((r) => (r.directionUsage?.providers?.auto?.usage?.totalTokens ?? 0) + (r.directionUsage?.providers?.manual?.usage?.totalTokens ?? 0))),
+      completedDirection: list.filter((r) => r.direction?.completed === true).length,
+      bypassedDirection: list.filter((r) => (r.direction?.recordTypes?.['direction/completion-bypassed'] || 0) > 0).length,
+      directionUpdates: round(mean(tok((r) => r.direction?.updateCount ?? 0)), 2),
+    };
+  }
+  const paired = [];
+  for (const task of [...new Set(runs.map((r) => r.task))]) {
+    for (const control of ['A']) {
+      const baseRuns = runs.filter((r) => r.task === task && r.arm === control);
+      for (const arm of ['B1', 'B2']) {
+        const treatmentRuns = runs.filter((r) => r.task === task && r.arm === arm);
+        if (!baseRuns.length || !treatmentRuns.length) continue;
+        // Pair by attempt number where possible.
+        const pairs = [];
+        for (const t of treatmentRuns) {
+          const b = baseRuns.find((x) => x.attempt === t.attempt) || baseRuns[0];
+          if (!b) continue;
+          pairs.push({
+            task,
+            control,
+            treatment: arm,
+            controlRun: b.runId,
+            treatmentRun: t.runId,
+            successControl: b.grade?.ok === true,
+            successTreatment: t.grade?.ok === true,
+            successDiff: Number(t.grade?.ok === true) - Number(b.grade?.ok === true),
+            tokenControl: b.observer?.totalUsage?.totalTokens ?? null,
+            tokenTreatment: t.observer?.totalUsage?.totalTokens ?? null,
+            tokenRatio: (b.observer?.totalUsage?.totalTokens > 0 && t.observer?.totalUsage?.totalTokens != null)
+              ? t.observer.totalUsage.totalTokens / b.observer.totalUsage.totalTokens : null,
+            durationRatio: (b.durationMs > 0 && t.durationMs != null) ? t.durationMs / b.durationMs : null,
+          });
+        }
+        paired.push(...pairs);
+      }
+    }
+  }
+  const report = {
+    generatedAt: new Date().toISOString(),
+    mode, provider, model, reasoningEffort: effort, maxTokens, timeoutMs,
+    arms,
+    paired,
+    blocked,
+    runs: runs.map((r) => ({
+      runId: r.runId, task: r.task, arm: r.arm, attempt: r.attempt, rep: r.rep ?? null, status: r.status,
+      grade: r.grade ? { ok: r.grade.ok, passed: r.grade.passed, total: r.grade.total } : null,
+      durationMs: r.durationMs,
+      observer: r.observer ? {
+        steps: r.observer.stepCount, attempts: r.observer.attemptCount, retries: r.observer.modelRetries,
+        tools: r.observer.toolCalls, toolFailures: r.observer.toolFailures, repeatedTools: r.observer.repeatedToolCalls,
+        totalUsage: r.observer.totalUsage,
+      } : null,
+      external: r.directionUsage ? {
+        autoCalls: r.directionUsage.providers?.auto?.calls ?? 0,
+        manualCalls: r.directionUsage.providers?.manual?.calls ?? 0,
+        ok: (r.directionUsage.providers?.auto?.ok ?? 0) + (r.directionUsage.providers?.manual?.ok ?? 0),
+        tokens: (r.directionUsage.providers?.auto?.usage?.totalTokens ?? 0) + (r.directionUsage.providers?.manual?.usage?.totalTokens ?? 0),
+      } : null,
+      direction: r.direction ? {
+        mode: r.direction.mode, auto: r.direction.auto, completed: r.direction.completed,
+        cardInitialized: r.direction.cardInitialized, cardSource: r.direction.cardSource,
+        providerStatus: r.direction.providerStatus, degraded: r.direction.degraded,
+        updateCount: r.direction.updateCount, modelUpdates: r.direction.modelUpdates,
+        userUpdates: r.direction.userUpdates, autoRefreshCount: r.direction.autoRefreshCount,
+        completionEvidence: r.direction.completionEvidence, completionBypass: r.direction.completionBypass,
+        recordTypes: r.direction.recordTypes,
+      } : null,
+      finishReason: r.finishReason,
+      approvals: r.approvals,
+      error: r.error,
+    })),
+  };
+  mkdirSync(resultsDir, { recursive: true });
+  const summaryJsonPath = join(resultsDir, mode === 'pilot' ? 'summary.json' : `${mode}-summary.json`);
+  const summaryMdPath = join(resultsDir, mode === 'pilot' ? 'pilot-summary.md' : `${mode}-summary.md`);
+  writeFileSync(summaryJsonPath, `${JSON.stringify(report, null, 2)}\n`, 'utf8');
+
+  const lines = [];
+  lines.push(`# Direction Layer paired A/B pilot (${mode})`);
+  lines.push('');
+  lines.push(`- Generated: ${report.generatedAt}`);
+  lines.push(`- Route: ${provider}/${model}, reasoningEffort=${effort || '(default)'}, maxTokens=${maxTokens}, timeoutMs=${timeoutMs}`);
+  lines.push(`- Arms: A=${ARMS.A.label}; B1=${ARMS.B1.label}; B2=${ARMS.B2.label}`);
+  lines.push('');
+  if (blocked.length) {
+    lines.push(`**Blocked arms:** ${blocked.map((b) => `${b.task}/${b.arm}: ${b.reason}`).join('; ')}`);
+    lines.push('');
+  }
+  lines.push('## Run-level results');
+  lines.push('');
+  lines.push('| Run | Task | Arm | Status | Hidden tests | Steps | Attempts | Tools | Input | Output | CacheRead | Total tokens | External calls/tokens | Duration s | Direction completed | Bypass |');
+  lines.push('|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---|---|');
+  for (const r of report.runs) {
+    const u = r.observer?.totalUsage || {};
+    const ext = r.external;
+    lines.push(`| ${r.runId} | ${r.task} | ${r.arm} | ${r.status} | ${r.grade ? `${r.grade.passed}/${r.grade.total}${r.grade.ok ? ' ✓' : ''}` : '—'} | ${r.observer?.steps ?? '—'} | ${r.observer?.attempts ?? '—'} | ${r.observer?.tools ?? '—'} | ${u.inputTokens ?? '—'} | ${u.outputTokens ?? '—'} | ${u.cacheReadTokens ?? '—'} | ${u.totalTokens ?? '—'} | ${ext ? `${ext.autoCalls + ext.manualCalls}/${ext.tokens}` : '—'} | ${r.durationMs != null ? (r.durationMs / 1000).toFixed(1) : '—'} | ${r.direction ? (r.direction.completed ? 'yes' : 'no') : '—'} | ${r.direction ? ((r.direction.recordTypes?.['direction/completion-bypassed'] || 0) > 0 ? 'yes' : 'no') : '—'} |`);
+  }
+  lines.push('');
+  lines.push('## Arm aggregates (descriptive only; pilot n=2 per arm)');
+  lines.push('');
+  lines.push('| Arm | Runs | Hidden-test success | Median duration s | Median input tokens | Median output tokens | Median cache read | Median total tokens | Median steps | Median tools | Median external calls/tokens | Direction completed | Bypass |');
+  lines.push('|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|');
+  for (const [arm, a] of Object.entries(arms)) {
+    lines.push(`| ${arm} (${a.label}) | ${a.runs} | ${a.success}/${a.runs} | ${a.medianDurationMs != null ? (a.medianDurationMs / 1000).toFixed(1) : '—'} | ${a.medianInputTokens ?? '—'} | ${a.medianOutputTokens ?? '—'} | ${a.medianCacheReadTokens ?? '—'} | ${a.medianTotalTokens ?? '—'} | ${a.medianSteps ?? '—'} | ${a.medianTools ?? '—'} | ${a.medianExternalCalls ?? '—'}/${a.medianExternalTokens ?? '—'} | ${a.completedDirection}/${a.runs} | ${a.bypassedDirection}/${a.runs} |`);
+  }
+  lines.push('');
+  if (paired.length) {
+    lines.push('## Paired differences (same task)');
+    lines.push('');
+    lines.push('| Task | Pair | Success control→treatment | Δsuccess | Token ratio T/C | Duration ratio T/C |');
+    lines.push('|---|---|---|---:|---:|---:|');
+    for (const p of paired) {
+      lines.push(`| ${p.task} | ${p.control} → ${p.treatment} | ${Number(p.successControl)}→${Number(p.successTreatment)} | ${p.successDiff >= 0 ? '+' : ''}${p.successDiff} | ${p.tokenRatio != null ? p.tokenRatio.toFixed(3) : '—'} | ${p.durationRatio != null ? p.durationRatio.toFixed(3) : '—'} |`);
+    }
+    lines.push('');
+  }
+  lines.push('## Caveats');
+  lines.push('');
+  lines.push('- This is a 2-task pilot for harness validation; per-arm n=2 is not enough for statistical inference.');
+  lines.push('- Hidden tests are deterministic and outside the agent workspace; failed/timeout runs count as failures.');
+  lines.push('- Baseline and treatment use the same provider/model/reasoning effort/temperature defaults; baseline has no model-visible experiment instrumentation.');
+  lines.push('- B2 requires `DIRECTION_API_KEY` in the parent environment; if missing it is reported as blocked, not as a degraded-provider run.');
+  lines.push('');
+  lines.push(`Machine-readable detail: ${summaryJsonPath}`);
+  lines.push('');
+  mkdirSync(resultsDir, { recursive: true });
+  writeFileSync(summaryMdPath, lines.join('\n'), 'utf8');
+  return report;
+}
+
+async function main() {
+  ensureProfileLinks();
+  mkdirSync(rawDir, { recursive: true });
+  const rng = seededRandom(seed);
+  const plan = [];
+  for (const task of taskIds) {
+    for (let rep = 1; rep <= reps; rep += 1) {
+      const order = shuffled(armIds, rng);
+      order.forEach((arm, i) => plan.push({
+        task, arm, rep, orderIndex: i + 1, orderTotal: order.length,
+      }));
+    }
+  }
+  console.log(`Plan (seed=${seed}, reps=${reps}): ${plan.map((p) => `${p.task}/r${p.rep}/${p.arm}`).join(' → ')}`);
+  const blocked = [];
+  if (args['plan-only']) {
+    for (const p of plan) {
+      const patch = buildPatch(join(resultsDir, 'dry-run', p.task, p.arm), p.arm, Boolean(process.env.DIRECTION_API_KEY));
+      console.log(`--- ${p.task}/${p.arm} patch ---`);
+      console.log(patch.split('\n').slice(0, 12).join('\n'));
+      void patch;
+    }
+    return;
+  }
+  for (const p of plan) {
+    if (ARMS[p.arm].external && !process.env.DIRECTION_API_KEY) {
+      const reason = 'missing DIRECTION_API_KEY environment variable';
+      blocked.push({ task: p.task, arm: p.arm, reason });
+      console.log(`SKIP ${p.task}/${p.arm}: ${reason}`);
+      continue;
+    }
+    const attempt = nextAttempt(p.task, p.arm);
+    console.log(`\n=== RUN ${p.task}/${p.arm} attempt=${attempt} (${p.orderIndex}/${p.orderTotal}) ===`);
+    const summary = await runOne({ ...p, attempt });
+    console.log(`status=${summary.status} grade=${summary.grade?.passed ?? '—'}/${summary.grade?.total ?? '—'} ok=${summary.grade?.ok} duration=${(summary.durationMs / 1000).toFixed(1)}s tokens=${summary.observer?.totalUsage?.totalTokens ?? '—'} direction=${summary.direction ? `${summary.direction.completed ? 'completed' : 'open'} updates=${summary.direction.updateCount}` : '—'}`);
+    writeReports(blocked);
+  }
+  const report = writeReports(blocked);
+  const summaryMdPath = join(resultsDir, mode === 'pilot' ? 'pilot-summary.md' : `${mode}-summary.md`);
+  console.log(`\nSummary written: ${summaryMdPath}`);
+  console.log(`Runs recorded: ${report.runs.length}; blocked: ${blocked.length}`);
+}
+
+main().catch((error) => {
+  console.error(error?.stack || error);
+  process.exitCode = 1;
+});

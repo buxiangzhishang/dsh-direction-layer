@@ -1,0 +1,93 @@
+{
+  "generatedAt": "2026-12-29T13:36:56.380Z",
+  "mode": "plumbing-mock",
+  "provider": "deepseek-account",
+  "model": "deepseek-flash",
+  "reasoningEffort": "high",
+  "maxTokens": 24000,
+  "timeoutMs": 600000,
+  "arms": {
+    "B2": {
+      "label": "direction-external-planner",
+      "runs": 1,
+      "success": 1,
+      "successRate": 1,
+      "medianDurationMs": 55364,
+      "meanDurationMs": 55364,
+      "medianInputTokens": 9158,
+      "medianOutputTokens": 11209,
+      "medianCacheReadTokens": 183680,
+      "medianTotalTokens": 204047,
+      "meanTotalTokens": 204047,
+      "medianSteps": 9,
+      "medianAttempts": 9,
+      "medianTools": 11,
+      "medianExternalCalls": 1,
+      "medianExternalTokens": 700,
+      "completedDirection": 1,
+      "bypassedDirection": 0,
+      "directionUpdates": 0
+    }
+  },
+  "paired": [],
+  "blocked": [],
+  "runs": [
+    {
+      "runId": "plumbing-mock-csv-parser-B2-01",
+      "task": "csv-parser",
+      "arm": "B2",
+      "attempt": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 17,
+        "total": 17
+      },
+      "durationMs": 55364,
+      "observer": {
+        "steps": 9,
+        "attempts": 9,
+        "retries": 0,
+        "tools": 11,
+        "toolFailures": 0,
+        "repeatedTools": 2,
+        "totalUsage": {
+          "inputTokens": 9158,
+          "outputTokens": 11209,
+          "reasoningTokens": null,
+          "cacheReadTokens": 183680,
+          "cacheWriteTokens": 0,
+          "totalTokens": 204047
+        }
+      },
+      "external": {
+        "autoCalls": 1,
+        "manualCalls": 0,
+        "ok": 1,
+        "tokens": 700
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "external",
+        "providerStatus": "ok",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    }
+  ]
+}

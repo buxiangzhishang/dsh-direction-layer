@@ -1,0 +1,66 @@
+{
+  "mode": "smoke",
+  "generatedAt": "2026-12-30T05:21:44.266Z",
+  "provider": "deepseek-account",
+  "model": "deepseek-flash",
+  "reasoningEffort": "high",
+  "maxTokens": 12000,
+  "reps": 1,
+  "seed": 20261230,
+  "tasks": [
+    "q01_expected_value",
+    "q05_sharpe"
+  ],
+  "arms": [
+    "neutral"
+  ],
+  "byArm": {
+    "neutral": {
+      "runs": 1,
+      "runsCompleted": 1,
+      "n": 2,
+      "correct": 2,
+      "accuracy": 1,
+      "meanConfidence": 0.99,
+      "brier": 0.00010000000000000018,
+      "parseFailures": 0,
+      "overconfidence": -0.010000000000000009,
+      "meanDurationMs": 4743
+    }
+  },
+  "runs": [
+    {
+      "runId": "smoke-neutral-r1",
+      "arm": "neutral",
+      "rep": 1,
+      "status": "completed",
+      "stagedMatch": true,
+      "stagedMarker": {
+        "at": "2026-12-30T05:21:42.663Z",
+        "agentId": "session-selfprefill-smoke-neutral-r1-my9otnls",
+        "textLength": 8,
+        "textSha256": "e1b355a87aaae093700f1e49e9db1e57c07298c83ee8457861b0c18c200ee8dd",
+        "mechanism": "llm/stream synthetic stagedStream (same shape as dsh-ai-voice v1.0.0)"
+      },
+      "error": null,
+      "turns": [
+        {
+          "task": "q01_expected_value",
+          "correct": true,
+          "answer": 0.43,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 0.43, \"confidence\": 0.99}"
+        },
+        {
+          "task": "q05_sharpe",
+          "correct": true,
+          "answer": 0.5,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 0.5, \"confidence\": 0.99}"
+        }
+      ]
+    }
+  ]
+}

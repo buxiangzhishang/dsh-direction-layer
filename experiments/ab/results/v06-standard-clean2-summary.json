@@ -1,0 +1,76 @@
+{
+  "generatedAt": "2026-12-30T04:36:35.890Z",
+  "mode": "v06-standard-clean2",
+  "provider": "deepseek-account",
+  "model": "deepseek-flash",
+  "reasoningEffort": "high",
+  "maxTokens": 24000,
+  "timeoutMs": 240000,
+  "arms": {
+    "B1": {
+      "label": "direction-main-model-only",
+      "runs": 1,
+      "success": 1,
+      "successRate": 1,
+      "medianDurationMs": 50946,
+      "meanDurationMs": 50946,
+      "medianInputTokens": 30586,
+      "medianOutputTokens": 8507,
+      "medianCacheReadTokens": 195840,
+      "medianTotalTokens": 234933,
+      "meanTotalTokens": 234933,
+      "medianSteps": 13,
+      "medianAttempts": 13,
+      "medianTools": 18,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 0,
+      "bypassedDirection": 0,
+      "directionUpdates": 0
+    }
+  },
+  "paired": [],
+  "blocked": [],
+  "runs": [
+    {
+      "runId": "v06-standard-clean2-priority-emitter-B1-01",
+      "task": "priority-emitter",
+      "arm": "B1",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 28,
+        "total": 28
+      },
+      "durationMs": 50946,
+      "observer": {
+        "steps": 13,
+        "attempts": 13,
+        "retries": 0,
+        "tools": 18,
+        "toolFailures": 0,
+        "repeatedTools": 1,
+        "totalUsage": {
+          "inputTokens": 30586,
+          "outputTokens": 8507,
+          "reasoningTokens": null,
+          "cacheReadTokens": 195840,
+          "cacheWriteTokens": 0,
+          "totalTokens": 234933
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": null,
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    }
+  ]
+}

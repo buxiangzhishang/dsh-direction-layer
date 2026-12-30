@@ -1,0 +1,155 @@
+{
+  "generatedAt": "2026-12-30T04:24:38.737Z",
+  "mode": "context-pilot",
+  "provider": "deepseek-account",
+  "model": "deepseek-flash",
+  "reasoningEffort": "high",
+  "maxTokens": 24000,
+  "timeoutMs": 240000,
+  "arms": {
+    "B1": {
+      "label": "direction-main-model-only",
+      "runs": 2,
+      "success": 2,
+      "successRate": 1,
+      "medianDurationMs": 110180.5,
+      "meanDurationMs": 110180.5,
+      "medianInputTokens": 65784.5,
+      "medianOutputTokens": 28627,
+      "medianCacheReadTokens": 355840,
+      "medianTotalTokens": 450251.5,
+      "meanTotalTokens": 450251.5,
+      "medianSteps": 15,
+      "medianAttempts": 15,
+      "medianTools": 20.5,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 2,
+      "bypassedDirection": 0,
+      "directionUpdates": 0
+    }
+  },
+  "paired": [],
+  "blocked": [],
+  "runs": [
+    {
+      "runId": "context-pilot-priority-emitter-B1-01",
+      "task": "priority-emitter",
+      "arm": "B1",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 28,
+        "total": 28
+      },
+      "durationMs": 102886,
+      "observer": {
+        "steps": 17,
+        "attempts": 17,
+        "retries": 0,
+        "tools": 25,
+        "toolFailures": 0,
+        "repeatedTools": 5,
+        "totalUsage": {
+          "inputTokens": 116592,
+          "outputTokens": 24789,
+          "reasoningTokens": null,
+          "cacheReadTokens": 251776,
+          "cacheWriteTokens": 0,
+          "totalTokens": 393157
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 2,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/forget": 5,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 1,
+      "error": null
+    },
+    {
+      "runId": "context-pilot-priority-emitter-B1-02",
+      "task": "priority-emitter",
+      "arm": "B1",
+      "attempt": 2,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 28,
+        "total": 28
+      },
+      "durationMs": 117475,
+      "observer": {
+        "steps": 13,
+        "attempts": 13,
+        "retries": 0,
+        "tools": 16,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 14977,
+          "outputTokens": 32465,
+          "reasoningTokens": null,
+          "cacheReadTokens": 459904,
+          "cacheWriteTokens": 0,
+          "totalTokens": 507346
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 1,
+      "error": null
+    }
+  ]
+}

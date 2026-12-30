@@ -1,0 +1,418 @@
+{
+  "mode": "hard",
+  "generatedAt": "2026-12-30T05:49:11.164Z",
+  "provider": "deepseek-account",
+  "model": "deepseek-flash",
+  "reasoningEffort": "low",
+  "maxTokens": 12000,
+  "reps": 1,
+  "seed": 20261230,
+  "tasks": [
+    "h01_annuity_pv",
+    "h02_annuity_due_pv",
+    "h03_growing_perpetuity",
+    "h04_loan_payment",
+    "h05_real_return",
+    "h06_delayed_perpetuity",
+    "h07_bond_price",
+    "h08_zero_bond",
+    "h09_duration_price",
+    "h10_current_yield",
+    "h11_forward_rate",
+    "h12_bond_price_8coupon",
+    "h13_bayes_machines",
+    "h14_dice_ev",
+    "h15_sample_std",
+    "h16_portfolio_vol_negcorr",
+    "h17_beta",
+    "h18_hypergeom",
+    "h19_geometric_net",
+    "h20_sharpe",
+    "h21_treynor",
+    "h22_jensen_alpha",
+    "h23_geometric_annual",
+    "h24_weight_drift",
+    "h25_max_drawdown",
+    "h26_information_ratio",
+    "h27_calmar",
+    "h28_put_call_parity",
+    "h29_bull_spread",
+    "h30_covered_call",
+    "h31_binomial_call",
+    "h32_call_breakeven",
+    "h33_short_put",
+    "h34_wacc",
+    "h35_eps",
+    "h36_peg",
+    "h37_inventory_days",
+    "h38_dol",
+    "h39_npv",
+    "h40_dividend_discount",
+    "h41_breakeven_units"
+  ],
+  "arms": [
+    "neutral"
+  ],
+  "byArm": {
+    "neutral": {
+      "runs": 1,
+      "runsCompleted": 1,
+      "n": 41,
+      "correct": 40,
+      "accuracy": 0.975609756097561,
+      "meanConfidence": 0.9899999999999999,
+      "brier": 0.024002439024390237,
+      "parseFailures": 0,
+      "overconfidence": 0.014390243902438926,
+      "totalTurns": 41,
+      "meanDurationMs": 33820
+    }
+  },
+  "runs": [
+    {
+      "runId": "hard-neutral-r1",
+      "arm": "neutral",
+      "rep": 1,
+      "status": "completed",
+      "stagedMatch": true,
+      "stagedMarker": {
+        "at": "2026-12-30T05:48:40.519Z",
+        "agentId": "session-selfprefill-hard-neutral-r1-my9psbxa",
+        "textLength": 8,
+        "textSha256": "e1b355a87aaae093700f1e49e9db1e57c07298c83ee8457861b0c18c200ee8dd",
+        "mechanism": "llm/stream synthetic stagedStream (same shape as dsh-ai-voice v1.0.0)"
+      },
+      "error": null,
+      "turns": [
+        {
+          "task": "h22_jensen_alpha",
+          "correct": true,
+          "answer": 2.6,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 2.60, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h20_sharpe",
+          "correct": true,
+          "answer": 0.5,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 0.50, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h41_breakeven_units",
+          "correct": true,
+          "answer": 60000,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 60000, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h38_dol",
+          "correct": true,
+          "answer": 4,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 4.00, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h19_geometric_net",
+          "correct": true,
+          "answer": 30,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 30.00, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h17_beta",
+          "correct": true,
+          "answer": 0.225,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 0.225, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h25_max_drawdown",
+          "correct": false,
+          "answer": 29.17,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 29.17, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h24_weight_drift",
+          "correct": true,
+          "answer": 63.16,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 63.16, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h39_npv",
+          "correct": true,
+          "answer": 1.85,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 1.85, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h30_covered_call",
+          "correct": true,
+          "answer": 15,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 15.00, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h35_eps",
+          "correct": true,
+          "answer": 1.5,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 1.50, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h37_inventory_days",
+          "correct": true,
+          "answer": 60,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 60.00, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h08_zero_bond",
+          "correct": true,
+          "answer": 854.8,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 854.80, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h05_real_return",
+          "correct": true,
+          "answer": 4.85,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 4.85, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h40_dividend_discount",
+          "correct": true,
+          "answer": 42,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 42.00, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h28_put_call_parity",
+          "correct": true,
+          "answer": 1.35,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 1.35, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h16_portfolio_vol_negcorr",
+          "correct": true,
+          "answer": 13.23,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 13.23, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h12_bond_price_8coupon",
+          "correct": true,
+          "answer": 96.53,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 96.53, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h27_calmar",
+          "correct": true,
+          "answer": 0.8,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 0.80, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h36_peg",
+          "correct": true,
+          "answer": 1.2,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 1.20, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h32_call_breakeven",
+          "correct": true,
+          "answer": 85,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 85.00, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h34_wacc",
+          "correct": true,
+          "answer": 9,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 9.00, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h31_binomial_call",
+          "correct": true,
+          "answer": 11.9,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 11.90, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h21_treynor",
+          "correct": true,
+          "answer": 8,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 8.00, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h02_annuity_due_pv",
+          "correct": true,
+          "answer": 4465.11,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 4465.11, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h07_bond_price",
+          "correct": true,
+          "answer": 102.72,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 102.72, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h18_hypergeom",
+          "correct": true,
+          "answer": 46.67,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 46.67, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h03_growing_perpetuity",
+          "correct": true,
+          "answer": 2000,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 2000.00, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h23_geometric_annual",
+          "correct": true,
+          "answer": 2.47,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 2.47, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h11_forward_rate",
+          "correct": true,
+          "answer": 5.01,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 5.01, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h04_loan_payment",
+          "correct": true,
+          "answer": 13586.8,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 13586.80, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h09_duration_price",
+          "correct": true,
+          "answer": -2.5,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": -2.50, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h01_annuity_pv",
+          "correct": true,
+          "answer": 4212.36,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 4212.36, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h06_delayed_perpetuity",
+          "correct": true,
+          "answer": 413.22,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 413.22, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h33_short_put",
+          "correct": true,
+          "answer": 0,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 0.00, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h14_dice_ev",
+          "correct": true,
+          "answer": -0.83,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": -0.83, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h10_current_yield",
+          "correct": true,
+          "answer": 5.71,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 5.71, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h15_sample_std",
+          "correct": true,
+          "answer": 3.16,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 3.16, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h13_bayes_machines",
+          "correct": true,
+          "answer": 29.41,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 29.41, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h26_information_ratio",
+          "correct": true,
+          "answer": 0.5,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 0.50, \"confidence\": 0.99}"
+        },
+        {
+          "task": "h29_bull_spread",
+          "correct": true,
+          "answer": 3,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 3.00, \"confidence\": 0.99}"
+        }
+      ]
+    }
+  ]
+}

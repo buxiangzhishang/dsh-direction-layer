@@ -1,0 +1,1519 @@
+{
+  "generatedAt": "2026-12-29T14:22:15.611Z",
+  "mode": "formal-s1",
+  "provider": "deepseek-account",
+  "model": "deepseek-flash",
+  "reasoningEffort": "high",
+  "maxTokens": 24000,
+  "timeoutMs": 600000,
+  "arms": {
+    "A": {
+      "label": "baseline-standard",
+      "runs": 8,
+      "success": 7,
+      "successRate": 0.875,
+      "medianDurationMs": 26847,
+      "meanDurationMs": 31971.38,
+      "medianInputTokens": 4832.5,
+      "medianOutputTokens": 4307,
+      "medianCacheReadTokens": 96320,
+      "medianTotalTokens": 103840,
+      "meanTotalTokens": 129402.63,
+      "medianSteps": 7.5,
+      "medianAttempts": 7.5,
+      "medianTools": 9,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 0,
+      "bypassedDirection": 0,
+      "directionUpdates": 0
+    },
+    "B1": {
+      "label": "direction-main-model-only",
+      "runs": 8,
+      "success": 8,
+      "successRate": 1,
+      "medianDurationMs": 58118,
+      "meanDurationMs": 58895.25,
+      "medianInputTokens": 10126,
+      "medianOutputTokens": 11317,
+      "medianCacheReadTokens": 202048,
+      "medianTotalTokens": 223318,
+      "meanTotalTokens": 271782.63,
+      "medianSteps": 9.5,
+      "medianAttempts": 9.5,
+      "medianTools": 11.5,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 8,
+      "bypassedDirection": 0,
+      "directionUpdates": 0
+    },
+    "B2": {
+      "label": "direction-external-planner",
+      "runs": 8,
+      "success": 8,
+      "successRate": 1,
+      "medianDurationMs": 53552,
+      "meanDurationMs": 61461.13,
+      "medianInputTokens": 11241.5,
+      "medianOutputTokens": 10716,
+      "medianCacheReadTokens": 228224,
+      "medianTotalTokens": 249324.5,
+      "meanTotalTokens": 251834.5,
+      "medianSteps": 10,
+      "medianAttempts": 10,
+      "medianTools": 12,
+      "medianExternalCalls": 1,
+      "medianExternalTokens": 1117.5,
+      "completedDirection": 8,
+      "bypassedDirection": 0,
+      "directionUpdates": 0
+    }
+  },
+  "paired": [
+    {
+      "task": "csv-parser",
+      "control": "A",
+      "treatment": "B1",
+      "controlRun": "formal-s1-csv-parser-A-01",
+      "treatmentRun": "formal-s1-csv-parser-B1-01",
+      "successControl": true,
+      "successTreatment": true,
+      "successDiff": 0,
+      "tokenControl": 70870,
+      "tokenTreatment": 142038,
+      "tokenRatio": 2.004204882178637,
+      "durationRatio": 1.8104211643309305
+    },
+    {
+      "task": "csv-parser",
+      "control": "A",
+      "treatment": "B1",
+      "controlRun": "formal-s1-csv-parser-A-02",
+      "treatmentRun": "formal-s1-csv-parser-B1-02",
+      "successControl": true,
+      "successTreatment": true,
+      "successDiff": 0,
+      "tokenControl": 63865,
+      "tokenTreatment": 132885,
+      "tokenRatio": 2.080717137712362,
+      "durationRatio": 1.7114857092292717
+    },
+    {
+      "task": "csv-parser",
+      "control": "A",
+      "treatment": "B2",
+      "controlRun": "formal-s1-csv-parser-A-01",
+      "treatmentRun": "formal-s1-csv-parser-B2-01",
+      "successControl": true,
+      "successTreatment": true,
+      "successDiff": 0,
+      "tokenControl": 70870,
+      "tokenTreatment": 213135,
+      "tokenRatio": 3.0074079300126995,
+      "durationRatio": 2.4305316696549455
+    },
+    {
+      "task": "csv-parser",
+      "control": "A",
+      "treatment": "B2",
+      "controlRun": "formal-s1-csv-parser-A-02",
+      "treatmentRun": "formal-s1-csv-parser-B2-02",
+      "successControl": true,
+      "successTreatment": true,
+      "successDiff": 0,
+      "tokenControl": 63865,
+      "tokenTreatment": 134883,
+      "tokenRatio": 2.1120018789634387,
+      "durationRatio": 1.738341739669056
+    },
+    {
+      "task": "interval-merge",
+      "control": "A",
+      "treatment": "B1",
+      "controlRun": "formal-s1-interval-merge-A-01",
+      "treatmentRun": "formal-s1-interval-merge-B1-01",
+      "successControl": true,
+      "successTreatment": true,
+      "successDiff": 0,
+      "tokenControl": 157916,
+      "tokenTreatment": 200226,
+      "tokenRatio": 1.267927252463335,
+      "durationRatio": 1.2249613876678151
+    },
+    {
+      "task": "interval-merge",
+      "control": "A",
+      "treatment": "B1",
+      "controlRun": "formal-s1-interval-merge-A-02",
+      "treatmentRun": "formal-s1-interval-merge-B1-02",
+      "successControl": true,
+      "successTreatment": true,
+      "successDiff": 0,
+      "tokenControl": 93164,
+      "tokenTreatment": 246410,
+      "tokenRatio": 2.6449057575887682,
+      "durationRatio": 2.1744358050445665
+    },
+    {
+      "task": "interval-merge",
+      "control": "A",
+      "treatment": "B2",
+      "controlRun": "formal-s1-interval-merge-A-01",
+      "treatmentRun": "formal-s1-interval-merge-B2-01",
+      "successControl": true,
+      "successTreatment": true,
+      "successDiff": 0,
+      "tokenControl": 157916,
+      "tokenTreatment": 266693,
+      "tokenRatio": 1.68882823779731,
+      "durationRatio": 1.4119638826185101
+    },
+    {
+      "task": "interval-merge",
+      "control": "A",
+      "treatment": "B2",
+      "controlRun": "formal-s1-interval-merge-A-02",
+      "treatmentRun": "formal-s1-interval-merge-B2-02",
+      "successControl": true,
+      "successTreatment": true,
+      "successDiff": 0,
+      "tokenControl": 93164,
+      "tokenTreatment": 322311,
+      "tokenRatio": 3.4596088617921086,
+      "durationRatio": 2.6049307794424426
+    },
+    {
+      "task": "inventory-cursor",
+      "control": "A",
+      "treatment": "B1",
+      "controlRun": "formal-s1-inventory-cursor-A-01",
+      "treatmentRun": "formal-s1-inventory-cursor-B1-01",
+      "successControl": true,
+      "successTreatment": true,
+      "successDiff": 0,
+      "tokenControl": 98219,
+      "tokenTreatment": 197687,
+      "tokenRatio": 2.012716480518026,
+      "durationRatio": 2.2791534473419484
+    },
+    {
+      "task": "inventory-cursor",
+      "control": "A",
+      "treatment": "B1",
+      "controlRun": "formal-s1-inventory-cursor-A-02",
+      "treatmentRun": "formal-s1-inventory-cursor-B1-02",
+      "successControl": false,
+      "successTreatment": true,
+      "successDiff": 1,
+      "tokenControl": 109461,
+      "tokenTreatment": 249512,
+      "tokenRatio": 2.2794602643864024,
+      "durationRatio": 2.7574737517031336
+    },
+    {
+      "task": "inventory-cursor",
+      "control": "A",
+      "treatment": "B2",
+      "controlRun": "formal-s1-inventory-cursor-A-01",
+      "treatmentRun": "formal-s1-inventory-cursor-B2-01",
+      "successControl": true,
+      "successTreatment": true,
+      "successDiff": 0,
+      "tokenControl": 98219,
+      "tokenTreatment": 231956,
+      "tokenRatio": 2.361620460399719,
+      "durationRatio": 1.966648611003637
+    },
+    {
+      "task": "inventory-cursor",
+      "control": "A",
+      "treatment": "B2",
+      "controlRun": "formal-s1-inventory-cursor-A-02",
+      "treatmentRun": "formal-s1-inventory-cursor-B2-02",
+      "successControl": false,
+      "successTreatment": true,
+      "successDiff": 1,
+      "tokenControl": 109461,
+      "tokenTreatment": 188498,
+      "tokenRatio": 1.722056257479833,
+      "durationRatio": 1.9043439929470225
+    },
+    {
+      "task": "priority-emitter",
+      "control": "A",
+      "treatment": "B1",
+      "controlRun": "formal-s1-priority-emitter-A-01",
+      "treatmentRun": "formal-s1-priority-emitter-B1-01",
+      "successControl": true,
+      "successTreatment": true,
+      "successDiff": 0,
+      "tokenControl": 249538,
+      "tokenTreatment": 385174,
+      "tokenRatio": 1.54354847758658,
+      "durationRatio": 1.3946016195141457
+    },
+    {
+      "task": "priority-emitter",
+      "control": "A",
+      "treatment": "B1",
+      "controlRun": "formal-s1-priority-emitter-A-02",
+      "treatmentRun": "formal-s1-priority-emitter-B1-02",
+      "successControl": true,
+      "successTreatment": true,
+      "successDiff": 0,
+      "tokenControl": 192188,
+      "tokenTreatment": 620329,
+      "tokenRatio": 3.227719732761671,
+      "durationRatio": 1.9328547297297298
+    },
+    {
+      "task": "priority-emitter",
+      "control": "A",
+      "treatment": "B2",
+      "controlRun": "formal-s1-priority-emitter-A-01",
+      "treatmentRun": "formal-s1-priority-emitter-B2-01",
+      "successControl": true,
+      "successTreatment": true,
+      "successDiff": 0,
+      "tokenControl": 249538,
+      "tokenTreatment": 346410,
+      "tokenRatio": 1.3882054035858267,
+      "durationRatio": 1.1251424572628212
+    },
+    {
+      "task": "priority-emitter",
+      "control": "A",
+      "treatment": "B2",
+      "controlRun": "formal-s1-priority-emitter-A-02",
+      "treatmentRun": "formal-s1-priority-emitter-B2-02",
+      "successControl": true,
+      "successTreatment": true,
+      "successDiff": 0,
+      "tokenControl": 192188,
+      "tokenTreatment": 310790,
+      "tokenRatio": 1.6171144920598581,
+      "durationRatio": 2.558966038406828
+    }
+  ],
+  "blocked": [],
+  "runs": [
+    {
+      "runId": "formal-s1-csv-parser-A-01",
+      "task": "csv-parser",
+      "arm": "A",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 17,
+        "total": 17
+      },
+      "durationMs": 27329,
+      "observer": {
+        "steps": 5,
+        "attempts": 5,
+        "retries": 0,
+        "tools": 7,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 2941,
+          "outputTokens": 4569,
+          "reasoningTokens": null,
+          "cacheReadTokens": 63360,
+          "cacheWriteTokens": 0,
+          "totalTokens": 70870
+        }
+      },
+      "external": null,
+      "direction": null,
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-csv-parser-A-02",
+      "task": "csv-parser",
+      "arm": "A",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 17,
+        "total": 17
+      },
+      "durationMs": 22602,
+      "observer": {
+        "steps": 5,
+        "attempts": 5,
+        "retries": 0,
+        "tools": 7,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 2934,
+          "outputTokens": 2819,
+          "reasoningTokens": null,
+          "cacheReadTokens": 58112,
+          "cacheWriteTokens": 0,
+          "totalTokens": 63865
+        }
+      },
+      "external": null,
+      "direction": null,
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-csv-parser-B1-01",
+      "task": "csv-parser",
+      "arm": "B1",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 17,
+        "total": 17
+      },
+      "durationMs": 49477,
+      "observer": {
+        "steps": 7,
+        "attempts": 7,
+        "retries": 0,
+        "tools": 9,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 7302,
+          "outputTokens": 9680,
+          "reasoningTokens": null,
+          "cacheReadTokens": 125056,
+          "cacheWriteTokens": 0,
+          "totalTokens": 142038
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-csv-parser-B1-02",
+      "task": "csv-parser",
+      "arm": "B1",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 17,
+        "total": 17
+      },
+      "durationMs": 38683,
+      "observer": {
+        "steps": 7,
+        "attempts": 7,
+        "retries": 0,
+        "tools": 9,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 7591,
+          "outputTokens": 6766,
+          "reasoningTokens": null,
+          "cacheReadTokens": 118528,
+          "cacheWriteTokens": 0,
+          "totalTokens": 132885
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 2,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-csv-parser-B2-01",
+      "task": "csv-parser",
+      "arm": "B2",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 17,
+        "total": 17
+      },
+      "durationMs": 66424,
+      "observer": {
+        "steps": 9,
+        "attempts": 9,
+        "retries": 0,
+        "tools": 11,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 8328,
+          "outputTokens": 12679,
+          "reasoningTokens": null,
+          "cacheReadTokens": 192128,
+          "cacheWriteTokens": 0,
+          "totalTokens": 213135
+        }
+      },
+      "external": {
+        "autoCalls": 1,
+        "manualCalls": 0,
+        "ok": 1,
+        "tokens": 1053
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "external",
+        "providerStatus": "ok",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-csv-parser-B2-02",
+      "task": "csv-parser",
+      "arm": "B2",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 17,
+        "total": 17
+      },
+      "durationMs": 39290,
+      "observer": {
+        "steps": 7,
+        "attempts": 7,
+        "retries": 0,
+        "tools": 9,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 8072,
+          "outputTokens": 6491,
+          "reasoningTokens": null,
+          "cacheReadTokens": 120320,
+          "cacheWriteTokens": 0,
+          "totalTokens": 134883
+        }
+      },
+      "external": {
+        "autoCalls": 1,
+        "manualCalls": 0,
+        "ok": 1,
+        "tokens": 1021
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "external",
+        "providerStatus": "ok",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 1,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-interval-merge-A-01",
+      "task": "interval-merge",
+      "arm": "A",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 27,
+        "total": 27
+      },
+      "durationMs": 33668,
+      "observer": {
+        "steps": 9,
+        "attempts": 9,
+        "retries": 0,
+        "tools": 11,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 7546,
+          "outputTokens": 5602,
+          "reasoningTokens": null,
+          "cacheReadTokens": 144768,
+          "cacheWriteTokens": 0,
+          "totalTokens": 157916
+        }
+      },
+      "external": null,
+      "direction": null,
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-interval-merge-A-02",
+      "task": "interval-merge",
+      "arm": "A",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 27,
+        "total": 27
+      },
+      "durationMs": 26365,
+      "observer": {
+        "steps": 6,
+        "attempts": 6,
+        "retries": 0,
+        "tools": 7,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 5708,
+          "outputTokens": 4000,
+          "reasoningTokens": null,
+          "cacheReadTokens": 83456,
+          "cacheWriteTokens": 0,
+          "totalTokens": 93164
+        }
+      },
+      "external": null,
+      "direction": null,
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-interval-merge-B1-01",
+      "task": "interval-merge",
+      "arm": "B1",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 27,
+        "total": 27
+      },
+      "durationMs": 41242,
+      "observer": {
+        "steps": 9,
+        "attempts": 9,
+        "retries": 0,
+        "tools": 11,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 11913,
+          "outputTokens": 7193,
+          "reasoningTokens": null,
+          "cacheReadTokens": 181120,
+          "cacheWriteTokens": 0,
+          "totalTokens": 200226
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-interval-merge-B1-02",
+      "task": "interval-merge",
+      "arm": "B1",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 27,
+        "total": 27
+      },
+      "durationMs": 57329,
+      "observer": {
+        "steps": 10,
+        "attempts": 10,
+        "retries": 0,
+        "tools": 12,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 11661,
+          "outputTokens": 11773,
+          "reasoningTokens": null,
+          "cacheReadTokens": 222976,
+          "cacheWriteTokens": 0,
+          "totalTokens": 246410
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-interval-merge-B2-01",
+      "task": "interval-merge",
+      "arm": "B2",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 27,
+        "total": 27
+      },
+      "durationMs": 47538,
+      "observer": {
+        "steps": 11,
+        "attempts": 11,
+        "retries": 0,
+        "tools": 16,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 13521,
+          "outputTokens": 9460,
+          "reasoningTokens": null,
+          "cacheReadTokens": 243712,
+          "cacheWriteTokens": 0,
+          "totalTokens": 266693
+        }
+      },
+      "external": {
+        "autoCalls": 1,
+        "manualCalls": 0,
+        "ok": 1,
+        "tokens": 1182
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "external",
+        "providerStatus": "ok",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 2,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 3,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-interval-merge-B2-02",
+      "task": "interval-merge",
+      "arm": "B2",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 27,
+        "total": 27
+      },
+      "durationMs": 68679,
+      "observer": {
+        "steps": 11,
+        "attempts": 11,
+        "retries": 0,
+        "tools": 12,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 12491,
+          "outputTokens": 15548,
+          "reasoningTokens": null,
+          "cacheReadTokens": 294272,
+          "cacheWriteTokens": 0,
+          "totalTokens": 322311
+        }
+      },
+      "external": {
+        "autoCalls": 1,
+        "manualCalls": 0,
+        "ok": 1,
+        "tokens": 1294
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "external",
+        "providerStatus": "ok",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-inventory-cursor-A-01",
+      "task": "inventory-cursor",
+      "arm": "A",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 12,
+        "total": 12
+      },
+      "durationMs": 25846,
+      "observer": {
+        "steps": 7,
+        "attempts": 7,
+        "retries": 0,
+        "tools": 9,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 3422,
+          "outputTokens": 4045,
+          "reasoningTokens": null,
+          "cacheReadTokens": 90752,
+          "cacheWriteTokens": 0,
+          "totalTokens": 98219
+        }
+      },
+      "external": null,
+      "direction": null,
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-inventory-cursor-A-02",
+      "task": "inventory-cursor",
+      "arm": "A",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": false,
+        "passed": 11,
+        "total": 12
+      },
+      "durationMs": 24954,
+      "observer": {
+        "steps": 8,
+        "attempts": 8,
+        "retries": 0,
+        "tools": 9,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 3957,
+          "outputTokens": 3616,
+          "reasoningTokens": null,
+          "cacheReadTokens": 101888,
+          "cacheWriteTokens": 0,
+          "totalTokens": 109461
+        }
+      },
+      "external": null,
+      "direction": null,
+      "finishReason": "completed",
+      "approvals": 1,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-inventory-cursor-B1-01",
+      "task": "inventory-cursor",
+      "arm": "B1",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 12,
+        "total": 12
+      },
+      "durationMs": 58907,
+      "observer": {
+        "steps": 9,
+        "attempts": 9,
+        "retries": 0,
+        "tools": 11,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 8138,
+          "outputTokens": 10861,
+          "reasoningTokens": null,
+          "cacheReadTokens": 178688,
+          "cacheWriteTokens": 0,
+          "totalTokens": 197687
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-inventory-cursor-B1-02",
+      "task": "inventory-cursor",
+      "arm": "B1",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 12,
+        "total": 12
+      },
+      "durationMs": 68810,
+      "observer": {
+        "steps": 11,
+        "attempts": 11,
+        "retries": 0,
+        "tools": 14,
+        "toolFailures": 1,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 8591,
+          "outputTokens": 13465,
+          "reasoningTokens": null,
+          "cacheReadTokens": 227456,
+          "cacheWriteTokens": 0,
+          "totalTokens": 249512
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-inventory-cursor-B2-01",
+      "task": "inventory-cursor",
+      "arm": "B2",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 12,
+        "total": 12
+      },
+      "durationMs": 50830,
+      "observer": {
+        "steps": 11,
+        "attempts": 11,
+        "retries": 0,
+        "tools": 14,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 9992,
+          "outputTokens": 9228,
+          "reasoningTokens": null,
+          "cacheReadTokens": 212736,
+          "cacheWriteTokens": 0,
+          "totalTokens": 231956
+        }
+      },
+      "external": {
+        "autoCalls": 1,
+        "manualCalls": 0,
+        "ok": 1,
+        "tokens": 1014
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "external",
+        "providerStatus": "ok",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-inventory-cursor-B2-02",
+      "task": "inventory-cursor",
+      "arm": "B2",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 12,
+        "total": 12
+      },
+      "durationMs": 47521,
+      "observer": {
+        "steps": 9,
+        "attempts": 9,
+        "retries": 0,
+        "tools": 11,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 8886,
+          "outputTokens": 8604,
+          "reasoningTokens": null,
+          "cacheReadTokens": 171008,
+          "cacheWriteTokens": 0,
+          "totalTokens": 188498
+        }
+      },
+      "external": {
+        "autoCalls": 1,
+        "manualCalls": 0,
+        "ok": 1,
+        "tokens": 1000
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "external",
+        "providerStatus": "ok",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-priority-emitter-A-01",
+      "task": "priority-emitter",
+      "arm": "A",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 28,
+        "total": 28
+      },
+      "durationMs": 50015,
+      "observer": {
+        "steps": 11,
+        "attempts": 11,
+        "retries": 0,
+        "tools": 12,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 11175,
+          "outputTokens": 10779,
+          "reasoningTokens": null,
+          "cacheReadTokens": 227584,
+          "cacheWriteTokens": 0,
+          "totalTokens": 249538
+        }
+      },
+      "external": null,
+      "direction": null,
+      "finishReason": "completed",
+      "approvals": 3,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-priority-emitter-A-02",
+      "task": "priority-emitter",
+      "arm": "A",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 28,
+        "total": 28
+      },
+      "durationMs": 44992,
+      "observer": {
+        "steps": 9,
+        "attempts": 9,
+        "retries": 0,
+        "tools": 14,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 9592,
+          "outputTokens": 9412,
+          "reasoningTokens": null,
+          "cacheReadTokens": 173184,
+          "cacheWriteTokens": 0,
+          "totalTokens": 192188
+        }
+      },
+      "external": null,
+      "direction": null,
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-priority-emitter-B1-01",
+      "task": "priority-emitter",
+      "arm": "B1",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 28,
+        "total": 28
+      },
+      "durationMs": 69751,
+      "observer": {
+        "steps": 13,
+        "attempts": 13,
+        "retries": 0,
+        "tools": 15,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 14120,
+          "outputTokens": 14958,
+          "reasoningTokens": null,
+          "cacheReadTokens": 356096,
+          "cacheWriteTokens": 0,
+          "totalTokens": 385174
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-priority-emitter-B1-02",
+      "task": "priority-emitter",
+      "arm": "B1",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 28,
+        "total": 28
+      },
+      "durationMs": 86963,
+      "observer": {
+        "steps": 16,
+        "attempts": 16,
+        "retries": 0,
+        "tools": 18,
+        "toolFailures": 0,
+        "repeatedTools": 1,
+        "totalUsage": {
+          "inputTokens": 25700,
+          "outputTokens": 18757,
+          "reasoningTokens": null,
+          "cacheReadTokens": 575872,
+          "cacheWriteTokens": 0,
+          "totalTokens": 620329
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 2,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-priority-emitter-B2-01",
+      "task": "priority-emitter",
+      "arm": "B2",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 28,
+        "total": 28
+      },
+      "durationMs": 56274,
+      "observer": {
+        "steps": 12,
+        "attempts": 12,
+        "retries": 0,
+        "tools": 13,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 18022,
+          "outputTokens": 11972,
+          "reasoningTokens": null,
+          "cacheReadTokens": 316416,
+          "cacheWriteTokens": 0,
+          "totalTokens": 346410
+        }
+      },
+      "external": {
+        "autoCalls": 1,
+        "manualCalls": 0,
+        "ok": 1,
+        "tokens": 1296
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "external",
+        "providerStatus": "ok",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "formal-s1-priority-emitter-B2-02",
+      "task": "priority-emitter",
+      "arm": "B2",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 28,
+        "total": 28
+      },
+      "durationMs": 115133,
+      "observer": {
+        "steps": 9,
+        "attempts": 9,
+        "retries": 0,
+        "tools": 12,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 13099,
+          "outputTokens": 27739,
+          "reasoningTokens": null,
+          "cacheReadTokens": 269952,
+          "cacheWriteTokens": 0,
+          "totalTokens": 310790
+        }
+      },
+      "external": {
+        "autoCalls": 1,
+        "manualCalls": 0,
+        "ok": 1,
+        "tokens": 1237
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "external",
+        "providerStatus": "ok",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    }
+  ]
+}

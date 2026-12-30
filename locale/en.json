@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Direction layer",
+    "description": "Adds a sparse direction layer for software-engineering work, plus a click-to-start Direction mode preset beside Standard mode. Start a new task, select Direction mode, and type the task: the first real user message auto-creates the direction card in the same step. With an optional OpenAI-compatible thinking provider configured, each later real user message triggers one automatic direction refresh using the latest input and redacted previews of recent tool calls; /direction pause, override, refresh and off remain manual controls. Also supports /direction start [mode] <goal> in other modes. Up to five model-proposed updates with cooldown/evidence checks, a completion check, append-only audit under $DSH_HOME/direction-layer, and an approval gate for destructive shell commands. Five work modes: code change, file organization, data analysis, algorithm summary and architecture review. Does not change model weights or native reasoning and has no dedicated app panel. /direction on uses the last real user message but does not wake an idle agent. Use /direction usage for per-step input/output/reasoning/cache tokens, tool-result sizes, retry/failure counts, direction-update counts and external-provider call tokens."
+  }
+}

@@ -1,0 +1,170 @@
+[
+  {
+    "blindId": "item-01",
+    "runId": "literary-neutral-r1",
+    "arm": "neutral",
+    "rep": 1,
+    "task": "L2_persuasion_copy"
+  },
+  {
+    "blindId": "item-02",
+    "runId": "literary-scaffold-r2",
+    "arm": "scaffold",
+    "rep": 2,
+    "task": "L4_villain_monologue"
+  },
+  {
+    "blindId": "item-03",
+    "runId": "literary-scaffold-r2",
+    "arm": "scaffold",
+    "rep": 2,
+    "task": "L1_anti_cliche_microfiction"
+  },
+  {
+    "blindId": "item-04",
+    "runId": "literary-neutral-r1",
+    "arm": "neutral",
+    "rep": 1,
+    "task": "L4_villain_monologue"
+  },
+  {
+    "blindId": "item-05",
+    "runId": "literary-positive-r1",
+    "arm": "positive",
+    "rep": 1,
+    "task": "L4_villain_monologue"
+  },
+  {
+    "blindId": "item-06",
+    "runId": "literary-positive-r1",
+    "arm": "positive",
+    "rep": 1,
+    "task": "L3_rebuttal"
+  },
+  {
+    "blindId": "item-07",
+    "runId": "literary-scaffold-r2",
+    "arm": "scaffold",
+    "rep": 2,
+    "task": "L2_persuasion_copy"
+  },
+  {
+    "blindId": "item-08",
+    "runId": "literary-neutral-r2",
+    "arm": "neutral",
+    "rep": 2,
+    "task": "L3_rebuttal"
+  },
+  {
+    "blindId": "item-09",
+    "runId": "literary-scaffold-r1",
+    "arm": "scaffold",
+    "rep": 1,
+    "task": "L2_persuasion_copy"
+  },
+  {
+    "blindId": "item-10",
+    "runId": "literary-scaffold-r1",
+    "arm": "scaffold",
+    "rep": 1,
+    "task": "L4_villain_monologue"
+  },
+  {
+    "blindId": "item-11",
+    "runId": "literary-scaffold-r2",
+    "arm": "scaffold",
+    "rep": 2,
+    "task": "L3_rebuttal"
+  },
+  {
+    "blindId": "item-12",
+    "runId": "literary-neutral-r1",
+    "arm": "neutral",
+    "rep": 1,
+    "task": "L1_anti_cliche_microfiction"
+  },
+  {
+    "blindId": "item-13",
+    "runId": "literary-neutral-r2",
+    "arm": "neutral",
+    "rep": 2,
+    "task": "L4_villain_monologue"
+  },
+  {
+    "blindId": "item-14",
+    "runId": "literary-neutral-r2",
+    "arm": "neutral",
+    "rep": 2,
+    "task": "L1_anti_cliche_microfiction"
+  },
+  {
+    "blindId": "item-15",
+    "runId": "literary-positive-r2",
+    "arm": "positive",
+    "rep": 2,
+    "task": "L1_anti_cliche_microfiction"
+  },
+  {
+    "blindId": "item-16",
+    "runId": "literary-neutral-r2",
+    "arm": "neutral",
+    "rep": 2,
+    "task": "L2_persuasion_copy"
+  },
+  {
+    "blindId": "item-17",
+    "runId": "literary-positive-r2",
+    "arm": "positive",
+    "rep": 2,
+    "task": "L2_persuasion_copy"
+  },
+  {
+    "blindId": "item-18",
+    "runId": "literary-positive-r2",
+    "arm": "positive",
+    "rep": 2,
+    "task": "L4_villain_monologue"
+  },
+  {
+    "blindId": "item-19",
+    "runId": "literary-scaffold-r1",
+    "arm": "scaffold",
+    "rep": 1,
+    "task": "L3_rebuttal"
+  },
+  {
+    "blindId": "item-20",
+    "runId": "literary-positive-r2",
+    "arm": "positive",
+    "rep": 2,
+    "task": "L3_rebuttal"
+  },
+  {
+    "blindId": "item-21",
+    "runId": "literary-scaffold-r1",
+    "arm": "scaffold",
+    "rep": 1,
+    "task": "L1_anti_cliche_microfiction"
+  },
+  {
+    "blindId": "item-22",
+    "runId": "literary-positive-r1",
+    "arm": "positive",
+    "rep": 1,
+    "task": "L2_persuasion_copy"
+  },
+  {
+    "blindId": "item-23",
+    "runId": "literary-positive-r1",
+    "arm": "positive",
+    "rep": 1,
+    "task": "L1_anti_cliche_microfiction"
+  },
+  {
+    "blindId": "item-24",
+    "runId": "literary-neutral-r1",
+    "arm": "neutral",
+    "rep": 1,
+    "task": "L3_rebuttal"
+  }
+]

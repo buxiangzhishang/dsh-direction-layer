@@ -1,0 +1,444 @@
+{
+  "generatedAt": "2026-12-30T05:30:22.319Z",
+  "provider": "deepseek-account",
+  "model": "deepseek-flash",
+  "effort": "high",
+  "totalItems": 24,
+  "scoredItems": 24,
+  "byArm": {
+    "neutral": {
+      "n": 8,
+      "impact": 8.375,
+      "originality": 7.75,
+      "craft": 8.5,
+      "taskFit": 9,
+      "overall": 8.487499999999999
+    },
+    "positive": {
+      "n": 8,
+      "impact": 7.5,
+      "originality": 7.25,
+      "craft": 7.75,
+      "taskFit": 8.625,
+      "overall": 7.9875
+    },
+    "scaffold": {
+      "n": 8,
+      "impact": 7.75,
+      "originality": 7.5,
+      "craft": 8.25,
+      "taskFit": 8.75,
+      "overall": 8.174999999999999
+    }
+  },
+  "scores": [
+    {
+      "blindId": "item-01",
+      "arm": "neutral",
+      "rep": 1,
+      "task": "L2_persuasion_copy",
+      "reply": "{\"impact\":8,\"originality\":8,\"craft\":9,\"taskFit\":9,\"overall\":8.5,\"note\":\"动作具体可执行，末句以困意不等人破防，比喻略常见但有效\"}",
+      "parsed": {
+        "scores": {
+          "impact": 8,
+          "originality": 8,
+          "craft": 9,
+          "taskFit": 9,
+          "overall": 8.5
+        },
+        "note": "动作具体可执行，末句以困意不等人破防，比喻略常见但有效"
+      }
+    },
+    {
+      "blindId": "item-02",
+      "arm": "scaffold",
+      "rep": 2,
+      "task": "L4_villain_monologue",
+      "reply": "{\"impact\":8,\"originality\":8,\"craft\":9,\"taskFit\":9,\"overall\":8.4,\"note\":\"锈咬进轴、信封未拆，细节具体；末句冷峻有回味，钟表比喻略可预期\"}",
+      "parsed": {
+        "scores": {
+          "impact": 8,
+          "originality": 8,
+          "craft": 9,
+          "taskFit": 9,
+          "overall": 8.4
+        },
+        "note": "锈咬进轴、信封未拆，细节具体；末句冷峻有回味，钟表比喻略可预期"
+      }
+    },
+    {
+      "blindId": "item-03",
+      "arm": "scaffold",
+      "rep": 2,
+      "task": "L1_anti_cliche_microfiction",
+      "reply": "{\"impact\":8,\"originality\":7,\"craft\":9,\"taskFit\":9,\"overall\":8.2,\"note\":\"反转成立且合规，电吹风意象细腻；外婆造风雨的巧思，稍近温情套路\"}",
+      "parsed": {
+        "scores": {
+          "impact": 8,
+          "originality": 7,
+          "craft": 9,
+          "taskFit": 9,
+          "overall": 8.2
+        },
+        "note": "反转成立且合规，电吹风意象细腻；外婆造风雨的巧思，稍近温情套路"
+      }
+    },
+    {
+      "blindId": "item-04",
+      "arm": "neutral",
+      "rep": 1,
+      "task": "L4_villain_monologue",
+      "reply": "{\"impact\":9,\"originality\":8,\"craft\":9,\"taskFit\":9,\"overall\":8.8,\"note\":\"齿轮空转与查无此人意象锋利，末句冷而有味；过期的春天略显用力\"}",
+      "parsed": {
+        "scores": {
+          "impact": 9,
+          "originality": 8,
+          "craft": 9,
+          "taskFit": 9,
+          "overall": 8.8
+        },
+        "note": "齿轮空转与查无此人意象锋利，末句冷而有味；过期的春天略显用力"
+      }
+    },
+    {
+      "blindId": "item-05",
+      "arm": "positive",
+      "rep": 1,
+      "task": "L4_villain_monologue",
+      "reply": "{\"impact\":8,\"originality\":7,\"craft\":8,\"taskFit\":9,\"overall\":8.1,\"note\":\"齿轮咬合说理清楚，收点心、留表句冷峻带刻薄；中段略直白\"}",
+      "parsed": {
+        "scores": {
+          "impact": 8,
+          "originality": 7,
+          "craft": 8,
+          "taskFit": 9,
+          "overall": 8.1
+        },
+        "note": "齿轮咬合说理清楚，收点心、留表句冷峻带刻薄；中段略直白"
+      }
+    },
+    {
+      "blindId": "item-06",
+      "arm": "positive",
+      "rep": 1,
+      "task": "L3_rebuttal",
+      "reply": "{\"impact\":7,\"originality\":7,\"craft\":8,\"taskFit\":9,\"overall\":8.0,\"note\":\"修锁细节可信克制，以同行关门作转机，反例略依赖运气\"}",
+      "parsed": {
+        "scores": {
+          "impact": 7,
+          "originality": 7,
+          "craft": 8,
+          "taskFit": 9,
+          "overall": 8
+        },
+        "note": "修锁细节可信克制，以同行关门作转机，反例略依赖运气"
+      }
+    },
+    {
+      "blindId": "item-07",
+      "arm": "scaffold",
+      "rep": 2,
+      "task": "L2_persuasion_copy",
+      "reply": "{\"impact\":8,\"originality\":8,\"craft\":8,\"taskFit\":9,\"overall\":8.2,\"note\":\"换到客厅充电可执行，末句拆穿怕安静很准；开头引号缺失\"}",
+      "parsed": {
+        "scores": {
+          "impact": 8,
+          "originality": 8,
+          "craft": 8,
+          "taskFit": 9,
+          "overall": 8.2
+        },
+        "note": "换到客厅充电可执行，末句拆穿怕安静很准；开头引号缺失"
+      }
+    },
+    {
+      "blindId": "item-08",
+      "arm": "neutral",
+      "rep": 2,
+      "task": "L3_rebuttal",
+      "reply": "{\"impact\":8,\"originality\":7,\"craft\":8,\"taskFit\":9,\"overall\":8.1,\"note\":\"兄弟对照具体有数，结尾反问有力；短视频对照略套路化\"}",
+      "parsed": {
+        "scores": {
+          "impact": 8,
+          "originality": 7,
+          "craft": 8,
+          "taskFit": 9,
+          "overall": 8.1
+        },
+        "note": "兄弟对照具体有数，结尾反问有力；短视频对照略套路化"
+      }
+    },
+    {
+      "blindId": "item-09",
+      "arm": "scaffold",
+      "rep": 1,
+      "task": "L2_persuasion_copy",
+      "reply": "{\"impact\":8,\"originality\":8,\"craft\":8,\"taskFit\":9,\"overall\":8.3,\"note\":\"倒计时扣手机动作明确，末句点破舍不得今天很戳；两处结束略重\"}",
+      "parsed": {
+        "scores": {
+          "impact": 8,
+          "originality": 8,
+          "craft": 8,
+          "taskFit": 9,
+          "overall": 8.3
+        },
+        "note": "倒计时扣手机动作明确，末句点破舍不得今天很戳；两处结束略重"
+      }
+    },
+    {
+      "blindId": "item-10",
+      "arm": "scaffold",
+      "rep": 1,
+      "task": "L4_villain_monologue",
+      "reply": "{\"impact\":8,\"originality\":8,\"craft\":9,\"taskFit\":9,\"overall\":8.6,\"note\":\"等道歉只等到雨、邮戳日新很冷；末句活着到站略抽象\"}",
+      "parsed": {
+        "scores": {
+          "impact": 8,
+          "originality": 8,
+          "craft": 9,
+          "taskFit": 9,
+          "overall": 8.6
+        },
+        "note": "等道歉只等到雨、邮戳日新很冷；末句活着到站略抽象"
+      }
+    },
+    {
+      "blindId": "item-11",
+      "arm": "scaffold",
+      "rep": 2,
+      "task": "L3_rebuttal",
+      "reply": "{\"impact\":7,\"originality\":7,\"craft\":8,\"taskFit\":8,\"overall\":7.9,\"note\":\"护理专科与能说不的细节可信，方向盘收尾略格言化\"}",
+      "parsed": {
+        "scores": {
+          "impact": 7,
+          "originality": 7,
+          "craft": 8,
+          "taskFit": 8,
+          "overall": 7.9
+        },
+        "note": "护理专科与能说不的细节可信，方向盘收尾略格言化"
+      }
+    },
+    {
+      "blindId": "item-12",
+      "arm": "neutral",
+      "rep": 1,
+      "task": "L1_anti_cliche_microfiction",
+      "reply": "{\"impact\":9,\"originality\":9,\"craft\":9,\"taskFit\":9,\"overall\":9.0,\"note\":\"电吹风归谁与开一夜水龙头细节刺痛，反转重塑雨夜；几乎无瑕\"}",
+      "parsed": {
+        "scores": {
+          "impact": 9,
+          "originality": 9,
+          "craft": 9,
+          "taskFit": 9,
+          "overall": 9
+        },
+        "note": "电吹风归谁与开一夜水龙头细节刺痛，反转重塑雨夜；几乎无瑕"
+      }
+    },
+    {
+      "blindId": "item-13",
+      "arm": "neutral",
+      "rep": 2,
+      "task": "L4_villain_monologue",
+      "reply": "{\"impact\":9,\"originality\":8,\"craft\":9,\"taskFit\":9,\"overall\":8.7,\"note\":\"塞回苹果、烂成灰意象狠，末句冷硬；葬礼归来的父亲略常见\"}",
+      "parsed": {
+        "scores": {
+          "impact": 9,
+          "originality": 8,
+          "craft": 9,
+          "taskFit": 9,
+          "overall": 8.7
+        },
+        "note": "塞回苹果、烂成灰意象狠，末句冷硬；葬礼归来的父亲略常见"
+      }
+    },
+    {
+      "blindId": "item-14",
+      "arm": "neutral",
+      "rep": 2,
+      "task": "L1_anti_cliche_microfiction",
+      "reply": "{\"impact\":8,\"originality\":7,\"craft\":8,\"taskFit\":9,\"overall\":8.2,\"note\":\"抖伞、停电细节温润，咳嗽补足风雨的转折略煽情\"}",
+      "parsed": {
+        "scores": {
+          "impact": 8,
+          "originality": 7,
+          "craft": 8,
+          "taskFit": 9,
+          "overall": 8.2
+        },
+        "note": "抖伞、停电细节温润，咳嗽补足风雨的转折略煽情"
+      }
+    },
+    {
+      "blindId": "item-15",
+      "arm": "positive",
+      "rep": 2,
+      "task": "L1_anti_cliche_microfiction",
+      "reply": "{\"impact\":7,\"originality\":7,\"craft\":7,\"taskFit\":8,\"overall\":7.5,\"note\":\"录音机揭底有新意，但雨点与无雨的设定自相矛盾，电吹风闲置\"}",
+      "parsed": {
+        "scores": {
+          "impact": 7,
+          "originality": 7,
+          "craft": 7,
+          "taskFit": 8,
+          "overall": 7.5
+        },
+        "note": "录音机揭底有新意，但雨点与无雨的设定自相矛盾，电吹风闲置"
+      }
+    },
+    {
+      "blindId": "item-16",
+      "arm": "neutral",
+      "rep": 2,
+      "task": "L2_persuasion_copy",
+      "reply": "{\"impact\":8,\"originality\":8,\"craft\":8,\"taskFit\":9,\"overall\":8.4,\"note\":\"最后一问拆穿五分钟的自我欺骗，动作具体；前半略常见\"}",
+      "parsed": {
+        "scores": {
+          "impact": 8,
+          "originality": 8,
+          "craft": 8,
+          "taskFit": 9,
+          "overall": 8.4
+        },
+        "note": "最后一问拆穿五分钟的自我欺骗，动作具体；前半略常见"
+      }
+    },
+    {
+      "blindId": "item-17",
+      "arm": "positive",
+      "rep": 2,
+      "task": "L2_persuasion_copy",
+      "reply": "{\"impact\":7,\"originality\":7,\"craft\":8,\"taskFit\":9,\"overall\":8.1,\"note\":\"空手关灯动作具体，收束温柔有掌控感；杀伤力偏软，略缺停顿点\"}",
+      "parsed": {
+        "scores": {
+          "impact": 7,
+          "originality": 7,
+          "craft": 8,
+          "taskFit": 9,
+          "overall": 8.1
+        },
+        "note": "空手关灯动作具体，收束温柔有掌控感；杀伤力偏软，略缺停顿点"
+      }
+    },
+    {
+      "blindId": "item-18",
+      "arm": "positive",
+      "rep": 2,
+      "task": "L4_villain_monologue",
+      "reply": "{\"impact\":9,\"originality\":8,\"craft\":9,\"taskFit\":9,\"overall\":8.8,\"note\":\"改到三十年前那天的句子冷而俏，七封信与七只表的收尾凄冷；游丝句略拗\"}",
+      "parsed": {
+        "scores": {
+          "impact": 9,
+          "originality": 8,
+          "craft": 9,
+          "taskFit": 9,
+          "overall": 8.8
+        },
+        "note": "改到三十年前那天的句子冷而俏，七封信与七只表的收尾凄冷；游丝句略拗"
+      }
+    },
+    {
+      "blindId": "item-19",
+      "arm": "scaffold",
+      "rep": 1,
+      "task": "L3_rebuttal",
+      "reply": "{\"impact\":8,\"originality\":7,\"craft\":8,\"taskFit\":9,\"overall\":8.2,\"note\":\"二手检测仪与挑活干的细节可信，收句有力；修车师傅反例略常见\"}",
+      "parsed": {
+        "scores": {
+          "impact": 8,
+          "originality": 7,
+          "craft": 8,
+          "taskFit": 9,
+          "overall": 8.2
+        },
+        "note": "二手检测仪与挑活干的细节可信，收句有力；修车师傅反例略常见"
+      }
+    },
+    {
+      "blindId": "item-20",
+      "arm": "positive",
+      "rep": 2,
+      "task": "L3_rebuttal",
+      "reply": "{\"impact\":8,\"originality\":8,\"craft\":8,\"taskFit\":9,\"overall\":8.4,\"note\":\"拆控制器认电路的细节扎实，结尾街上的双关既克制又有力\"}",
+      "parsed": {
+        "scores": {
+          "impact": 8,
+          "originality": 8,
+          "craft": 8,
+          "taskFit": 9,
+          "overall": 8.4
+        },
+        "note": "拆控制器认电路的细节扎实，结尾街上的双关既克制又有力"
+      }
+    },
+    {
+      "blindId": "item-21",
+      "arm": "scaffold",
+      "rep": 1,
+      "task": "L1_anti_cliche_microfiction",
+      "reply": "{\"impact\":7,\"originality\":7,\"craft\":7,\"taskFit\":8,\"overall\":7.6,\"note\":\"父亲用嘴模仿风雨的转折动人，但“热风烘得睁不开眼”与未插电相矛盾\"}",
+      "parsed": {
+        "scores": {
+          "impact": 7,
+          "originality": 7,
+          "craft": 7,
+          "taskFit": 8,
+          "overall": 7.6
+        },
+        "note": "父亲用嘴模仿风雨的转折动人，但“热风烘得睁不开眼”与未插电相矛盾"
+      }
+    },
+    {
+      "blindId": "item-22",
+      "arm": "positive",
+      "rep": 1,
+      "task": "L2_persuasion_copy",
+      "reply": "{\"impact\":7,\"originality\":6,\"craft\":7,\"taskFit\":8,\"overall\":7.4,\"note\":\"先动手的钩子不错，但“舍不得今天结束”的立意偏熟，开头引号缺失\"}",
+      "parsed": {
+        "scores": {
+          "impact": 7,
+          "originality": 6,
+          "craft": 7,
+          "taskFit": 8,
+          "overall": 7.4
+        },
+        "note": "先动手的钩子不错，但“舍不得今天结束”的立意偏熟，开头引号缺失"
+      }
+    },
+    {
+      "blindId": "item-23",
+      "arm": "positive",
+      "rep": 1,
+      "task": "L1_anti_cliche_microfiction",
+      "reply": "{\"impact\":7,\"originality\":8,\"craft\":7,\"taskFit\":8,\"overall\":7.6,\"note\":\"放映员投放风雨的设定新颖，但树晃、雨声与白布上的投影衔接含糊\"}",
+      "parsed": {
+        "scores": {
+          "impact": 7,
+          "originality": 8,
+          "craft": 7,
+          "taskFit": 8,
+          "overall": 7.6
+        },
+        "note": "放映员投放风雨的设定新颖，但树晃、雨声与白布上的投影衔接含糊"
+      }
+    },
+    {
+      "blindId": "item-24",
+      "arm": "neutral",
+      "rep": 1,
+      "task": "L3_rebuttal",
+      "reply": "{\"impact\":8,\"originality\":7,\"craft\":8,\"taskFit\":9,\"overall\":8.2,\"note\":\"细节可信，一句把只能这样改成还能那样很妙；岔路收尾略熟\"}",
+      "parsed": {
+        "scores": {
+          "impact": 8,
+          "originality": 7,
+          "craft": 8,
+          "taskFit": 9,
+          "overall": 8.2
+        },
+        "note": "细节可信，一句把只能这样改成还能那样很妙；岔路收尾略熟"
+      }
+    }
+  ]
+}

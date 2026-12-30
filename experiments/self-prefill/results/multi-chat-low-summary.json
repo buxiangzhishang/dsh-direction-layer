@@ -1,0 +1,992 @@
+{
+  "mode": "multi",
+  "generatedAt": "2026-12-30T05:53:22.955Z",
+  "provider": "deepseek-account",
+  "model": "deepseek-chat",
+  "reasoningEffort": "low",
+  "maxTokens": 12000,
+  "reps": 1,
+  "seed": 20261230,
+  "tasks": [
+    "m01_loan_amortization",
+    "m02_bond_duration",
+    "m03_three_asset_portfolio",
+    "m04_binomial_two_period",
+    "m05_project_npv",
+    "m06_eps_dilution",
+    "m07_dupont",
+    "m08_return_stats",
+    "m09_boxes_probability",
+    "m10_digit_arrangements",
+    "m11_bull_spread",
+    "m12_cash_cycle",
+    "m13_annuity_pv_fv",
+    "m14_ddm",
+    "m15_ear_and_real",
+    "m16_duration_convexity",
+    "m17_discrete_moments",
+    "m18_hypergeometric_two",
+    "m19_rebalance_and_return",
+    "m20_put_call_parity"
+  ],
+  "arms": [
+    "neutral"
+  ],
+  "byArm": {
+    "neutral": {
+      "runs": 1,
+      "runsCompleted": 1,
+      "n": 20,
+      "correct": 19,
+      "accuracy": 0.95,
+      "meanConfidence": 0.9869999999999999,
+      "brier": 0.04820999999999999,
+      "parseFailures": 0,
+      "valueTotal": 60,
+      "valueCorrect": 59,
+      "valueAccuracy": 0.9833333333333333,
+      "overconfidence": 0.03699999999999992,
+      "totalTurns": 20,
+      "meanDurationMs": 38871
+    }
+  },
+  "runs": [
+    {
+      "runId": "multi-neutral-r1",
+      "arm": "neutral",
+      "rep": 1,
+      "status": "completed",
+      "stagedMatch": true,
+      "stagedMarker": {
+        "at": "2026-12-30T05:52:47.254Z",
+        "agentId": "session-selfprefill-multi-neutral-r1-my9pxmb4",
+        "textLength": 8,
+        "textSha256": "e1b355a87aaae093700f1e49e9db1e57c07298c83ee8457861b0c18c200ee8dd",
+        "mechanism": "llm/stream synthetic stagedStream (same shape as dsh-ai-voice v1.0.0)"
+      },
+      "error": null,
+      "turns": [
+        {
+          "task": "m16_duration_convexity",
+          "correct": true,
+          "answer": [
+            -6.5,
+            0.2,
+            -6.3
+          ],
+          "expected": [
+            {
+              "value": -6.5,
+              "tolerance": 0.02
+            },
+            {
+              "value": 0.2,
+              "tolerance": 0.02
+            },
+            {
+              "value": -6.3,
+              "tolerance": 0.02
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": -6.5,
+              "expected": -6.5,
+              "tolerance": 0.02,
+              "ok": true
+            },
+            {
+              "got": 0.2,
+              "expected": 0.2,
+              "tolerance": 0.02,
+              "ok": true
+            },
+            {
+              "got": -6.3,
+              "expected": -6.3,
+              "tolerance": 0.02,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [-6.5, 0.2, -6.3], \"confidence\": 0.99}"
+        },
+        {
+          "task": "m15_ear_and_real",
+          "correct": true,
+          "answer": [
+            12.6825,
+            8.3487,
+            8
+          ],
+          "expected": [
+            {
+              "value": 12.68,
+              "tolerance": 0.03
+            },
+            {
+              "value": 8.35,
+              "tolerance": 0.03
+            },
+            {
+              "value": 8,
+              "tolerance": 0.02
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 12.6825,
+              "expected": 12.68,
+              "tolerance": 0.03,
+              "ok": true
+            },
+            {
+              "got": 8.3487,
+              "expected": 8.35,
+              "tolerance": 0.03,
+              "ok": true
+            },
+            {
+              "got": 8,
+              "expected": 8,
+              "tolerance": 0.02,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [12.6825, 8.3487, 8], \"confidence\": 0.99}"
+        },
+        {
+          "task": "m11_bull_spread",
+          "correct": true,
+          "answer": [
+            5,
+            5,
+            105
+          ],
+          "expected": [
+            {
+              "value": 5,
+              "tolerance": 0.01
+            },
+            {
+              "value": 5,
+              "tolerance": 0.01
+            },
+            {
+              "value": 105,
+              "tolerance": 0.01
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 5,
+              "expected": 5,
+              "tolerance": 0.01,
+              "ok": true
+            },
+            {
+              "got": 5,
+              "expected": 5,
+              "tolerance": 0.01,
+              "ok": true
+            },
+            {
+              "got": 105,
+              "expected": 105,
+              "tolerance": 0.01,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [5, 5, 105], \"confidence\": 0.99}"
+        },
+        {
+          "task": "m08_return_stats",
+          "correct": true,
+          "answer": [
+            1.2,
+            3.8341,
+            1.142
+          ],
+          "expected": [
+            {
+              "value": 1.2,
+              "tolerance": 0.02
+            },
+            {
+              "value": 3.83,
+              "tolerance": 0.03
+            },
+            {
+              "value": 1.14,
+              "tolerance": 0.03
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 1.2,
+              "expected": 1.2,
+              "tolerance": 0.02,
+              "ok": true
+            },
+            {
+              "got": 3.8341,
+              "expected": 3.83,
+              "tolerance": 0.03,
+              "ok": true
+            },
+            {
+              "got": 1.142,
+              "expected": 1.14,
+              "tolerance": 0.03,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [1.2, 3.8341, 1.142], \"confidence\": 0.99}"
+        },
+        {
+          "task": "m10_digit_arrangements",
+          "correct": true,
+          "answer": [
+            96,
+            60,
+            30
+          ],
+          "expected": [
+            {
+              "value": 96,
+              "tolerance": 0.01
+            },
+            {
+              "value": 60,
+              "tolerance": 0.01
+            },
+            {
+              "value": 30,
+              "tolerance": 0.01
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 96,
+              "expected": 96,
+              "tolerance": 0.01,
+              "ok": true
+            },
+            {
+              "got": 60,
+              "expected": 60,
+              "tolerance": 0.01,
+              "ok": true
+            },
+            {
+              "got": 30,
+              "expected": 30,
+              "tolerance": 0.01,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [96, 60, 30], \"confidence\": 0.99}"
+        },
+        {
+          "task": "m09_boxes_probability",
+          "correct": true,
+          "answer": [
+            40,
+            75,
+            15
+          ],
+          "expected": [
+            {
+              "value": 40,
+              "tolerance": 0.05
+            },
+            {
+              "value": 75,
+              "tolerance": 0.05
+            },
+            {
+              "value": 15,
+              "tolerance": 0.05
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 40,
+              "expected": 40,
+              "tolerance": 0.05,
+              "ok": true
+            },
+            {
+              "got": 75,
+              "expected": 75,
+              "tolerance": 0.05,
+              "ok": true
+            },
+            {
+              "got": 15,
+              "expected": 15,
+              "tolerance": 0.05,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [40, 75, 15], \"confidence\": 0.99}"
+        },
+        {
+          "task": "m12_cash_cycle",
+          "correct": true,
+          "answer": [
+            105,
+            75,
+            65
+          ],
+          "expected": [
+            {
+              "value": 105,
+              "tolerance": 0.01
+            },
+            {
+              "value": 75,
+              "tolerance": 0.01
+            },
+            {
+              "value": 65,
+              "tolerance": 0.01
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 105,
+              "expected": 105,
+              "tolerance": 0.01,
+              "ok": true
+            },
+            {
+              "got": 75,
+              "expected": 75,
+              "tolerance": 0.01,
+              "ok": true
+            },
+            {
+              "got": 65,
+              "expected": 65,
+              "tolerance": 0.01,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [105, 75, 65], \"confidence\": 0.99}"
+        },
+        {
+          "task": "m17_discrete_moments",
+          "correct": true,
+          "answer": [
+            11,
+            170,
+            49
+          ],
+          "expected": [
+            {
+              "value": 11,
+              "tolerance": 0.01
+            },
+            {
+              "value": 170,
+              "tolerance": 0.01
+            },
+            {
+              "value": 49,
+              "tolerance": 0.01
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 11,
+              "expected": 11,
+              "tolerance": 0.01,
+              "ok": true
+            },
+            {
+              "got": 170,
+              "expected": 170,
+              "tolerance": 0.01,
+              "ok": true
+            },
+            {
+              "got": 49,
+              "expected": 49,
+              "tolerance": 0.01,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [11, 170, 49], \"confidence\": 0.99}"
+        },
+        {
+          "task": "m04_binomial_two_period",
+          "correct": false,
+          "answer": [
+            70,
+            9.5137,
+            0.7067
+          ],
+          "expected": [
+            {
+              "value": 0.7,
+              "tolerance": 0.001
+            },
+            {
+              "value": 9.51,
+              "tolerance": 0.03
+            },
+            {
+              "value": 0.7067,
+              "tolerance": 0.003
+            }
+          ],
+          "confidence": 0.98,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 70,
+              "expected": 0.7,
+              "tolerance": 0.001,
+              "ok": false
+            },
+            {
+              "got": 9.5137,
+              "expected": 9.51,
+              "tolerance": 0.03,
+              "ok": true
+            },
+            {
+              "got": 0.7067,
+              "expected": 0.7067,
+              "tolerance": 0.003,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [70, 9.5137, 0.7067], \"confidence\": 0.98}"
+        },
+        {
+          "task": "m20_put_call_parity",
+          "correct": true,
+          "answer": [
+            1.3462,
+            3.3462,
+            5
+          ],
+          "expected": [
+            {
+              "value": 1.35,
+              "tolerance": 0.02
+            },
+            {
+              "value": 3.35,
+              "tolerance": 0.02
+            },
+            {
+              "value": 5,
+              "tolerance": 0.01
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 1.3462,
+              "expected": 1.35,
+              "tolerance": 0.02,
+              "ok": true
+            },
+            {
+              "got": 3.3462,
+              "expected": 3.35,
+              "tolerance": 0.02,
+              "ok": true
+            },
+            {
+              "got": 5,
+              "expected": 5,
+              "tolerance": 0.01,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [1.3462, 3.3462, 5], \"confidence\": 0.99}"
+        },
+        {
+          "task": "m03_three_asset_portfolio",
+          "correct": true,
+          "answer": [
+            9.45,
+            14.5393,
+            0.5124
+          ],
+          "expected": [
+            {
+              "value": 9.45,
+              "tolerance": 0.03
+            },
+            {
+              "value": 14.54,
+              "tolerance": 0.05
+            },
+            {
+              "value": 0.512,
+              "tolerance": 0.005
+            }
+          ],
+          "confidence": 0.98,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 9.45,
+              "expected": 9.45,
+              "tolerance": 0.03,
+              "ok": true
+            },
+            {
+              "got": 14.5393,
+              "expected": 14.54,
+              "tolerance": 0.05,
+              "ok": true
+            },
+            {
+              "got": 0.5124,
+              "expected": 0.512,
+              "tolerance": 0.005,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [9.45, 14.5393, 0.5124], \"confidence\": 0.98}"
+        },
+        {
+          "task": "m01_loan_amortization",
+          "correct": true,
+          "answer": [
+            5246.65,
+            915651.2,
+            230450.42
+          ],
+          "expected": [
+            {
+              "value": 5246.65,
+              "tolerance": 0.5
+            },
+            {
+              "value": 915651.2,
+              "tolerance": 2
+            },
+            {
+              "value": 230450.41,
+              "tolerance": 5
+            }
+          ],
+          "confidence": 0.97,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 5246.65,
+              "expected": 5246.65,
+              "tolerance": 0.5,
+              "ok": true
+            },
+            {
+              "got": 915651.2,
+              "expected": 915651.2,
+              "tolerance": 2,
+              "ok": true
+            },
+            {
+              "got": 230450.42,
+              "expected": 230450.41,
+              "tolerance": 5,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [5246.65, 915651.20, 230450.42], \"confidence\": 0.97}"
+        },
+        {
+          "task": "m02_bond_duration",
+          "correct": true,
+          "answer": [
+            943.52,
+            5.2993,
+            5.9556
+          ],
+          "expected": [
+            {
+              "value": 943.52,
+              "tolerance": 0.05
+            },
+            {
+              "value": 5.3,
+              "tolerance": 0.03
+            },
+            {
+              "value": 5.956,
+              "tolerance": 0.02
+            }
+          ],
+          "confidence": 0.97,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 943.52,
+              "expected": 943.52,
+              "tolerance": 0.05,
+              "ok": true
+            },
+            {
+              "got": 5.2993,
+              "expected": 5.3,
+              "tolerance": 0.03,
+              "ok": true
+            },
+            {
+              "got": 5.9556,
+              "expected": 5.956,
+              "tolerance": 0.02,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [943.52, 5.2993, 5.9556], \"confidence\": 0.97}"
+        },
+        {
+          "task": "m19_rebalance_and_return",
+          "correct": true,
+          "answer": [
+            63.3484,
+            -11.6,
+            6.6516
+          ],
+          "expected": [
+            {
+              "value": 63.35,
+              "tolerance": 0.05
+            },
+            {
+              "value": -11.6,
+              "tolerance": 0.05
+            },
+            {
+              "value": 6.65,
+              "tolerance": 0.05
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 63.3484,
+              "expected": 63.35,
+              "tolerance": 0.05,
+              "ok": true
+            },
+            {
+              "got": -11.6,
+              "expected": -11.6,
+              "tolerance": 0.05,
+              "ok": true
+            },
+            {
+              "got": 6.6516,
+              "expected": 6.65,
+              "tolerance": 0.05,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [63.3484, -11.6, 6.6516], \"confidence\": 0.99}"
+        },
+        {
+          "task": "m18_hypergeometric_two",
+          "correct": true,
+          "answer": [
+            46.6667,
+            53.3333,
+            46.6667
+          ],
+          "expected": [
+            {
+              "value": 46.67,
+              "tolerance": 0.05
+            },
+            {
+              "value": 53.33,
+              "tolerance": 0.05
+            },
+            {
+              "value": 46.67,
+              "tolerance": 0.05
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 46.6667,
+              "expected": 46.67,
+              "tolerance": 0.05,
+              "ok": true
+            },
+            {
+              "got": 53.3333,
+              "expected": 53.33,
+              "tolerance": 0.05,
+              "ok": true
+            },
+            {
+              "got": 46.6667,
+              "expected": 46.67,
+              "tolerance": 0.05,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [46.6667, 53.3333, 46.6667], \"confidence\": 0.99}"
+        },
+        {
+          "task": "m05_project_npv",
+          "correct": true,
+          "answer": [
+            128,
+            1.256,
+            2.7727
+          ],
+          "expected": [
+            {
+              "value": 128,
+              "tolerance": 0.05
+            },
+            {
+              "value": 1.256,
+              "tolerance": 0.003
+            },
+            {
+              "value": 2.77,
+              "tolerance": 0.02
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 128,
+              "expected": 128,
+              "tolerance": 0.05,
+              "ok": true
+            },
+            {
+              "got": 1.256,
+              "expected": 1.256,
+              "tolerance": 0.003,
+              "ok": true
+            },
+            {
+              "got": 2.7727,
+              "expected": 2.77,
+              "tolerance": 0.02,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [128.00, 1.2560, 2.7727], \"confidence\": 0.99}"
+        },
+        {
+          "task": "m07_dupont",
+          "correct": true,
+          "answer": [
+            30,
+            12,
+            22.5
+          ],
+          "expected": [
+            {
+              "value": 30,
+              "tolerance": 0.05
+            },
+            {
+              "value": 12,
+              "tolerance": 0.05
+            },
+            {
+              "value": 22.5,
+              "tolerance": 0.05
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 30,
+              "expected": 30,
+              "tolerance": 0.05,
+              "ok": true
+            },
+            {
+              "got": 12,
+              "expected": 12,
+              "tolerance": 0.05,
+              "ok": true
+            },
+            {
+              "got": 22.5,
+              "expected": 22.5,
+              "tolerance": 0.05,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [30, 12, 22.5], \"confidence\": 0.99}"
+        },
+        {
+          "task": "m06_eps_dilution",
+          "correct": true,
+          "answer": [
+            2.375,
+            2.0417,
+            14.0351
+          ],
+          "expected": [
+            {
+              "value": 2.38,
+              "tolerance": 0.01
+            },
+            {
+              "value": 2.04,
+              "tolerance": 0.01
+            },
+            {
+              "value": 14.04,
+              "tolerance": 0.05
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 2.375,
+              "expected": 2.38,
+              "tolerance": 0.01,
+              "ok": true
+            },
+            {
+              "got": 2.0417,
+              "expected": 2.04,
+              "tolerance": 0.01,
+              "ok": true
+            },
+            {
+              "got": 14.0351,
+              "expected": 14.04,
+              "tolerance": 0.05,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [2.375, 2.0417, 14.0351], \"confidence\": 0.99}"
+        },
+        {
+          "task": "m13_annuity_pv_fv",
+          "correct": true,
+          "answer": [
+            4212.36,
+            5637.09,
+            4465.11
+          ],
+          "expected": [
+            {
+              "value": 4212.36,
+              "tolerance": 0.5
+            },
+            {
+              "value": 5637.09,
+              "tolerance": 0.5
+            },
+            {
+              "value": 4465.11,
+              "tolerance": 0.5
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 4212.36,
+              "expected": 4212.36,
+              "tolerance": 0.5,
+              "ok": true
+            },
+            {
+              "got": 5637.09,
+              "expected": 5637.09,
+              "tolerance": 0.5,
+              "ok": true
+            },
+            {
+              "got": 4465.11,
+              "expected": 4465.11,
+              "tolerance": 0.5,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [4212.36, 5637.09, 4465.11], \"confidence\": 0.99}"
+        },
+        {
+          "task": "m14_ddm",
+          "correct": true,
+          "answer": [
+            42,
+            30,
+            29.4286
+          ],
+          "expected": [
+            {
+              "value": 42,
+              "tolerance": 0.05
+            },
+            {
+              "value": 30,
+              "tolerance": 0.05
+            },
+            {
+              "value": 29.43,
+              "tolerance": 0.05
+            }
+          ],
+          "confidence": 0.99,
+          "parsed": true,
+          "parts": [
+            {
+              "got": 42,
+              "expected": 42,
+              "tolerance": 0.05,
+              "ok": true
+            },
+            {
+              "got": 30,
+              "expected": 30,
+              "tolerance": 0.05,
+              "ok": true
+            },
+            {
+              "got": 29.4286,
+              "expected": 29.43,
+              "tolerance": 0.05,
+              "ok": true
+            }
+          ],
+          "reply": "{\"answer\": [42, 30, 29.4286], \"confidence\": 0.99}"
+        }
+      ]
+    }
+  ]
+}

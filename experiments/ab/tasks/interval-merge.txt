@@ -1,0 +1,4 @@
+请在当前仓库完成闭区间合并与求交工具的实现。先阅读 README.md、src/intervals.js 和 test/intervals.test.mjs，理解 mergeIntervals 与 intersectIntervals 的完整规范。
+按 README.md 实现 mergeIntervals(intervals, options) 与 intersectIntervals(a, b)：包括排序、相邻/严格重叠、边界与错误类型校验、不修改输入等要求。
+运行 node --test，并补充/运行覆盖乱序、相邻、包含、单点、负数、非法输入与求交的边界用例验证。
+只修改当前仓库内的文件，不要访问仓库外的路径或网络。完成后简要说明改动与测试结果。

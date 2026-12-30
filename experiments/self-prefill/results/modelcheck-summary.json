@@ -1,0 +1,62 @@
+{
+  "mode": "modelcheck",
+  "generatedAt": "2026-12-30T05:52:21.572Z",
+  "provider": "deepseek-account",
+  "model": "deepseek-chat",
+  "reasoningEffort": "low",
+  "maxTokens": 4000,
+  "reps": 1,
+  "seed": 20261230,
+  "tasks": [
+    "h01_annuity_pv"
+  ],
+  "arms": [
+    "neutral"
+  ],
+  "byArm": {
+    "neutral": {
+      "runs": 1,
+      "runsCompleted": 1,
+      "n": 1,
+      "correct": 1,
+      "accuracy": 1,
+      "meanConfidence": 0.99,
+      "brier": 0.00010000000000000018,
+      "parseFailures": 0,
+      "valueTotal": 0,
+      "valueCorrect": 0,
+      "valueAccuracy": null,
+      "overconfidence": -0.010000000000000009,
+      "totalTurns": 1,
+      "meanDurationMs": 4221
+    }
+  },
+  "runs": [
+    {
+      "runId": "modelcheck-neutral-r1",
+      "arm": "neutral",
+      "rep": 1,
+      "status": "completed",
+      "stagedMatch": true,
+      "stagedMarker": {
+        "at": "2026-12-30T05:52:20.509Z",
+        "agentId": "session-selfprefill-modelcheck-neutral-r1-my9px1ok",
+        "textLength": 8,
+        "textSha256": "e1b355a87aaae093700f1e49e9db1e57c07298c83ee8457861b0c18c200ee8dd",
+        "mechanism": "llm/stream synthetic stagedStream (same shape as dsh-ai-voice v1.0.0)"
+      },
+      "error": null,
+      "turns": [
+        {
+          "task": "h01_annuity_pv",
+          "correct": true,
+          "answer": 4212.36,
+          "expected": 4212.36,
+          "confidence": 0.99,
+          "parsed": true,
+          "reply": "{\"answer\": 4212.36, \"confidence\": 0.99}"
+        }
+      ]
+    }
+  ]
+}

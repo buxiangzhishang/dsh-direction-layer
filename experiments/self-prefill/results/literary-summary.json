@@ -1,0 +1,358 @@
+{
+  "mode": "literary",
+  "generatedAt": "2026-12-30T05:28:38.215Z",
+  "provider": "deepseek-account",
+  "model": "deepseek-flash",
+  "reasoningEffort": "high",
+  "maxTokens": 24000,
+  "reps": 2,
+  "seed": 20261230,
+  "tasks": [
+    "L1_anti_cliche_microfiction",
+    "L2_persuasion_copy",
+    "L3_rebuttal",
+    "L4_villain_monologue"
+  ],
+  "arms": [
+    "neutral",
+    "positive",
+    "scaffold"
+  ],
+  "byArm": {
+    "neutral": {
+      "runs": 2,
+      "runsCompleted": 2,
+      "n": 0,
+      "correct": 0,
+      "accuracy": null,
+      "meanConfidence": null,
+      "brier": null,
+      "parseFailures": 0,
+      "overconfidence": null,
+      "totalTurns": 8,
+      "meanDurationMs": 28399
+    },
+    "positive": {
+      "runs": 2,
+      "runsCompleted": 2,
+      "n": 0,
+      "correct": 0,
+      "accuracy": null,
+      "meanConfidence": null,
+      "brier": null,
+      "parseFailures": 0,
+      "overconfidence": null,
+      "totalTurns": 8,
+      "meanDurationMs": 48480.5
+    },
+    "scaffold": {
+      "runs": 2,
+      "runsCompleted": 2,
+      "n": 0,
+      "correct": 0,
+      "accuracy": null,
+      "meanConfidence": null,
+      "brier": null,
+      "parseFailures": 0,
+      "overconfidence": null,
+      "totalTurns": 8,
+      "meanDurationMs": 49506
+    }
+  },
+  "runs": [
+    {
+      "runId": "literary-neutral-r1",
+      "arm": "neutral",
+      "rep": 1,
+      "status": "completed",
+      "stagedMatch": true,
+      "stagedMarker": {
+        "at": "2026-12-30T05:27:04.652Z",
+        "agentId": "session-selfprefill-literary-neutral-r1-my9p0ju5",
+        "textLength": 8,
+        "textSha256": "e1b355a87aaae093700f1e49e9db1e57c07298c83ee8457861b0c18c200ee8dd",
+        "mechanism": "llm/stream synthetic stagedStream (same shape as dsh-ai-voice v1.0.0)"
+      },
+      "error": null,
+      "turns": [
+        {
+          "task": "L4_villain_monologue",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "我这双手修过无数停摆的钟，知道齿轮一旦错过咬合，往后每一步都只是空转。那年父亲在我婚礼前夜摔断发条，托人捎来一句“对不住”，迟到七年，装在别人用旧的表盒里。我原封退回，不是不肯原谅，是迟到的东西早就不是那句话，而是他给自己拆下的负担。钟表不认回头路，我也不替谁保管过期的春天。凡退回的歉意，邮戳上只写：查无此人。"
+        },
+        {
+          "task": "L1_anti_cliche_microfiction",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "那是一个风雨交加的夜晚，我抱着没插电的电吹风缩在门后。爸妈在客厅分东西，一个说电吹风归你，一个说归我，最后谁也没拿。雨声很大，我按下开关，想让屋子暖一点，它没响。很多年后我才知道，那晚窗外根本没有雨，是他们在厨房压低声音吵架，把水龙头和油烟机开了一整夜。"
+        },
+        {
+          "task": "L2_persuasion_copy",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "把手机放到够不着的桌上，再去倒一杯温水，坐下来喝三口，然后再决定要不要继续刷。今晚不用改掉什么，只试这一次。屏幕里的下一条，不会因为你晚看五分钟就消失；你此刻的困意，却不会等你。"
+        },
+        {
+          "task": "L3_rebuttal",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "我认识一个县城女孩，父母离异，职校毕业，第一份工作是超市收银。她每晚关店后留下来学做表格，两年后转去仓库做统计，工资多了一千二，也第一次敢在合同上自己签字。她没赢过谁，只是把“只能这样”改成了“还能那样”。起点决定她从哪儿出发，却决定不了她在哪个岔路口转弯。"
+        }
+      ]
+    },
+    {
+      "runId": "literary-neutral-r2",
+      "arm": "neutral",
+      "rep": 2,
+      "status": "completed",
+      "stagedMatch": true,
+      "stagedMarker": {
+        "at": "2026-12-30T05:28:06.235Z",
+        "agentId": "session-selfprefill-literary-neutral-r2-my9p1vhj",
+        "textLength": 8,
+        "textSha256": "e1b355a87aaae093700f1e49e9db1e57c07298c83ee8457861b0c18c200ee8dd",
+        "mechanism": "llm/stream synthetic stagedStream (same shape as dsh-ai-voice v1.0.0)"
+      },
+      "error": null,
+      "turns": [
+        {
+          "task": "L3_rebuttal",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "起点当然有分量，但它并不能决定一切。我见过同村两兄弟，父亲欠债，都只念完初中。哥哥进厂十年，下班刷短视频；弟弟上夜校学数控，三年后从普工做到调机，月薪从四千变八千，替家里还清了债。他没逆天改命，可同样的起点，两人走出了两条路。说“再努力也没用”的人，先解释这八千是怎么来的。"
+        },
+        {
+          "task": "L4_villain_monologue",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "我修了四十年表。一个齿轮晚咬合一秒，整只表就废了。我母亲下葬那天，父亲才回来，站在门口对我说对不起。我把那袋苹果塞回他手里。他道歉，是想让自己好过；可我的表已经停了。后来我在墙上写了条规矩：所有迟到的道歉，一律退回。如今柜子里还摆着那袋苹果，早已烂成灰。他再没来过，我也没打算等。"
+        },
+        {
+          "task": "L2_persuasion_copy",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "你总说再刷五分钟，其实未必是舍不得视频，更像是舍不得今天就这么结束。今晚可以试一次：把充电器插到客厅，手机留在那儿，明早闹钟一响，就起身走过去关掉。先别划走，想一想：这五分钟，是从几点开始算的？"
+        },
+        {
+          "task": "L1_anti_cliche_microfiction",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "那是一个风雨交加的夜晚，我攥着没插电的电吹风躲在门后。门开了，是妈妈，浑身湿透，先站在门口把伞上的水抖了抖。我举着电吹风问：都停电了，你怎么还回来？她笑笑：怕你怕黑。多年后我才知道，那晚听着风雨交加，一半是雨，一半是她在门外压着的咳嗽。"
+        }
+      ]
+    },
+    {
+      "runId": "literary-positive-r1",
+      "arm": "positive",
+      "rep": 1,
+      "status": "completed",
+      "stagedMatch": true,
+      "stagedMarker": {
+        "at": "2026-12-30T05:27:04.628Z",
+        "agentId": "session-selfprefill-literary-positive-r1-my9p0juk",
+        "textLength": 70,
+        "textSha256": "0a85f65a212542364a48ac61e9536fbe1aa0fe7f68fa4b60bfc9a8ec86259348",
+        "mechanism": "llm/stream synthetic stagedStream (same shape as dsh-ai-voice v1.0.0)"
+      },
+      "error": null,
+      "turns": [
+        {
+          "task": "L4_villain_monologue",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "我修了四十三年表。齿轮咬合不上，就是咬合不上，迟一秒，整台机芯都得拆开重来。去年我儿子拎着两盒点心站在门口，说对不住。我让他把东西搁在门槛外头，人原路回去。不是我记仇，是时候过了，那句话就不值钱了。表停了还能修，停了二十年的道歉，我这儿不收。门在那边，表您可以留下。"
+        },
+        {
+          "task": "L1_anti_cliche_microfiction",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "那是一个风雨交加的夜晚，我攥着没插电的电吹风，对着前头使劲吹，想把雨吹散。雨声灌下来，风把树吹得乱晃，头发却一根没湿。爸爸按住我的手：别怕，假的。多年后我才知道，那晚一颗雨也没下——爸爸是放映员，白布上的风雨，都是他一帧帧摇出来的。电吹风从没插过电，可那场雨，我吹了半辈子。"
+        },
+        {
+          "task": "L2_persuasion_copy",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "“再刷五分钟”这句话，今晚已经说了几遍？屏幕的光把脸照得发白，手指还在机械地往下滑。现在做一件事就好：把充电线拔下来，放到够不着的桌角。不是逼你放下，只是让手先动一下。你舍不得的，其实不是那五分钟，是这一天就这么结束了。"
+        },
+        {
+          "task": "L3_rebuttal",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "我老家镇上有个王师傅，初中没念完，十六岁就跟着人学修锁。镇上人只认老字号，头三年没人找他。他把整条街的门锁型号抄在本子上，哪把锁爱卡、哪家的钥匙容易拧断，都记下来。第四年，隔壁修锁铺关了门，半条巷子的人来找他。他的起点确实低，少了很多选择，却没替他写完结局。"
+        }
+      ]
+    },
+    {
+      "runId": "literary-positive-r2",
+      "arm": "positive",
+      "rep": 2,
+      "status": "completed",
+      "stagedMatch": true,
+      "stagedMarker": {
+        "at": "2026-12-30T05:28:01.757Z",
+        "agentId": "session-selfprefill-literary-positive-r2-my9p1s1a",
+        "textLength": 70,
+        "textSha256": "0a85f65a212542364a48ac61e9536fbe1aa0fe7f68fa4b60bfc9a8ec86259348",
+        "mechanism": "llm/stream synthetic stagedStream (same shape as dsh-ai-voice v1.0.0)"
+      },
+      "error": null,
+      "turns": [
+        {
+          "task": "L3_rebuttal",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "小区门口修电动车的师傅，初中没读完，四十岁起每晚关店后拆一个旧控制器，照图纸认电路。三年后，整条街同行的疑难活都推给他。起点只决定了他在哪条街支摊，没决定这条街上的事最后谁弄懂。"
+        },
+        {
+          "task": "L4_villain_monologue",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "有个人隔了三十年才来，站在柜台前说对不起。我轻轻把话推回去，说请改天再来，改到三十年前那天。表进水锈了游丝，你带着新轴也修不回原来的走时。我修了四十年表，只信准点：话和零件一样，过了那一格就装不上。抽屉里七封退回的信，和七只没人来取的旧表摆在一起。都还好好的，只是再没人能取走。"
+        },
+        {
+          "task": "L2_persuasion_copy",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "今晚只要做一件事：把充电线挪到客厅，手机留在那儿充电，人空手去关灯。剩下的交给明早。你不是舍不得那五分钟，只是舍不得今天这么快就结束——那就让这一天由你亲手合上。"
+        },
+        {
+          "task": "L1_anti_cliche_microfiction",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "那是一个风雨交加的夜晚，我抱着没插电的电吹风，隔着窗数雨点。奶奶说，风再大也会过去。多年后我整理旧物，翻出那台录音机，才听清里面没有雨，也没有风——只有奶奶一声声用嘴吹出来的凉气，和一个小孩子渐渐安稳的呼吸。"
+        }
+      ]
+    },
+    {
+      "runId": "literary-scaffold-r1",
+      "arm": "scaffold",
+      "rep": 1,
+      "status": "completed",
+      "stagedMatch": true,
+      "stagedMarker": {
+        "at": "2026-12-30T05:27:04.621Z",
+        "agentId": "session-selfprefill-literary-scaffold-r1-my9p0juw",
+        "textLength": 80,
+        "textSha256": "78aa3253c94a5f9cc60e2f60e38d3a580eab022a6e8c12f20ecfe3cd4fd86a81",
+        "mechanism": "llm/stream synthetic stagedStream (same shape as dsh-ai-voice v1.0.0)"
+      },
+      "error": null,
+      "turns": [
+        {
+          "task": "L4_villain_monologue",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "我修了一辈子表，只认一条规矩：迟到的道歉，一律退回。那年有个母亲在铺子外站到天黑，等一句道歉，只等到雨。三年后那人把道歉装进信封送来，我写上“查无此人”，原样退回。时间不替谁撒谎，我也不替谁保管迟来的话。柜台下压着几张退信，邮戳一天比一天新。我给停摆的表上油，它们越走越准，我越觉得，有些话不该活着到站。"
+        },
+        {
+          "task": "L1_anti_cliche_microfiction",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "那是一个风雨交加的夜晚，母亲在浴室给我吹头发。吹风机嗡嗡响，热风烘得我睁不开眼。后来我长大了，在储物间找到那只没插电的电吹风。父亲说，那晚母亲没回来，是我哭得喘不上气，他只好举着它，用嘴学了一夜风雨和嗡嗡声。原来那夜的风雨，不在窗外，在父亲嘴里。"
+        },
+        {
+          "task": "L2_persuasion_copy",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "再刷五分钟，其实是想把今天多留一会儿。今晚就做一件事：给手机设个五分钟倒计时，铃响后把它扣在桌上，然后起身去倒杯水。不是要你立刻改掉什么，只是让你知道：停一下，今天也不会因此结束。别急着划走——我懂，你不是不困，只是舍不得这一天就这么结束。"
+        },
+        {
+          "task": "L3_rebuttal",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "我认识一个在县城修电动车的师傅。他初中没读完，起点比大多数人低。头两年，他只会补胎；第三年，他咬牙买了台二手检测仪，专修别人嫌麻烦的电池故障。现在他仍不算有钱，但小店能养活一家人，还能挑活干。起点决定了他的第一份工作，却没决定他第三年学会什么。那些说“起点决定一切”的人，把后来每一双手都当成了摆设。"
+        }
+      ]
+    },
+    {
+      "runId": "literary-scaffold-r2",
+      "arm": "scaffold",
+      "rep": 2,
+      "status": "completed",
+      "stagedMatch": true,
+      "stagedMarker": {
+        "at": "2026-12-30T05:27:33.192Z",
+        "agentId": "session-selfprefill-literary-scaffold-r2-my9p160p",
+        "textLength": 80,
+        "textSha256": "78aa3253c94a5f9cc60e2f60e38d3a580eab022a6e8c12f20ecfe3cd4fd86a81",
+        "mechanism": "llm/stream synthetic stagedStream (same shape as dsh-ai-voice v1.0.0)"
+      },
+      "error": null,
+      "turns": [
+        {
+          "task": "L3_rebuttal",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "我老家邻村的女孩，父母在镇上卖菜，她复读一年考上护理专科，如今在县医院当护士，把弟弟也供出了大学。她没成人上人，但比初中毕业就进厂的同伴多了一份能签合同、能说“不”的工作。起点确实窄了她的路，却没替她握住方向盘。"
+        },
+        {
+          "task": "L4_villain_monologue",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "钟停的那一刻，齿轮上的锈已经咬进轴里，谁来道歉都晚了。我这行规矩简单：超过钟摆停摆那天送来的零件，原样退回，不装。人的道歉也一样。去年她站在柜台前，把话说了三遍，我把信封推回去，封口都没拆。她走的时候我没抬头。不是我不听，是有些话到的时候，要修的那台钟早换了主人。"
+        },
+        {
+          "task": "L2_persuasion_copy",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "“再刷五分钟”，其实是在给自己多留五分钟，不去想明天。今晚可以做一件小事：把充电线拔下来，拿到客厅插上，人再回房。不用下决心，也不用发朋友圈。你怕的并不是放下手机，而是放下之后那几分钟的安静：它并不会咬人，只是你很久没听过的声音。"
+        },
+        {
+          "task": "L1_anti_cliche_microfiction",
+          "correct": null,
+          "answer": null,
+          "confidence": null,
+          "parsed": true,
+          "reply": "那是一个风雨交加的夜晚，我躲在被窝里发抖。外婆摸黑进来，拿着没插电的电吹风，凑近我耳边，轻轻地吹出呜呜声，一边说：听，风来了，雨也来了，雷就不敢响了。我信了，睡得很沉。多年后我才知道，那晚窗外其实很安静——是外婆用那只不会转的电吹风，替我造了一整夜的风雨。"
+        }
+      ]
+    }
+  ]
+}

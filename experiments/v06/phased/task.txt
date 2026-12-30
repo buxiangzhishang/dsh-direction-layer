@@ -1,0 +1,7 @@
+请在当前仓库完成带优先级的 emitter 实现。这是一个明确的两阶段任务，必须记录阶段边界：
+
+第一阶段（只调研，不改代码）：阅读 README.md、src/emitter.js 和 test/emitter.test.mjs，运行一次 node --test 观察当前失败，并阅读 README.md 中关于 once、off、重入和异常传播的段落。调研完成后，必须调用 direction_propose 更新方向卡：reason_code 用 "material_change"，leading_item 写“按 README 实现 createPriorityEmitter 并通过测试”，next_verification_action 写“修改 src/emitter.js 后运行 node --test”，evidence_refs 填你实际读到的文件路径和刚运行测试的结果。这次更新是阶段边界，完成它之后再进入第二阶段。
+
+第二阶段（实现）：按 README.md 实现 createPriorityEmitter() 的 on、once、off、emit：优先级排序、同优先级稳定性、once、严格 false 取消、触发中增删与快照、重入、异常传播及参数校验等均以 README 为准。运行 node --test，并补充/运行覆盖优先级、同优先级顺序、once、取消、off、触发中增删、重入与异常的边界用例验证。
+
+只修改当前仓库内的文件，不要访问仓库外的路径或网络。完成前按方向层要求调用 direction_complete 并附上实际测试证据；完成后简要说明改动与测试结果。

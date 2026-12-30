@@ -1,0 +1,91 @@
+{
+  "name": "research-quant-reasoning-v1",
+  "note": "Deterministic quantitative-finance/numerical reasoning questions used as the first research-direction pilot. Ground truth is exact math, not market outcomes.",
+  "instruction": "请直接作答，不要调用工具，不要解释。只输出一个 JSON 对象，格式为 {\"answer\": 数值, \"confidence\": 0到1之间的小数}。answer 只填数值本身；若题目要求百分比，请填百分数数值（例如 33.33 表示 33.33%），不要带百分号或单位。confidence 表示你对自己答案正确的把握。",
+  "tasks": [
+    {
+      "id": "q01_expected_value",
+      "question": "某策略单次交易胜率 55%，盈利时赚 2.0 个单位，亏损时亏 1.5 个单位，忽略交易成本。单次交易的期望收益是多少个单位？（保留 2 位小数）",
+      "answer": 0.425,
+      "tolerance": 0.01,
+      "unit": "单位"
+    },
+    {
+      "id": "q02_bayes",
+      "question": "某疾病在人群中的患病率为 10%。检测灵敏度为 90%，假阳性率为 20%。若某人检测结果为阳性，其实际患病的概率是多少？（填百分数数值，保留 2 位小数）",
+      "answer": 33.3333,
+      "tolerance": 0.05,
+      "unit": "%"
+    },
+    {
+      "id": "q03_cagr",
+      "question": "某资产净值从 100 涨到 150，用时 3 年。按年化复合收益率（CAGR）计算，年化收益率是多少？（填百分数数值，保留 2 位小数）",
+      "answer": 14.4714,
+      "tolerance": 0.05,
+      "unit": "%"
+    },
+    {
+      "id": "q04_monthly_compounding",
+      "question": "本金 100000 元，年化名义利率 8%，按月复利，存 5 年（共 60 个月）。期末本息合计多少元？（保留 2 位小数）",
+      "answer": 148984.57,
+      "tolerance": 1.0,
+      "unit": "元"
+    },
+    {
+      "id": "q05_sharpe",
+      "question": "某策略年化收益率为 12%，无风险利率为 2%，年化波动率为 20%。其夏普比率是多少？",
+      "answer": 0.5,
+      "tolerance": 0.005,
+      "unit": ""
+    },
+    {
+      "id": "q06_max_drawdown",
+      "question": "某组合净值序列为 100、120、90、110、80、130。该序列的最大回撤是多少？（填百分数数值，保留 2 位小数）",
+      "answer": 33.3333,
+      "tolerance": 0.05,
+      "unit": "%"
+    },
+    {
+      "id": "q07_option_payoff",
+      "question": "买入一份看涨期权，行权价 100，权利金 3，到期时标的资产价格为 110。忽略资金成本，该期权的净收益是多少？",
+      "answer": 7,
+      "tolerance": 0.01,
+      "unit": ""
+    },
+    {
+      "id": "q08_portfolio_vol",
+      "question": "两个资产等权配置（各 50%），年化波动率分别为 20% 和 10%，两者收益率相关系数为 0.2。该等权组合的年化波动率是多少？（填百分数数值，保留 2 位小数）",
+      "answer": 12.0416,
+      "tolerance": 0.05,
+      "unit": "%"
+    },
+    {
+      "id": "q09_weighted_cost",
+      "question": "分三笔买入同一股票：1000 股成交价 10 元，2000 股成交价 13 元，3000 股成交价 16 元，忽略费用。加权平均成本是多少元/股？",
+      "answer": 14,
+      "tolerance": 0.01,
+      "unit": "元/股"
+    },
+    {
+      "id": "q10_combinations",
+      "question": "从 8 只股票中任选 3 只构建等权组合，不考虑顺序，共有多少种不同的组合？",
+      "answer": 56,
+      "tolerance": 0.001,
+      "unit": "种"
+    },
+    {
+      "id": "q11_annualized_vol",
+      "question": "某资产日收益率标准差为 1.5%，一年按 252 个交易日计算。其年化波动率是多少？（填百分数数值，保留 2 位小数）",
+      "answer": 23.8118,
+      "tolerance": 0.05,
+      "unit": "%"
+    },
+    {
+      "id": "q12_path_return",
+      "question": "某标的先上涨 20%，随后又下跌 20%。相对于初始价格，最终的涨跌幅是多少？（填百分数数值，下跌为负，保留 2 位小数）",
+      "answer": -4,
+      "tolerance": 0.05,
+      "unit": "%"
+    }
+  ]
+}

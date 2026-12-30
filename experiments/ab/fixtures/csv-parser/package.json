@@ -1,0 +1,8 @@
+{
+  "name": "ab-csv-parser",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

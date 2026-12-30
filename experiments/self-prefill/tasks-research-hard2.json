@@ -1,0 +1,107 @@
+{
+  "name": "research-quant-multipart-v1",
+  "note": "20 multi-part quantitative-finance / reasoning scenarios (3 numeric subanswers each; all-correct is the primary item score, value accuracy is also reported). Multi-part exact computation is used to create a discriminating research task bank after the single-answer banks ceilinged at ~98%.",
+  "instruction": "请直接作答，不要调用工具，不要解释。只输出一个 JSON 对象，格式为 {\"answer\": [数值, 数值, 数值], \"confidence\": 0到1之间的小数}。若题目只有一个问题则 answer 为单个数值；本题有多个问，answer 必须是按题目顺序排列的数值数组。百分比填百分数数值（例如 33.33 表示 33.33%），不要带百分号或单位；confidence 表示你对自己全部子答案都正确的把握。",
+  "tasks": [
+    {
+      "id": "m01_loan_amortization",
+      "question": "贷款本金 1,000,000 元，年利率 4.8%，期限 20 年，按月等额本息还款，每月月末还款（月利率=4.8%/12，共 360 期）。求：(1) 每月还款额（元）；(2) 还款 60 期后的剩余本金（元）；(3) 前 60 期累计支付的利息（元）。均保留 2 位小数，按顺序填入 answer 数组。",
+      "answers": [{"value": 5246.65, "tolerance": 0.5}, {"value": 915651.20, "tolerance": 2}, {"value": 230450.41, "tolerance": 5}]
+    },
+    {
+      "id": "m02_bond_duration",
+      "question": "债券面值 1000 元，票面利率 5%，每半年付息一次，剩余期限 7 年，到期收益率 6%（按半年复利）。求：(1) 债券价格（元）；(2) 当前收益率（年票息/价格，填百分数）；(3) 麦考利久期（年）。按顺序填入 answer 数组。",
+      "answers": [{"value": 943.52, "tolerance": 0.05}, {"value": 5.30, "tolerance": 0.03}, {"value": 5.956, "tolerance": 0.02}]
+    },
+    {
+      "id": "m03_three_asset_portfolio",
+      "question": "三资产组合：权重分别为 40%、35%、25%；预期年化收益率分别为 12%、9%、6%；年化波动率分别为 25%、18%、12%；相关系数 ρ12=0.3、ρ13=0.1、ρ23=0.5。求：(1) 组合预期年化收益率（填百分数）；(2) 组合年化波动率（填百分数）；(3) 若无风险利率 2%，组合夏普比率。按顺序填入 answer 数组。",
+      "answers": [{"value": 9.45, "tolerance": 0.03}, {"value": 14.54, "tolerance": 0.05}, {"value": 0.512, "tolerance": 0.005}]
+    },
+    {
+      "id": "m04_binomial_two_period",
+      "question": "两期二叉树：标的现价 100 元，每期上涨 10% 或下跌 10%，每期无风险利率 4%（按每期复利），行权价 100 元的欧式看涨期权两期后到期。求：(1) 风险中性上涨概率（填 0-1 之间的小数，不要填百分数）；(2) 期权当前价格（元）；(3) 当前 Delta = (Cu-Cd)/(Su-Sd)。按顺序填入 answer 数组。",
+      "answers": [{"value": 0.7000, "tolerance": 0.001}, {"value": 9.51, "tolerance": 0.03}, {"value": 0.7067, "tolerance": 0.005}]
+    },
+    {
+      "id": "m05_project_npv",
+      "question": "项目初始投入 500 万元，第 1 至第 4 年年末现金流分别为 150、180、220、260 万元，折现率 10%。求：(1) 净现值 NPV（万元）；(2) 获利指数 PI（=现金流入现值/初始投入）；(3) 静态回收期（年，按未折现累计现金流）。按顺序填入 answer 数组。",
+      "answers": [{"value": 128.00, "tolerance": 0.05}, {"value": 1.256, "tolerance": 0.005}, {"value": 2.77, "tolerance": 0.02}]
+    },
+    {
+      "id": "m06_eps_dilution",
+      "question": "某公司净利润 1000 万元，优先股股利 50 万元，普通股加权平均股数 400 万股。假设可转债转股将增加 80 万股，并增加税后利息 30 万元（优先股股利不变）。求：(1) 基本每股收益（元）；(2) 稀释每股收益（元）；(3) 稀释幅度（(基本-稀释)/基本，填百分数）。按顺序填入 answer 数组。",
+      "answers": [{"value": 2.38, "tolerance": 0.01}, {"value": 2.04, "tolerance": 0.01}, {"value": 14.04, "tolerance": 0.05}]
+    },
+    {
+      "id": "m07_dupont",
+      "question": "某公司销售净利率 8%，总资产周转率 1.5 次，权益乘数 2.5。求：(1) ROE（填百分数）；(2) ROA（填百分数）；(3) 若销售净利率降至 6%、总资产周转率和权益乘数不变，ROE（填百分数）。按顺序填入 answer 数组。",
+      "answers": [{"value": 30, "tolerance": 0.05}, {"value": 12, "tolerance": 0.05}, {"value": 22.5, "tolerance": 0.05}]
+    },
+    {
+      "id": "m08_return_stats",
+      "question": "某策略 5 个月的收益率分别为 +4%、-2%、+6%、+1%、-3%。求：(1) 算术平均月收益率（填百分数）；(2) 样本标准差（月，填百分数，分母 n-1）；(3) 几何平均月收益率（填百分数）。按顺序填入 answer 数组。",
+      "answers": [{"value": 1.20, "tolerance": 0.02}, {"value": 3.83, "tolerance": 0.03}, {"value": 1.14, "tolerance": 0.03}]
+    },
+    {
+      "id": "m09_boxes_probability",
+      "question": "甲盒有 3 红 2 白，乙盒有 1 红 4 白。随机选一个盒子（各 1/2 概率），再从该盒随机取一球。求：(1) 取到红球的概率（填百分数）；(2) 已知取到红球，它来自甲盒的概率（填百分数）；(3) 若取后不放回，再从同一盒取一球，两球都是红球的概率（填百分数）。按顺序填入 answer 数组。",
+      "answers": [{"value": 40, "tolerance": 0.05}, {"value": 75, "tolerance": 0.05}, {"value": 15, "tolerance": 0.05}]
+    },
+    {
+      "id": "m10_digit_arrangements",
+      "question": "用 0、1、2、3、4 这五个数字中的四个不同数字组成四位数（千位不能为 0）。求：(1) 这样的四位数总共有多少个？(2) 其中偶数有多少个？(3) 其中大于 3000 且为偶数的有多少个？按顺序填入 answer 数组。",
+      "answers": [{"value": 96, "tolerance": 0.01}, {"value": 60, "tolerance": 0.01}, {"value": 30, "tolerance": 0.01}]
+    },
+    {
+      "id": "m11_bull_spread",
+      "question": "买入一份行权价 100 的看涨期权（权利金 8 元），同时卖出一份行权价 110 的看涨期权（权利金 3 元），两份期权到期日相同。求：(1) 组合最大利润（元）；(2) 组合最大亏损（元）；(3) 盈亏平衡时标的到期价格（元）。按顺序填入 answer 数组。",
+      "answers": [{"value": 5, "tolerance": 0.01}, {"value": 5, "tolerance": 0.01}, {"value": 105, "tolerance": 0.01}]
+    },
+    {
+      "id": "m12_cash_cycle",
+      "question": "某公司存货周转天数 60 天，应收账款周转天数 45 天，应付账款周转天数 30 天。求：(1) 营业周期（天）；(2) 现金转换周期（天）；(3) 若应收账款周转天数缩短 10 天、其他不变，现金转换周期（天）。按顺序填入 answer 数组。",
+      "answers": [{"value": 105, "tolerance": 0.01}, {"value": 75, "tolerance": 0.01}, {"value": 65, "tolerance": 0.01}]
+    },
+    {
+      "id": "m13_annuity_pv_fv",
+      "question": "每年年末收到 1000 元，共 5 年，年折现率 6%（按年复利）。求：(1) 这 5 笔现金流的现值（元）；(2) 第 5 年年末的终值（元）；(3) 若改为每年年初收到 1000 元、共 5 年，其现值（元）。按顺序填入 answer 数组。",
+      "answers": [{"value": 4212.36, "tolerance": 0.5}, {"value": 5637.09, "tolerance": 0.5}, {"value": 4465.11, "tolerance": 0.5}]
+    },
+    {
+      "id": "m14_ddm",
+      "question": "某公司刚刚支付每股股利 2 元，预期股利永久每年增长 5%，投资者要求回报率 10%。求：(1) 当前理论股价（元）；(2) 若要求回报率升至 12%、其他不变，股价（元）；(3) 若增长率降至 3%、要求回报率仍为 10%，股价（元）。按顺序填入 answer 数组。",
+      "answers": [{"value": 42, "tolerance": 0.05}, {"value": 30, "tolerance": 0.05}, {"value": 29.43, "tolerance": 0.05}]
+    },
+    {
+      "id": "m15_ear_and_real",
+      "question": "某贷款名义年利率 12%，按月复利；同年通胀率 4%。求：(1) 有效年利率 EAR（填百分数）；(2) 按费雪关系 (1+EAR)/(1+通胀)-1 计算的实际年利率（填百分数）；(3) 按简单近似“名义利率-通胀率”计算的实际利率（填百分数）。按顺序填入 answer 数组。",
+      "answers": [{"value": 12.68, "tolerance": 0.03}, {"value": 8.35, "tolerance": 0.03}, {"value": 8.00, "tolerance": 0.02}]
+    },
+    {
+      "id": "m16_duration_convexity",
+      "question": "某债券修正久期为 6.5，凸性为 40。若到期收益率上升 100 个基点（Δy=0.01），用近似公式 ΔP/P ≈ -D_mod×Δy + 0.5×Convexity×Δy²。求：(1) 仅久期项贡献（填百分数）；(2) 仅凸性调整项贡献（填百分数，带正负号）；(3) 两项合计的近似价格变化（填百分数）。按顺序填入 answer 数组。",
+      "answers": [{"value": -6.5, "tolerance": 0.02}, {"value": 0.2, "tolerance": 0.02}, {"value": -6.3, "tolerance": 0.02}]
+    },
+    {
+      "id": "m17_discrete_moments",
+      "question": "随机变量 X 的分布为：P(X=0)=0.2，P(X=10)=0.5，P(X=20)=0.3。求：(1) 期望 E[X]；(2) E[X²]；(3) 方差 Var(X)。按顺序填入 answer 数组。",
+      "answers": [{"value": 11, "tolerance": 0.01}, {"value": 170, "tolerance": 0.01}, {"value": 49, "tolerance": 0.01}]
+    },
+    {
+      "id": "m18_hypergeometric_two",
+      "question": "10 件产品中有 3 件次品，不放回随机抽取 2 件。求：(1) 恰好抽到 1 件次品的概率（填百分数）；(2) 至少抽到 1 件次品的概率（填百分数）；(3) 两件都是正品的概率（填百分数）。按顺序填入 answer 数组。",
+      "answers": [{"value": 46.67, "tolerance": 0.05}, {"value": 53.33, "tolerance": 0.05}, {"value": 46.67, "tolerance": 0.05}]
+    },
+    {
+      "id": "m19_rebalance_and_return",
+      "question": "某组合初始为 70% 股票、30% 债券。一段时期内股票下跌 20%，债券上涨 8%，期间不再平衡。求：(1) 期末股票权重（填百分数）；(2) 组合期间收益率（填百分数）；(3) 若此时再平衡回 70% 股票，股票权重需要上调多少个百分点？按顺序填入 answer 数组。",
+      "answers": [{"value": 63.35, "tolerance": 0.05}, {"value": -11.6, "tolerance": 0.05}, {"value": 6.65, "tolerance": 0.05}]
+    },
+    {
+      "id": "m20_put_call_parity",
+      "question": "欧式看涨期权价格 10 元，标的现价 100 元，行权价 95 元，剩余期限 1 年，无风险利率 4%（按年复利），标的无股息。求：(1) 按看涨-看跌平价，同行权价、同期限的欧式看跌期权价格（元）；(2) 若看涨价格变为 12 元、其他不变，看跌价格（元）；(3) 原看涨期权（价格 10 元时）的内在价值（元）。按顺序填入 answer 数组。",
+      "answers": [{"value": 1.35, "tolerance": 0.02}, {"value": 3.35, "tolerance": 0.02}, {"value": 5, "tolerance": 0.01}]
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "generatedAt": "2026-12-30T04:39:00.442Z",
+  "mode": "v06-direction-final",
+  "provider": "deepseek-account",
+  "model": "deepseek-flash",
+  "reasoningEffort": "high",
+  "maxTokens": 24000,
+  "timeoutMs": 300000,
+  "arms": {
+    "B1": {
+      "label": "direction-main-model-only",
+      "runs": 1,
+      "success": 1,
+      "successRate": 1,
+      "medianDurationMs": 127423,
+      "meanDurationMs": 127423,
+      "medianInputTokens": 60849,
+      "medianOutputTokens": 30619,
+      "medianCacheReadTokens": 484864,
+      "medianTotalTokens": 576332,
+      "meanTotalTokens": 576332,
+      "medianSteps": 15,
+      "medianAttempts": 15,
+      "medianTools": 18,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 1,
+      "bypassedDirection": 0,
+      "directionUpdates": 1
+    }
+  },
+  "paired": [],
+  "blocked": [],
+  "runs": [
+    {
+      "runId": "v06-direction-final-v06-phased-B1-01",
+      "task": "v06-phased",
+      "arm": "B1",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 28,
+        "total": 28
+      },
+      "durationMs": 127423,
+      "observer": {
+        "steps": 15,
+        "attempts": 15,
+        "retries": 0,
+        "tools": 18,
+        "toolFailures": 1,
+        "repeatedTools": 2,
+        "totalUsage": {
+          "inputTokens": 60849,
+          "outputTokens": 30619,
+          "reasoningTokens": null,
+          "cacheReadTokens": 484864,
+          "cacheWriteTokens": 0,
+          "totalTokens": 576332
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 1,
+        "modelUpdates": 1,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/forget": 2,
+          "direction/rejected": 1,
+          "direction/update": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    }
+  ]
+}
