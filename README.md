@@ -123,8 +123,9 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 
 - `thresholdRatio` 默认 `0.7`（生产配置；可用同一配置项改回/调高）；`headroomTokens` 默认 `32768`；
 - `reserved` 优先取当前请求头里显式 `maxTokens`，否则取模型 `defaultMaxTokens`；
-- 以 deepseek-flash（窗口 1,048,576、reserve 256,400）为例：`base=floor(1048576×0.7)=734,003`，`safe=min(734003, 1048576−256400−32768=759,408)=734,003`。相比此前 `0.9` 的有效触发线 `759,408`，提前 25,405 tokens（约 3.4% 窗口）进入压缩/遗忘。V0.6 的预留感知规则仍然保留：当 completion 预留更大或窗口更小时，`safe` 会进一步降低，保证不会等 provider 先报 `CONTEXT_WINDOW_EXCEEDED` 才压缩。
-- `0.7` 是更保守的安全默认，**不是经实验证明的最优阈值**；已有 A/B 与 v06 证据是在 `0.9` 配置下取得，`0.7` 对成本/成功率/遗忘频率的影响需要单独验证。
+- 以 deepseek-flash（窗口 1,048,576、reserve 256,400）为例：`base=floor(1048576×0.7)=734,003`，`safe=min(734003, 1048576−256400−32768=759,408)=734,003`。相比此前 `0.9` 的有效触发线 `759,408`，提前 25,405 tokens（约 3.4% 窗口）触发统一引擎的 pressure 处理。V0.6 的预留感知规则仍然保留：当 completion 预留更大或窗口更小时，`safe` 会进一步降低，保证不会等 provider 先报 `CONTEXT_WINDOW_EXCEEDED` 才压缩。
+- `0.7` 是更保守的安全默认，**不是经实验证明的最优阈值**；已有 A/B 与 v06 证据是在 `0.9` 配置下取得，`0.7` 对成本/成功率/摘要频率的影响需要单独验证。
+- **适用范围**：`thresholdRatio` 控制统一引擎的 pressure 触发带，因此直接决定 `standard` 的自动摘要，以及显式调用 `compactIfNeeded('pressure')` 的路径。`direction` 的常规自动遗忘在 Host `agent/pre-step` 中按 `contextForgetThresholdChars`（默认 200000 字符）与保护规则触发，**不读取 `thresholdRatio`**；`direction` 的 overflow/model-switch 走最大化遗忘 + 摘要回退。换言之，把 `thresholdRatio` 调到 0.7 主要让标准模式更早摘要，不会让方向模式的常规自动遗忘更早发生；方向模式的“遗忘强度”请调 `contextForgetThresholdChars`。
 
 `classifyStandardPressure` 把标准模式的压力分成 `below → null`、`base → 摘要压力处理`、`early → 预留感知提前摘要`。
 
@@ -137,7 +138,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 
 ### 4.4 方向模式：tombstone 优先，摘要兜底
 
-- **pressure**：委托 Host 方向感知控制器（`host.govern`）选择可遗忘范围并执行 tombstone 遗忘；没有可释放空间/被保护条件阻塞时不硬删；
+- **pressure**：委托 Host 方向感知控制器（`host.govern`）选择可遗忘范围并执行 tombstone 遗忘；自动触发由 Host 按 `contextForgetThresholdChars` 判断，不由 `thresholdRatio` 决定；没有可释放空间/被保护条件阻塞时不硬删；
 - **context-overflow**：先最大化遗忘（`maximize:true`、`thresholdChars:0`）；若仍超过安全线，回退一次摘要事务（前缀检查点）并刷新 canonical brief；
 - **model-switch**：切换模型/窗口前按目标模型窗口压缩：方向模式先尝试 tombstone 最大化；不够则摘要回退；仍不够抛出 `MODEL_SWITCH_COMPACTION_FAILED`；
 - **compactRegion / compactNow**：方向模式走 Host 显式范围遗忘/空闲维护（`runMaintenance` + flush）；`layer_inactive` 时回退父类摘要；
@@ -343,7 +344,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 - **完成检查是软门禁**：不能硬拦截最终回答；绕过会被审计/UI 记录但不会阻止结束；`direction_complete` 只做结构检查，不独立验证测试/证据真伪。
 - **动作门禁是启发式**：不是安全沙箱；可能误报/漏报，真正边界依赖 DSH sandbox/approval。
 - **Host 鉴权是进程级 owner**：不是 per-session 隔离；任何 owner Peer 都能读/改窗口 key 与状态路由。
-- **默认压缩线 0.7 尚未经实验验证**：它把 deepseek-flash 1M 路由的有效触发线从约 759k 提前到约 734k，可能更早、更频繁地摘要/遗忘；已有实验数据基于 0.9，不能直接外推到 0.7。
+- **默认压缩线 0.7 尚未经实验验证，且主要影响 standard 自动摘要**：它把 deepseek-flash 1M 路由的有效触发线从约 759k 提前到约 734k，可能更早、更频繁地摘要；已有实验数据基于 0.9，不能直接外推到 0.7。direction 的常规自动遗忘仍由 `contextForgetThresholdChars` 决定，不受 0.7 影响。
 - **遗忘有真实代价**：被 tombstone 的细节需要 recall 才能取回；重检索达阈值会升级并停止继续遗忘；极端保护条件可能让可遗忘空间不足，只能摘要回退或提前触发。
 - **长期状态/证据门禁有维护成本**：需要模型正确调用 `direction_memory`/`direction_propose`/`direction_complete`；证据不足/冲突/stale 会阻塞 `done_ready`。
 - **研究结论有限**：8 个短任务的 A/B 未显示可检测成功率提升（baseline 94% 天花板），token 约 2 倍；自预填 pilot 未显示“正向幻觉”收益；P1 遗忘强度阈值实验尚未开始。方向层的长期收益仍需更难/更长程任务验证。
