@@ -19,6 +19,17 @@
         contextForgetMinStepGap: 3
         contextRetainTailNodes: 4
         contextForgetCacheBlockTokens: 512
+        # P0-2 tool-output Prune: off until the three-arm orthogonality
+        # experiment (Prune-only / Forget-only / both) passes §12.6 acceptance.
+        contextPruneEnabled: false
+        contextPruneTriggerChars: 50000
+        contextPruneMaxCharsPerResult: 16384
+        contextPruneHeadChars: 4096
+        contextPruneTailChars: 1024
+        contextPruneKeepLastN: 2
+        contextPruneExcludeTools: direction_propose,direction_complete,direction_memory,direction_status,direction_recall,direction_forget
+        contextPruneMinStepGap: 3
+        contextPruneAmortizationFactor: 2
         rehydrationEscalationThreshold: 2
         briefBudgetChars: 1400
         allowHighRiskAutoPromote: false

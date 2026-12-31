@@ -161,18 +161,41 @@ function buildPatch(runDir, arm, externalCredentialPresent) {
   const dataLine = `        dataDir: '${yamlPath(join(runDir, 'direction'))}'\n`;
   const configMarker = "    - id: dsh-direction-layer\n      name: '@local/dsh-direction-layer'\n      config:\n";
   if (!text.includes(configMarker)) throw new Error('direction config marker not found');
-  const extraConfig = [];
-  if (args['context-owner']) extraConfig.push(`        contextOwner: '${String(args['context-owner']).replace(/'/gu, '')}'\n`);
-  if (args['context-forget-threshold-chars']) extraConfig.push(`        contextForgetThresholdChars: ${Number(args['context-forget-threshold-chars'])}\n`);
-  if (args['context-retain-tail-nodes']) extraConfig.push(`        contextRetainTailNodes: ${Number(args['context-retain-tail-nodes'])}\n`);
   // The bundled cordis.patch.yml lists every default, including dataDir: ''.
   // Replace that placeholder instead of inserting a second dataDir (duplicate
   // YAML keys make the overlay unparsable).
   if (text.includes("        dataDir: ''\n")) {
-    text = text.replace("        dataDir: ''\n", dataLine + extraConfig.join(''));
+    text = text.replace("        dataDir: ''\n", dataLine);
   } else {
-    text = text.replace(configMarker, configMarker + dataLine + extraConfig.join(''));
+    text = text.replace(configMarker, configMarker + dataLine);
   }
+  // Config overrides must UPSERT in place: the bundled patch already lists the
+  // full default set, so appending a second `key:` line is a YAML duplicate-key
+  // parse error (caught on a real run 2026-12-31). Known keys are replaced at
+  // their listed position; unknown keys are appended after the dataDir anchor.
+  const upsert = (key, value) => {
+    const line = `        ${key}: ${value}\n`;
+    const re = new RegExp(`^        ${key}: [^\\n]*\\n`, 'mu');
+    if (re.test(text)) {
+      text = text.replace(re, line);
+      return;
+    }
+    const anchor = text.match(/^        dataDir: .*\n/mu);
+    if (!anchor) throw new Error(`cannot place config key ${key}: no dataDir anchor`);
+    text = text.replace(anchor[0], anchor[0] + line);
+  };
+  if (args['context-owner']) upsert('contextOwner', `'${String(args['context-owner']).replace(/'/gu, '')}'`);
+  if (args['context-forget-threshold-chars']) upsert('contextForgetThresholdChars', String(Number(args['context-forget-threshold-chars'])));
+  if (args['context-retain-tail-nodes']) upsert('contextRetainTailNodes', String(Number(args['context-retain-tail-nodes'])));
+  // P0-2 Prune real-trigger validation overrides (EXECUTION-PLAN §12.6).
+  // Boolean flags accept on/off|true/false; numeric flags accept plain integers.
+  const flagOn = (v) => v !== 'off' && v !== 'false' && v !== '0';
+  if (args['context-forget-enabled'] !== undefined) upsert('contextForgetEnabled', String(flagOn(String(args['context-forget-enabled']))));
+  if (args['context-prune-enabled'] !== undefined) upsert('contextPruneEnabled', String(flagOn(String(args['context-prune-enabled']))));
+  if (args['context-prune-trigger-chars']) upsert('contextPruneTriggerChars', String(Number(args['context-prune-trigger-chars'])));
+  if (args['context-prune-max-chars-per-result']) upsert('contextPruneMaxCharsPerResult', String(Number(args['context-prune-max-chars-per-result'])));
+  if (args['context-prune-keep-last-n']) upsert('contextPruneKeepLastN', String(Number(args['context-prune-keep-last-n'])));
+  if (args['context-prune-amortization-factor']) upsert('contextPruneAmortizationFactor', String(Number(args['context-prune-amortization-factor'])));
   if (!text.includes('        keyMode: window\n')) throw new Error('direction keyMode marker not found');
   text = text.replace('        keyMode: window\n', '        keyMode: environment\n');
   // The bundled patch lists apiKeyEnv among its complete defaults; only add

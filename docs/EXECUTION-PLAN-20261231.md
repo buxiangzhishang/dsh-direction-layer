@@ -332,3 +332,57 @@ F3 已证 propose/complete 1+1/run 是设计成本；提高检查点频率换取
 - H1 任务集仅 2 个（T-001 功能用例、T-002 多段用例），距最小 10 个尚缺 8 个。
 - P0-2 Prune 本体与三臂正交验收未实现；`lib/amortization.js` 共用门已就绪。
 - token 口径、tail token floor、传递保护、完整回执门禁、成本账本仍未完成。
+
+---
+
+## 14. P0-2 Prune 执行器落地（2026-12-31 深夜补记）
+
+### 14.1 关键发现：DSH 官方已有 tool-result pruner
+
+从 `app.asar` 只读解析发现 `@deepseek-ai/dsh-compaction-tool-result-pruner`（随发行版内置）。其行为：溢出恢复时（provider 以过长拒绝后）把超阈值工具结果替换为 head + "middle pruned" 标记 + tail；执行协议固定为：
+
+1. `compaction/prune` 影子价格事件（`shadowedSeqs`/`shadowedTokenCount`，经 tokenMeter 定价）紧邻替换事件**之前**；
+2. 新追加 `tool/result` 事件以 `surfaceOp: { op: 'replace', startSeq: seq, endSeq: seq }` 单节点替换原事件，`sourceEventSeqs: [seq]` 引用原文（回放可恢复）。
+
+**执行原语确认**：单节点 replace 对 `tool/result` 是官方支持的 surface 契约（配对平衡不受影响）。官方包的差异（= 方向层的差异化空间）：只做溢出恢复触发、无 exclude_tools/keepLastN、无摊销门、无方向层证据/阶段保护。
+
+### 14.2 本轮实现（零 LLM 调用，门控默认关闭）
+
+- `lib/prune.js` 新增 `executeToolOutputPrune`：**复用官方执行协议**（影子事件 + 单节点 replace + sourceEventSeqs），候选来自本层规划器（exclude/keepLastN/摊销门/审计）；部分失败语义按 §12.2 P-C（单候选拒绝不阻塞后续、失败记录下轮重试、已落地替换保留）。替换文本保留 sha256 指纹 + 回收指针（超出官方 bare marker）。
+- 规划器 `resultPayload` 修复：支持真实 DSH 形态 `data.message.content`（此前只认简化形态，真实会话上会把全部候选判为空文本）；工具名回退链 `data.name → message.name → source.callId → toolCallId`。
+- `lib/core.js` 新增 9 个 `contextPrune*` 配置（默认 `contextPruneEnabled: false`，三臂验收未过不上线）；`excludeTools` 默认排除全部方向工具。
+- `index.js` 接线：新 `agent/pre-step` 处理器注册在遗忘处理器**之前**（修剪先行、便宜路径先跑；遗忘规划器随后重读 surface 看到已缩短输出）；`performPrune` 与 `performForget` 同构（step-gap 门、lastPruneDecision 内存态、`context/prune` 审计事件、trace 行）。
+- mock harness（test/run.mjs）`surfaceOp.replace` 泛化为任意表面类型（对齐官方协议注释）。
+
+### 14.3 验证
+
+- `test/prune.test.mjs` **15/15**：原 9 项规划器契约 + 5 项执行器契约（E1 官方协议逐字段断言：影子事件紧邻替换、sourceEventSeqs、callId 保持、surface 节点数不变、shadowedTokenCount、charsRemoved；E2 partial 失败；E3 压缩活跃拒绝；E4 estimateMessage 注入；E5 真实 payload 形态）+ O1 `pruneHandledSeqs` 观测契约。
+- 主套件 **389 无回归**；摊销门 **11/11**。
+
+### 14.5 真实触发验证（2026-12-31 深夜，T-002 × B1，prune on / forget off）
+
+Run `prune-check-T-002-multispan-ledger-B1-02`（attempt 1 因 overlay 重复键 YAML 解析失败报废，见 §14.6）：`status=completed`、**125.0s**、grade **4/4**、observer tokens 2,749,659（input 468,969 / output 24,306 / cacheRead 2,256,384）。验收分析器 `experiments/ab/check-prune.mjs` **8 项全 PASS**：
+
+- **A1 审计**：`context/prune` ×2（audit seq 5/9），`context/prune-skipped` ×6（指纹化限流）。
+- **A2 官方协议**：13 个 `compaction/prune` 影子事件**全部**紧邻单节点 replace（seq 138→139 … 251→252），`surfaceOp:{op:'replace',startSeq==endSeq}` 与 `shadowedRange/shadowedSeqs` 全匹配，`sourceEventSeqs:[seq]` 全部指向日志中真实存在的原 `tool/result`（originalFound=13/13，回放可恢复）。
+- **A3 替换文本**：13/13 携带 `[pruned tool output` 标记 + sha256 指纹，单条 5,281 chars（4096 head + 1024 tail + marker）。
+- **A4 tokenMeter/流兼容**：usage 正常产出全程无缺；事件流零 error 类型事件；stderr 无 prune 相关报错。
+- **A5 双口径释放**：#1 = 7 节点 / 292,586 chars / est 73,147 tok / rewrite 18,798 tok（gate ratio 3.89）；#2 = 6 节点 / 264,652 chars / est 66,163 tok / rewrite 20,960 tok（ratio 3.16）。**官方影子计价总和 = 156,477 tok**（13 事件 `shadowedTokenCount` 之和），比 chars/4 est 高 12.3%（官方含消息包装计价）——双口径一致、量级相符。
+- **Skip 归因阶梯可用**：6 条指纹记录覆盖全部拒绝原因（`no_eligible_results`（keep_last_n=2 保护）→ `amortization_gate_denied`（under_max 13→38 个）→ `below_trigger`），gate ratio 与 protectedCounts 全部落审计，无需重跑即可归因。
+- **未覆盖项（如实记录）**：官方 compaction-basic 本次未触发（事件流仅 `compaction/prune`，无 `compaction/summary`），"surfaceOp.replace 与官方压缩叠加"的兼容性仍未验证；PR/F 双开臂时需观察。
+- 功能无退化：3 真实用户轮次全收、判分 4/4、direction/completed 正常。
+
+### 14.6 同期工程修复
+
+- **run.mjs overlay 覆盖 upsert 化**：原实现把配置覆盖**追加**到 config 块尾部，而 `cordis.patch.yml` 已列出全部默认键 → 追加 `contextForgetEnabled` 即 YAMLParseError "Map keys must be unique"（attempt 1 真实暴露）。改为 `upsert(key, value)`：已列键**原地替换**、未列键插到 dataDir 锚点后。既有旗标 `--context-forget-threshold-chars` / `--context-retain-tail-nodes` / `--context-owner` 同样带此潜伏 bug，一并修复。
+- **run.mjs 新增旗标**：`--context-forget-enabled=on|off`、`--context-prune-enabled`、`--context-prune-trigger-chars`、`--context-prune-max-chars-per-result`、`--context-prune-keep-last-n`、`--context-prune-amortization-factor`。
+- **规划器拒绝落审计**：`performPrune` 拒绝分支原为内存态，真实 run 上"未触发"无法归因；新增 `context/prune-skipped` 限流审计（指纹 = reason|gate.ratio，变化才写）。
+- **三臂正交观测字段预埋**：`lib/prune.js` 新增 `pruneHandledSeqs(session)`（影子事件 shadowedSeqs ∪ 替换 payload 指纹标记识别，形状无关）；forget 执行审计新增 `pruneOverlap:{handledSeqs, forgetCandidatesAfterPrune, overlapSeqs, overlapCount}`，forget-decision 采样新增 `pruneHandledCount`。PF 臂 `PF < P + F` 时可直接区分"候选重叠"与"相互抑制"。
+
+### 14.7 剩余待办（按评审顺序更新）
+
+1. ~~Prune 真实触发验证~~ **已完成**（§14.5，8/8 PASS）。
+2. ~~T-002 sanity（harness 多轮）~~ 已完成（§13）。
+3. **H1 扩到 10 任务**（T-002 exemplar 模式）——下一个动作，三臂前必须完成。
+4. 三臂正交接线（臂组合 scoping：P / F / PF）+ 跑 10 任务；PF 臂引用 §14.6 观测字段；forget 释放量过小时正交性结论标注"证据弱"。
+5. Phase 2 批量遗忘上线（§12.2 P-A/P-B/P-C 前置）。

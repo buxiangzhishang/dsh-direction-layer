@@ -1880,7 +1880,9 @@ function makeSurfaceScenario(specs, { baseTime = 1000 } = {}) {
     append(type, data, opts = {}) {
       const ev = { seq: events.length, type, data, time: baseTime + events.length * 1000 };
       events.push(ev);
-      if (type === 'user/message' && opts.surfaceOp?.op === 'replace') {
+      if (opts.surfaceOp?.op === 'replace') {
+        // Official protocol: both tombstone (user/message) and prune
+        // (tool/result) replacements splice the surface range/node.
         const i = nodes.indexOf(opts.surfaceOp.startSeq);
         const j = nodes.indexOf(opts.surfaceOp.endSeq);
         if (i < 0 || j < 0) throw new Error('mock replace range not on surface');

@@ -36,12 +36,14 @@ import {
   estimateSessionChars,
   estimateShadowedChars,
   executeForgetRange,
+  hasActiveCompaction,
   inspectCompactionLock,
   loadDshHelpers,
   planDirectedForget,
   planForgetRange,
   shouldRecordForgetDecision,
 } from './lib/context.js';
+import { executeToolOutputPrune, planToolOutputPrune, pruneHandledSeqs } from './lib/prune.js';
 import { registerDirectionHost } from './lib/compaction-runtime.js';
 import { createStateRoutes } from './lib/state-routes.js';
 import { UsageTracker, estimateTokens, normalizeUsage, renderUsageReport } from './lib/usage.js';
@@ -1111,6 +1113,41 @@ export function apply(ctx, rawConfig = {}) {
     return false;
   }
 
+  // V0.6 P0-2 tool-output Prune (EXECUTION-PLAN §12.6). Registered BEFORE the
+  // forget handler so the cheap per-result pass runs first at each step; the
+  // forget planner re-reads the surface afterwards and sees the shortened
+  // outputs. Shares the amortization gate (lib/amortization.js) with forget.
+  ctx.on('agent/pre-step', async (payload, next) => {
+    try {
+      const agent = payload?.agent;
+      if (!agent || !isAutoPreset(agent)) return next();
+      const state = states.get(agent.id) ?? getState(agent);
+      if (!state?.active || state.paused || state.completed) return next();
+      if (!config.contextPruneEnabled || config.contextOwner === 'existing') return next();
+      const turn = Number.isFinite(payload?.turn) ? payload.turn : null;
+      const step = Number.isFinite(payload?.step) ? payload.step : null;
+      if (turn !== null && step !== null && state.context?.lastPruneTurn === turn && Number.isFinite(state.context?.lastPruneStep)) {
+        if (step - state.context.lastPruneStep < config.contextPruneMinStepGap) return next();
+      }
+      await performPrune(agent, state, {
+        reason: '方向层工具输出修剪（超大结果 head/tail 截断，原文保留于会话日志可回放）',
+        actor: 'system',
+        turn,
+        step,
+        trigger: 'content_threshold',
+      });
+    } catch (error) {
+      try {
+        addTrace(payload?.agent?.id, {
+          kind: 'context-prune-failed',
+          tone: 'warn',
+          text: `工具输出修剪失败：${clipText(messageOf(error), 200)}；会话保持不变`,
+        });
+      } catch { /* best effort */ }
+    }
+    return next();
+  });
+
   // V0.6 direction-aware context governance. Runs before the step's request:
   // only completed phases may be forgotten, current phase/tail/evidence are
   // protected, and the whole span is replaced in one tombstone batch. The
@@ -1384,6 +1421,91 @@ export function apply(ctx, rawConfig = {}) {
   }
 
   /**
+   * V0.6 P0-2 tool-output Prune: plan with the shared policy/gate, execute via
+   * the official compaction/prune protocol, audit as `context/prune`. Skipped
+   * decisions update state.context.lastPruneDecision in memory only (planner
+   * denials are cheap and self-explaining; full sampling lives on forget).
+   */
+  async function performPrune(agent, state, {
+    reason = '工具输出修剪', actor = 'system', turn = null, step = null, trigger = 'content_threshold',
+  } = {}) {
+    if (!agent?.session?.surface) return { skipped: true, reason: 'no_surface' };
+    if (hasActiveCompaction(agent.session)) return { skipped: true, reason: 'compaction_active' };
+    const plan = planToolOutputPrune(agent.session, {
+      triggerChars: config.contextPruneTriggerChars,
+      maxCharsPerResult: config.contextPruneMaxCharsPerResult,
+      headChars: config.contextPruneHeadChars,
+      tailChars: config.contextPruneTailChars,
+      keepLastN: config.contextPruneKeepLastN,
+      excludeTools: config.contextPruneExcludeTools,
+      factor: config.contextPruneAmortizationFactor,
+    });
+    if (!plan.allow || !plan.plan) {
+      state.context = {
+        ...(state.context || {}),
+        lastPruneDecision: {
+          at: Date.now(), allow: false, reason: plan.reason, trigger, turn, step,
+          protectedCounts: plan.protectedCounts ?? null,
+          diagnostics: plan.diagnostics ?? null,
+        },
+      };
+      // Real-session observability (EXECUTION-PLAN §12.6 validation): planner
+      // denials are normally memory-only, which leaves a non-triggering run
+      // unattributable. Persist a rate-limited skip record whenever the denial
+      // fingerprint (reason + gate ratio) changes, so the debugging ladder
+      // (trigger → candidate length → exclusions → extraction) reads straight
+      // off the audit instead of requiring a rerun with new instrumentation.
+      const skipFingerprint = `${plan.reason}|${plan.diagnostics?.gate?.ratio ?? ''}`;
+      if (state.context.lastPruneSkipAudit !== skipFingerprint) {
+        state.context.lastPruneSkipAudit = skipFingerprint;
+        try {
+          save(agent, state, 'context/prune-skipped', actor,
+            `工具输出修剪未触发：${plan.reason}`,
+            {
+              trigger, turn, step, planReason: plan.reason,
+              protectedCounts: plan.protectedCounts ?? null,
+              diagnostics: plan.diagnostics ?? null,
+            });
+        } catch { /* audit persistence must never block the step */ }
+      }
+      return { skipped: true, plan };
+    }
+    const result = await executeToolOutputPrune(agent, plan.plan, { reason, actor });
+    state.context = {
+      ...(state.context || {}),
+      lastPruneDecision: {
+        at: Date.now(), allow: true, reason: 'ok', trigger, turn, step,
+        prunedCount: result.pruned.length, failedCount: result.failed.length,
+        charsRemoved: result.charsRemoved, partial: result.partial,
+        gate: plan.diagnostics?.gate ?? null,
+      },
+      ...(result.pruned.length ? {
+        lastPruneTurn: Number.isFinite(turn) ? turn : null,
+        lastPruneStep: Number.isFinite(step) ? step : null,
+      } : {}),
+    };
+    save(agent, state, 'context/prune', actor,
+      `工具输出修剪 ${result.pruned.length} 个节点，释放 ${result.charsRemoved} 字符${result.failed.length ? `（失败 ${result.failed.length}，下轮重试）` : ''}`,
+      {
+        trigger, turn, step, reason,
+        pruned: result.pruned, failed: result.failed,
+        charsRemoved: result.charsRemoved, partial: result.partial,
+        releasedTokens: plan.plan.releasedTokens,
+        cacheRewriteTokens: plan.plan.cacheRewriteTokens,
+        gate: plan.diagnostics?.gate ?? null,
+        protectedCounts: plan.protectedCounts ?? null,
+      });
+    if (result.pruned.length) {
+      addTrace(agent.id, {
+        kind: 'context-prune',
+        tone: 'info',
+        text: `工具输出修剪：${result.pruned.length} 个超大结果已截断（释放约 ${result.charsRemoved} 字符）${result.failed.length ? `，${result.failed.length} 个失败将下轮重试` : ''}`,
+      });
+    }
+    return { skipped: false, result };
+  }
+
+  /**
    * Direction-layer owned forget path. Automatic mode uses the direction-aware
    * planner; manual commands keep an explicit user override. Returns
    * `{ skipped: true, evaluation }` when automatic policy declines.
@@ -1449,18 +1571,20 @@ export function apply(ctx, rawConfig = {}) {
               : (Number.isFinite(evaluation.availableChars) ? evaluation.availableChars : null);
             const requiredChars = Number.isFinite(evaluation.requiredChars) ? evaluation.requiredChars : null;
             const protectedEvidenceCount = Array.isArray(evaluation.protectedEvidence) ? evaluation.protectedEvidence.length : 0;
+            let pruneHandledCount = null;
+            try { pruneHandledCount = pruneHandledSeqs(agent.session).length; } catch { /* observability only */ }
             state.context = {
               ...state.context,
               lastForgetDecisionAudit: {
                 at: decisionAt, turn, step, reason: evaluation.reason, trigger,
-                candidateChars, requiredChars, protectedEvidenceCount,
+                candidateChars, requiredChars, protectedEvidenceCount, pruneHandledCount,
               },
             };
             save(agent, state, 'context/forget-decision', 'system',
               `未执行遗忘：${evaluation.reason}${candidateChars !== null && requiredChars !== null ? `（候选 ${candidateChars}/${requiredChars} 字符）` : ''}`,
               {
                 trigger, mode: 'auto', turn, step, reason: evaluation.reason,
-                candidateChars, requiredChars, protectedEvidenceCount,
+                candidateChars, requiredChars, protectedEvidenceCount, pruneHandledCount,
                 blockers: evaluation.blockers || [], rules: evaluation.rules || [],
                 directionVersion: evaluation.directionVersion ?? null, sampled: true,
               });
@@ -1476,6 +1600,25 @@ export function apply(ctx, rawConfig = {}) {
       if (!plan) throw new DirectionError('没有可安全遗忘的已回答历史（需要保留最近 tail，且不能切断 tool 调用/结果配对）');
     }
     const kinds = forgottenKinds(agent.session, plan.shadowedSeqs);
+    // Three-arm orthogonality observability (EXECUTION-PLAN §12.7): the forget
+    // planner reads the post-prune surface, so its candidates are already
+    // shrunk wherever the prune pre-step landed. Persist the handled set and
+    // the overlap against this batch so PF < P + F can be attributed to
+    // object overlap instead of mutual suppression.
+    let pruneOverlap = null;
+    try {
+      const handledSeqs = pruneHandledSeqs(agent.session);
+      if (handledSeqs.length) {
+        const handledSet = new Set(handledSeqs);
+        const overlapSeqs = plan.shadowedSeqs.filter((s) => handledSet.has(s));
+        pruneOverlap = {
+          handledSeqs,
+          forgetCandidatesAfterPrune: [...plan.shadowedSeqs],
+          overlapSeqs,
+          overlapCount: overlapSeqs.length,
+        };
+      }
+    } catch { /* observability must not break forget */ }
     const policy = evaluation ? {
       name: evaluation.policy,
       directionVersion: evaluation.directionVersion,
@@ -1559,6 +1702,7 @@ export function apply(ctx, rawConfig = {}) {
       rules: policy?.rules || [],
       protectedSeqs: policy?.protectedSeqs?.length ?? 0,
       cache: policy?.cache || null,
+      pruneOverlap,
     });
     return { tombstone, result, kinds, evaluation };
   }
