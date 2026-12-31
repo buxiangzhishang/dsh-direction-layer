@@ -156,6 +156,14 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 - `/compact`（DSH `command-compact`）通过统一引擎的 `compactNow` 工作；本插件另提供 `/direction ...` 控制命令；
 - `chat`/`ptc`/`minimal`/`cordis` 使用 DSH 内置 `compaction-basic` 自动压缩，阈值 0.9；插件不修改它们。若未来 DSH 改动这些预设，升级需重新核对。
 
+### 4.7 工具输出剪枝（Prune，方向层可选）
+
+- **机制**：`lib/prune.js` 把超过 `contextPruneTriggerChars`（默认 50,000 字符）的单条工具输出替换为剪枝节点，保留头 `contextPruneHeadChars`（4096）与尾 `contextPruneTailChars`（1024）字符，中间以 `[pruned tool output ...]` 标记截断；最近 `contextPruneKeepLastN`（2）条与 `contextPruneExcludeTools` 中的方向层工具不参与剪枝。
+- **协议与观测**：每个剪枝结果对应一个影子事件 `compaction/prune`，并紧邻一个单节点 `surfaceOp: {op:'replace', startSeq, endSeq}` 事件（含 `sourceEventSeqs` 供回放）；tokenMeter 按剪后重发体积计价，`compaction-basic` 摘要后仍可正确覆盖剪后节点（兼容性已由 `check-compat` K1–K6 实证）。
+- **摊销门控**：剪枝必须通过共享 `amortizationGate()`（`lib/amortization.js`）：批量释放 token ≥ `contextPruneAmortizationFactor`（默认 2）× 缓存重写 token，否则拒绝并写限流审计。当前仅 prune 路径接入共享门控；forget 路径接入共享门控属 Phase-2 多事务批量遗忘执行器（执行计划 §12.2/§14.7）待办。
+- **默认关闭**：`contextPruneEnabled` 默认 `false`，需在 `cordis.patch.yml` 的 `dsh-direction-layer` 配置中显式开启；与 `contextForgetEnabled` 相互独立，可分别或同时开启（P / F / PF / B 四臂即由这两个开关组合）。
+- **实验观测字段**：`executed / shadowEvents / nodes / releasedTokens / rewriteTokens / skipped（按原因限流）` 写入审计；prune 决策与 forget 候选重叠记录在 `forget` 决策的 `pruneOverlap` 中（`handledSeqs / forgetCandidatesAfterPrune / overlapSeqs / overlapCount`）。
+
 ---
 
 ## 五、遗忘方式（Forgetting）
@@ -297,7 +305,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 - `direction_complete`：收尾前提交摘要 + 验证证据；
 - `direction_memory`：V0.5 长期状态 `promote` / `hypothesis` / `recall`。
 
-### 配置（完整 20 项）
+### 配置（完整 29 项）
 
 在 profile `cordis.patch.yml` 的 `dsh-direction-layer` 行修改 `config`；完整默认值见 `lib/core.js` 的 `DEFAULT_CONFIG`，包内 `cordis.patch.yml` 也列出一份完整默认项。当前未导出 Config schema，Settings 中可能看不到结构化表单。
 
@@ -323,6 +331,15 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 | `rehydrationEscalationThreshold` | `2` | 同一 tombstone 重检索达此次数后停止遗忘并升级（1–20） |
 | `briefBudgetChars` | `1400` | canonical brief 字符预算（240–8000） |
 | `allowHighRiskAutoPromote` | `false` | **安全敏感**：是否允许非用户 actor 在 `riskTier=high` 时自动 Promote；默认拒绝 |
+| `contextPruneEnabled` | `false` | 是否启用工具输出剪枝（prune，见 §4.7）；默认关闭，待三臂正交实验结论后决定 |
+| `contextPruneTriggerChars` | `50000` | 单条工具输出超过该字符数才进入剪枝候选 |
+| `contextPruneMaxCharsPerResult` | `16384` | 剪枝后单条结果保留的最大字符数 |
+| `contextPruneHeadChars` | `4096` | 剪枝节点保留的头部字符数 |
+| `contextPruneTailChars` | `1024` | 剪枝节点保留的尾部字符数 |
+| `contextPruneKeepLastN` | `2` | 始终保留最近 N 条工具输出不剪枝 |
+| `contextPruneExcludeTools` | `direction_propose,direction_complete,direction_memory,direction_status,direction_recall,direction_forget` | 永不剪枝的工具名逗号列表 |
+| `contextPruneMinStepGap` | `3` | 两次 prune 之间的最小 step 间隔 |
+| `contextPruneAmortizationFactor` | `2` | 摊销门控系数：释放 token 须 ≥ 系数 × 缓存重写 token |
 
 ---
 
@@ -347,15 +364,16 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 - **Host 鉴权是进程级 owner**：不是 per-session 隔离；任何 owner Peer 都能读/改窗口 key 与状态路由。
 - **默认压缩线 0.7 尚未经实验验证，且主要影响 standard 自动摘要**：它把 deepseek-flash 1M 路由的有效触发线从约 759k 提前到约 734k，可能更早、更频繁地摘要；已有实验数据基于 0.9，不能直接外推到 0.7。direction 的常规自动遗忘仍由 `contextForgetThresholdChars` 决定，不受 0.7 影响。
 - **遗忘有真实代价**：被 tombstone 的细节需要 recall 才能取回；重检索达阈值会升级并停止继续遗忘；极端保护条件可能让可遗忘空间不足，只能摘要回退或提前触发。
+- **摊销门控尚未双路径共用**：`lib/amortization.js` 要求 forget 与 prune 两条路径都调用共享 `amortizationGate()`/`degradeToViableSubset()`，当前仅 `lib/prune.js` 接入；`lib/context.js` 的 forget 路径仍按原逻辑执行，Phase-2 多事务批量遗忘执行器接入共享门控仍是执行计划 §14.7 的待办（§12.2 P-A/P-B/P-C 前置）。
 - **长期状态/证据门禁有维护成本**：需要模型正确调用 `direction_memory`/`direction_propose`/`direction_complete`；证据不足/冲突/stale 会阻塞 `done_ready`。artifact stale 现在可通过 `verify` 或同 key 重 promote 恢复；`stale_facts` 仍没有复活路径。
 - **证据门禁仍是“来源可追溯”而非“可证伪”**：`direction_complete` 的 `verification_evidence` 仍是模型填写的字符串，Host 不重跑；`read`/`grep` 仍被记为 hard evidence。完整回执/受控检查设计与“`read`/`grep` 降级为 provenance”的改造已写入 [H1/P1 任务规格](docs/H1-P1-long-horizon-task-spec.md)，尚未实现。
-- **研究结论有限**：8 个短任务的 A/B 未显示可检测成功率提升（baseline 94% 天花板），token 约 2 倍；自预填 pilot 未显示“正向幻觉”收益；P1 遗忘强度阈值实验尚未开始。方向层的长期收益仍需更难/更长程任务验证。
+- **研究结论有限**：8 个短任务的 A/B 未显示可检测成功率提升（baseline 94% 天花板），token 约 2 倍；自预填 pilot 未显示“正向幻觉”收益；P1 遗忘强度阈值实验尚未开始；4 臂正交子实验目前 47 个有效 run（2 reps）仅有方向性观察（prune 中位 −42% token、forget 单开无净收益、200k 默认阈值 forget 基本不触发），MDE/功效不足。方向层的长期收益仍需更难/更长程任务验证。
 - **实现规模**：`index.js` 仍约 2.2k 行（已抽出 `lib/state-routes.js`）；命令/Tool 处理器可继续拆分；README 与 `lib/client.js` 仍存在少量重复状态渲染。
 - **非 npm 发布形态**：包名 `@local/dsh-direction-layer`，面向本地/源码安装；`private` 已移除、有 MIT 许可，但 npm 发布名可能需要调整 scope。
 
 ## 十二、实验证据与诚实结论
 
-- **自动化测试**：`node test/run.mjs` → **389 checks passed**（22 个测试组；新增 12 项 artifact 生命周期/复活/旧状态迁移/GC + 1 项 below-threshold 采样）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 A/B tasks; multi-turn H1 task T-002 delegated)**；`node experiments/h1/selftest.mjs` → **8 checks passed**；`node experiments/h1/validate-tasks.mjs` → **ALL H1/P1 TASK DEFINITIONS VALID (3 definitions, 1 template)**；`node test/amortization.test.mjs` → **11 pass**；Electron Node 下 `test/engine-smoke.mjs` → **11 checks passed**（含 `direction-noforget` 的 0.7 压力线主动摘要、overflow 摘要兜底、auto pre-step 门控回归）。
+- **自动化测试**：`node test/run.mjs` → **389 checks passed**（22 个测试组；新增 12 项 artifact 生命周期/复活/旧状态迁移/GC + 1 项 below-threshold 采样）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 A/B tasks; multi-turn H1 task T-002 delegated)**；`node experiments/h1/selftest.mjs` → **8 checks passed**；`node experiments/h1/validate-tasks.mjs` → **ALL H1/P1 TASK DEFINITIONS VALID (3 definitions, 1 template)**；`node test/amortization.test.mjs` → **11 pass**（共享摊销门控）；`node test/prune.test.mjs` → **15 pass**（prune 执行/影子事件/审计字段/持久化拒绝/重叠观测）；两者均已加入 CI test job；Electron Node 下 `test/engine-smoke.mjs` → **11 checks passed**（含 `direction-noforget` 的 0.7 压力线主动摘要、overflow 摘要兜底、auto pre-step 门控回归）。
 - **H1 任务集起步（真实会话 sanity）**：`T-001-log-aggregator` 为功能正确性用例；`T-002-multispan-ledger` 为 3 条真实用户轮次 × 约 310k chars dump 的多段压力任务。**T-002 真实 DSH B1 会话 attempt 2**：`real_user_turns=3`、`modelUpdates=2`、`context/forget` 2 次（`forget-28` 100,147 tokens + `forget-49` 51,753 tokens，合计 151,900）、`grade 4/4`、耗时 150.2s、observer total tokens 4,902,046；`check-multispan` 显示 segments=3、total ceiling 311,043 tokens。attempt 1 因模型在第 1 轮提前 `direction_complete` 导致 `forget=0`，已修复多轮提示并保留为反例。详见 [T-002 NOTES](experiments/h1/tasks/T-002-multispan-ledger/NOTES.md)。这仍是 T-002 单臂 sanity，**不是 H1 三臂实验，H1 尚无结论**。
 - **配对 A/B（2026-12-29，8 个单文件 JS 任务 × 2 重复 × 3 组 = 48 runs）**：
   - A 基线 15/16，B1 仅方向层 16/16，B2 方向层+外部 15/16；成功率差异均无统计证据（McNemar p=1）；
@@ -365,7 +383,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 - **自预填 pilot（`experiments/self-prefill`）**：研究任务 baseline 97.2%，positive 100%（仅差 1 题，无法检验）；文学盲评 neutral 8.49 > scaffold 8.17 > positive 7.99（n=8/arm，同模型盲评，仅方向信号）。空泛正向自我暗示没有可靠收益。
 - **A 层诊断**：`scripts/field-diagnostics.mjs` 在真实方向层审计上得到 `pipeline_status=ok_no_activity`（10 个文件，`forget=0`、`recall=0`，9 个旧状态无 memory 字段；方向检查点 5 个）；在 A/B/v06 pilot raw 上 `forget=7`、`recall=0`。脚本现在还输出 `belowThresholdDecisions`、`forgetDecisionEvents`、`directionCheckpoints`、最近一次未执行决策的 `candidateChars/requiredChars/protectedEvidenceCount` 与采样原因分布；**P1 必须新增长程任务与数据**。
 - **P1 预注册**：见 [docs/P1-forgetting-threshold-experiment.md](docs/P1-forgetting-threshold-experiment.md)；主因子 `contextForgetThresholdChars`、第一轮 3 档 × 20 任务仅方向性、第二轮 5–6 档 × 50+ 配对 run 才估拐点；`protected_constraints`/`scoping_assertions` 已写入共享任务规格，旧任务的约束违背率仍只能标 proxy。
-- **H1 核心价值实验（未开跑）**：见 [docs/H1-P1-long-horizon-task-spec.md](docs/H1-P1-long-horizon-task-spec.md)。三臂为 `standard`、`direction-noforget`、`direction-full`；H1 主对比是 `direction-full vs standard`，机制对比是 `direction-noforget vs standard`，遗忘对比是 `direction-full vs direction-noforget`。规格明确了 `protected_constraints`、`scoping_assertions`、判分器隔离、回执字段、MDE/功效与固定/可变 token 账本；当前已有 T-001/T-002 两个任务与判分闭环、T-002 完成单臂真实 sanity，但**H1 三臂实验尚未开跑，H1 尚无结论**。规格 §1.2 的触发对称性已实现：`direction-noforget` 在 `contextForgetEnabled=false` 时与 `standard` 同线在 0.7 pressure 线上主动摘要（不写 tombstone），overflow 仍有摘要兜底；`direction-full` 仍把 pressure 治理交给 Host 字符阈值遗忘。engine smoke 已覆盖该门控。§2.3/§3.3 另明确：单用户消息任务必须由方向卡更新制造阶段边界（否则 `direction-full` 不可能产生 `forget`）；scoping 需记录 `direction_update_count`/`phase_boundary_count`、`below_threshold_decisions`、`protected_evidence_count`；`chars/4` 对中文/代码混排只是估算，P1 必须固定语言构成或分层，不能把字符阈值写成 token 剂量。
+- **H1 核心价值实验（规格与判分就绪，三臂尚未开跑；4 臂正交子实验进行中）**：见 [docs/H1-P1-long-horizon-task-spec.md](docs/H1-P1-long-horizon-task-spec.md)。H1 三臂为 `standard`、`direction-noforget`、`direction-full`；H1 主对比是 `direction-full vs standard`，机制对比是 `direction-noforget vs standard`，遗忘对比是 `direction-full vs direction-noforget`。规格明确了 `protected_constraints`、`scoping_assertions`、判分器隔离、回执字段、MDE/功效与固定/可变 token 账本；当前已有 T-001/T-002 两个任务与判分闭环、T-002 完成单臂真实 sanity，但**H1 三臂实验尚未开跑，H1 尚无统计结论**。当前已跑的是两个 preset 内的 4 臂正交子实验（B=剪/忘都关、P=仅 prune、F=仅 forget、PF=两者开；统一 `contextForgetThresholdChars=120000`）：4 任务 × 4 臂 × 2 reps = 32 个有效 run（T-002/T-007/T-009/T-011，215.8M tokens，全部 4/4、scoping 0 FAIL）显示 P/PF 中位 total tokens 3.7M vs B 6.4M（约 −42%），forget 单开无净收益（F 中位 7.4M、均值 10.1M，均高于 B），C1（PF forget 触发 7/8=87.5%）、C2（overlap 释放占 PF 总释放 4.1%）、C3（任务间/rep F 比 0.04–0.35）通过、聚合加性 PF/(P+F)=0.97；扩至 T-002…T-011 后累计 47 个有效 run（≈304M tokens，含 6 个新任务 rep1 共 12 个 + T-004 B-01 + 200k 部署对照 T-002 F/PF 2 个），6 个新任务 rep1 上 PF 4/6 更省（合计 PF/P=0.48）与 32-run 子集 PF≈P 方向不一致、幅度不可外推，200k 默认阈值下 PF 为 prune 3 次、forget 0 次（候选峰值 160,827 < 200,704）；另有 41 个 run 因 `ACCOUNT_QUOTA` 失败已隔离到 `results/quarantine-quota-*/`；2 reps 功效不足，以上均为方向性观察。规格 §1.2 的触发对称性已实现：`direction-noforget` 在 `contextForgetEnabled=false` 时与 `standard` 同线在 0.7 pressure 线上主动摘要（不写 tombstone），overflow 仍有摘要兜底；`direction-full` 仍把 pressure 治理交给 Host 字符阈值遗忘。engine smoke 已覆盖该门控。§2.3/§3.3 另明确：单用户消息任务必须由方向卡更新制造阶段边界（否则 `direction-full` 不可能产生 `forget`）；scoping 需记录 `direction_update_count`/`phase_boundary_count`、`below_threshold_decisions`、`protected_evidence_count`；`chars/4` 对中文/代码混排只是估算，P1 必须固定语言构成或分层，不能把字符阈值写成 token 剂量。
 
 ## 十三、项目结构、测试与开源
 
@@ -379,6 +397,8 @@ lib/
   compaction-engine.js        统一 CompactionEngine（标准摘要 / 方向 tombstone）
   compaction-policy.js        预留感知阈值与压力分档
   compaction-runtime.js       Host ↔ 预设引擎桥接
+  prune.js                    工具输出剪枝（影子事件 + surfaceOp.replace + 审计）
+  amortization.js             共享缓存摊销门控（amortizationGate / degradeToViableSubset）
   state-routes.js             状态/时间线/window-key HTTP 路由（从 index.js 抽出）
   provider.js                 OpenAI 兼容外部规划器
   guard.js                    破坏性 shell 命令启发式门禁
@@ -398,6 +418,8 @@ docs/
   V0.5-optimization-direction.md
 test/
   run.mjs                     389 项断言
+  amortization.test.mjs       11 项断言（共享摊销门控）
+  prune.test.mjs              15 项断言（prune 执行/影子事件/审计/门控/重叠）
   engine-smoke.mjs            Electron Node 下 11 项引擎 smoke
 ```
 
@@ -405,6 +427,8 @@ test/
 
 ```powershell
 node test/run.mjs
+node test/amortization.test.mjs             # 11 pass（共享摊销门控）
+node test/prune.test.mjs                    # 15 pass（prune 执行/审计/门控）
 node experiments/ab/validate-tasks.mjs
 node experiments/h1/selftest.mjs            # H1 scoping 判定器 8 checks
 node experiments/h1/validate-tasks.mjs      # 当前 3 个 definitions（T-001/T-002 + T-000 模板）
@@ -414,7 +438,7 @@ $env:ELECTRON_RUN_AS_NODE = '1'
 & $env:DSH_NODE_EXECUTABLE test/engine-smoke.mjs   # 11 checks passed
 ```
 
-CI（`.github/workflows/ci.yml`）：普通 Node job 运行语法检查 + `test/run.mjs` + A/B `validate-tasks.mjs` + H1 scoping `selftest.mjs` + H1/P1 任务契约校验；`engine-smoke` 作为可选 self-hosted job，仅在配置 `DSH_NODE_EXECUTABLE`/`DSH_INSTALL_DIR` 时运行。
+CI（`.github/workflows/ci.yml`）：普通 Node job 运行语法检查 + `test/run.mjs` + `test/amortization.test.mjs` + `test/prune.test.mjs` + A/B `validate-tasks.mjs` + H1 scoping `selftest.mjs` + H1/P1 任务契约校验；`engine-smoke` 作为可选 self-hosted job，仅在配置 `DSH_NODE_EXECUTABLE`/`DSH_INSTALL_DIR` 时运行。
 
 ### 开源
 
@@ -425,4 +449,4 @@ CI（`.github/workflows/ci.yml`）：普通 Node job 运行语法检查 + `test/
 
 ### English summary
 
-Direction Layer is a sparse direction-control and context-governance plugin for DeepSeek Harness. A small direction card (current main item + next verification action, with update budget/cooldown/evidence) steers long-running work instead of rewriting hidden reasoning every step. Direction mode owns its context through a unified compaction engine: reservation-aware thresholds, cache-aligned tombstone forgetting with protected current phase/evidence/tail, crash-safe compaction transactions, and summary fallback only on overflow. A V0.5 long-term state layer adds verified facts, decisions, constraints, artifacts and evidence-gated promotion; artifacts now have a recoverable lifecycle (`active`/`unresolved`/`stale`/`superseded`) with Host-hash verification receipts, same-key supersede and legacy-state migration. `direction_complete` is a soft, auditable completion gate rather than a hard block. External planners are treated as untrusted candidates. The project is MIT-licensed, dependency-free, and documented with paired A/B results, failure modes, an artifact-lifecycle spec and a pre-registered H1/H2 experiment plan.
+Direction Layer is a sparse direction-control and context-governance plugin for DeepSeek Harness. A small direction card (current main item + next verification action, with update budget/cooldown/evidence) steers long-running work instead of rewriting hidden reasoning every step. Direction mode owns its context through a unified compaction engine: reservation-aware thresholds, cache-aligned tombstone forgetting with protected current phase/evidence/tail, crash-safe compaction transactions, and summary fallback only on overflow. A V0.5 long-term state layer adds verified facts, decisions, constraints, artifacts and evidence-gated promotion; artifacts now have a recoverable lifecycle (`active`/`unresolved`/`stale`/`superseded`) with Host-hash verification receipts, same-key supersede and legacy-state migration. `direction_complete` is a soft, auditable completion gate rather than a hard block. Optional tool-output pruning (`contextPrune*`, off by default) replaces oversized tool outputs via `compaction/prune` shadow events and single-node `surfaceOp.replace`, gated by a shared cache-amortization gate (currently wired to prune; the forget path joins in Phase 2). External planners are treated as untrusted candidates. The project is MIT-licensed, dependency-free, and documented with paired A/B results, failure modes, an artifact-lifecycle spec and a pre-registered H1/H2 experiment plan.

@@ -28,6 +28,10 @@ jobs:
           if ($failed -gt 0) { exit 1 }
       - name: Acceptance tests
         run: node test/run.mjs
+      - name: Amortization gate tests
+        run: node test/amortization.test.mjs
+      - name: Prune tests
+        run: node test/prune.test.mjs
       - name: Validate A/B task fixtures
         run: node experiments/ab/validate-tasks.mjs
       - name: H1/P1 scoping self-test
