@@ -1,7 +1,7 @@
 # Direction Layer paired A/B pilot (h1-3arm-120k-t008)
 
-- Generated: 2026-12-31T14:17:04.750Z
-- Route: deepseek-official/deepseek-flash, reasoningEffort=high, maxTokens=24000, timeoutMs=600000
+- Generated: 2026-12-31T14:39:41.007Z
+- Route: deepseek-account/deepseek-flash, reasoningEffort=high, maxTokens=24000, timeoutMs=1800000
 - Arms: A=baseline-standard; B1=direction-main-model-only; B2=direction-external-planner
 
 ## Run-level results
@@ -10,13 +10,14 @@
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---|---:|---|---|
 | h1-3arm-120k-t008-T-008-template-engine-P-01 | T-008-template-engine | P | completed | 4/4 ✓ | 56 | 56 | 81 | 1077232 | 28792 | 5789824 | 6895848 | 0/0 | 147.9 | yes | yes |
 | h1-3arm-120k-t008-T-008-template-engine-PF-01 | T-008-template-engine | PF | completed | 4/4 ✓ | 59 | 59 | 91 | 1595819 | 37565 | 8896896 | 10530280 | 0/0 | 203.6 | yes | no |
+| h1-3arm-120k-t008-T-008-template-engine-PF-02 | T-008-template-engine | PF | completed | 4/4 ✓ | 33 | 33 | 46 | 266565 | 22563 | 1528448 | 1817576 | 0/0 | 111.7 | yes | yes |
 
 ## Arm aggregates (descriptive only; pilot n=2 per arm)
 
 | Arm | Runs | Hidden-test success | Median duration s | Median input tokens | Median output tokens | Median cache read | Median total tokens | Median steps | Median tools | Median external calls/tokens | Direction completed | Bypass |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---:|---:|
 | P (prune-only) | 1 | 1/1 | 147.9 | 1077232 | 28792 | 5789824 | 6895848 | 56 | 81 | 0/0 | 1/1 | 1/1 |
-| PF (prune+forget) | 1 | 1/1 | 203.6 | 1595819 | 37565 | 8896896 | 10530280 | 59 | 91 | 0/0 | 1/1 | 0/1 |
+| PF (prune+forget) | 2 | 2/2 | 157.6 | 931192 | 30064 | 5212672 | 6173928 | 46 | 68.5 | 0/0 | 2/2 | 1/2 |
 
 ## Caveats
 
