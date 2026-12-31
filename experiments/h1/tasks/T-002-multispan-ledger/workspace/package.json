@@ -1,0 +1,8 @@
+{
+  "name": "t002-multispan-ledger",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/frozen/render.test.mjs"
+  }
+}

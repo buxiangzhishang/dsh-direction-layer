@@ -1,0 +1,301 @@
+# 方向层优化执行计划（2026-12-31）
+
+状态：**执行计划 v1.2**（2026-12-31 Phase 0 执行完毕见 §11；评审终版修订——跨段多事务三前置、分段实测数据、0.7 阈值决策、脱敏脚本化、新测试契约——见 §12。基线版 §0–§10 保留）  
+关联文档：[V0.5-optimization-direction.md](V0.5-optimization-direction.md)（V0.5/V0.6 设计与完成记录）、[H1-P1-long-horizon-task-spec.md](H1-P1-long-horizon-task-spec.md)（H1/P1 实验规格）、[P1-forgetting-threshold-experiment.md](P1-forgetting-threshold-experiment.md)（P1 预注册）  
+本计划不推翻上述规格，只把"接下来做什么、按什么顺序、用什么参数"写死；冲突处以本计划为执行口径。
+
+---
+
+## 0. 结论先行
+
+三个差距判断已经过数据复核，按以下优先级执行：
+
+1. **Phase 0（归因，1–2 天，不改代码）**：审计脱敏导出 → 保护条件消融 (c) 先行 → escalation 触发检查。complete 重复调用问题已在复核中关闭（不存在异常）。
+2. **Phase 1（并行开工）**：P0-2 tool-output Prune ∥ H1 最小任务集（10 个任务 + 判分器隔离）。Prune 的效果只有长程任务能验证，两者必须同周启动。
+3. **Phase 2**：P0-1 批量遗忘（目标驱动释放 + cache 摊销门 + block 对齐），同批完成真实 tokenizer 剂量标定。
+4. **Phase 3**：P1-1 降成本（注入瘦身 + cache 命中率 proxy 实验；cadence 不动）。
+5. **Phase 4**：P2 证据门禁硬化分域推进；P3 工程拆分延后至 H1 跑起来之后。
+
+---
+
+## 1. 已核实的归因结论（执行依据）
+
+以下事实均来自仓库 raw 数据与严格口径复核，是本计划的出发点：
+
+| # | 结论 | 数据依据 | 对执行的含义 |
+|---|---|---|---|
+| F1 | 8 任务 A/B 无成功率证据（baseline 94% 天花板） | formal-analysis.md：A 15/16、B1 16/16、B2 15/16，McNemar p=1 | 价值证明完全依赖 H1 长程任务集 |
+| F2 | B1 成本 2.047×（中位 token 比，CI 1.63–2.65）、耗时 1.95× | observer 账本 provider-reported token；**与 chars/4 无关** | 成本结论已关闭；chars/4 只影响 P1 剂量标定 |
+| F3 | B1 步数 +2.7（10.25 vs 7.56），其中 propose/complete 各占 1 步 | 严格 `"type":"tool/call"` 统计：B1 = propose×1 + complete×1/run；B2 = propose×0 + complete×1；v06 = propose×3 + complete×1 | cadence 是设计意图，非噪声；剩余 ~0.7 步为行为差异，不作为优化目标 |
+| F4 | **complete 无重复调用异常**（此前"complete×3"是 grep 口径错误，混入工具 schema 与策略段文本） | 2026-12-31 18:01 复核 | "幂等修复"降级为可选加固；成本优化重心转向每步注入 × 缓存读 |
+| F5 | 遗忘释放量级不足 | v06-direction-final：2 个 tombstone = 1,393 + 853 = 2,246 tokens | 双口径：相对触发阈值（≈50k tokens）4.5%，相对 734k 压力线 0.3%，**两个口径都要报** |
+| F6 | 遗忘决策字段不在仓库 raw | `candidateChars/requiredChars/reason` 在 `$DSH_HOME/direction-layer/sessions/*.jsonl` | 消融前必须先导出真实会话审计（先脱敏） |
+| F7 | recall=0、escalation 未在实战触发 | A 层诊断（10 文件 forget=0/recall=0；A/B/v06 raw forget=7、recall=0） | 抖动路径未被真实负载行使，P1 需按 §4.3 两臂设计 |
+| F8 | A/B 与 v06 中 `direction_memory` promote 为 0 | 真实运行无 memory 字段 | 证据门禁在实战几乎未行使；read/grep 降级的牵连评估依赖 H1 运行数据 |
+
+---
+
+## 2. Phase 0：归因三件套（1–2 天，零代码改动）
+
+### 2.1 任务 0-1：审计导出（含脱敏检查单）
+
+从 `$DSH_HOME/direction-layer/sessions/` 与 `usage/` 导出真实会话审计，用于 0-2 消融。导出前逐项确认：
+
+- [ ] 不含密钥/令牌（README 承诺不写 key，但需检查工具参数中是否夹带）；
+- [ ] 本地路径脱敏，或只保留结构字段（类型计数、长度、原因、保护项）；
+- [ ] 导出文件不进 git：放入 `experiments/ab/results/raw/` 或专用 raw 目录，确认 `.gitignore` 覆盖；
+- [ ] 保留原始 seq/time 以便与 events.jsonl 对齐。
+
+### 2.2 任务 0-2：保护条件消融（因子 (c) 先行）
+
+一次只动一个因子，其余固定。输出同时报告双口径：
+
+- `released / trigger_threshold`（触发阈值口径）
+- `released / pressure_line`（压力线口径）
+
+| 因子 | 操纵参数 | 档位 |
+|---|---|---|
+| (a) 触发阈值位置 | `contextForgetThresholdChars` | 100k / 200k / 400k |
+| (b) 单次释放目标 | 新增 `contextForgetTargetChars` 或"清到安全线"开关 | 够到阈值即停（现状）/ 清到 0.5× 阈值 / 清到 0.25× 阈值 |
+| (c) 保护条件 | `contextRetainTailNodes`、当前阶段保护、证据引用保护 | 逐条放宽，一次一条 |
+
+执行顺序：**(c) → (a) → (b)**。(c) 零代码改动、最便宜；(b) 需要新增配置项，与 Phase 2 合并实现。
+
+判读规则：
+
+- 放宽 (c) 后释放量大幅上升 → 问题在保护条件，Phase 2 侧重重设计保护条件；
+- 放宽后仍小 → 问题在阈值位置与释放目标，Phase 2 侧重 (a)(b)。
+
+### 2.3 任务 0-3：escalation 触发检查
+
+在现有审计中确认 `rehydrationEscalationThreshold` 是否曾触发（结合 recall=0，预期未触发）。产出：P1 两臂设计的可行性确认（见 §4.3）。
+
+### 2.4 已关闭项（不再投入）
+
+- complete×3 根因分类：**已关闭**（F4，无异常）；
+- chars/4 对成本结论的影响：**已关闭**（F2，无影响）。
+
+---
+
+## 3. Phase 1：P0-2 Prune ∥ H1 最小任务集（同周并行）
+
+### 3.1 P0-2 tool-output Prune
+
+- 超长工具输出保留头/尾 + fingerprint + 原文指针，模型看缩短版，原文留在 session log；
+- 参数设计借鉴 Anthropic `clear_tool_uses_20250919`：`trigger` / `keep N 对` / `clear_at_least`（本次释放 < 2× 缓存重写成本则不动）/ `exclude_tools` 白名单；
+- 捕获时截断：per-result max chars（大输出在缓存模式下每轮重复计费，此项收益最直接）；
+- 不改保护条件重设计（那是 Phase 2 的事），只做输出形态治理；
+- 验收：在 H1 最小任务集上至少 1 个任务真实触发 Prune，审计记录释放量（双口径）。
+
+### 3.2 H1 最小任务集（10 个 + 判分器隔离）
+
+- 按 [H1-P1-long-horizon-task-spec.md](H1-P1-long-horizon-task-spec.md) §2 schema 构建：3 阶段、`big_outputs`（180k+250k tokens 工具输出）、`protected_constraints`、`scoping_assertions`；
+- 判分器与任务哈希冻结、判分器隔离规则按规格 §4 执行；
+- 先 10 个最小可用任务，跑通管线后再扩到规格要求的规模；
+- 基线成功率目标带：30%–60%（远离天花板）；
+- **token 计量**：全程使用 provider-reported token（与 F2 口径一致），禁止用 chars/4 估算剂量或成本。
+
+---
+
+## 4. Phase 2：P0-1 批量遗忘
+
+前置：Phase 0 消融判读完成（决定保护条件 vs 阈值/释放目标的重心）。
+
+1. **目标驱动释放**：从预留感知安全线（`computeTargetLimit` 的 `safe`）反推 `requiredChars`，阶段边界一次性批量遗忘到目标线以下（替代"够到阈值即停"）；新增 `contextForgetTargetChars` 或"清到安全线"开关（消融因子 (b) 的实现）。
+2. **cache 摊销门（硬约束）**：本次释放量 < 2× 缓存重写成本估算则不执行；批量对齐 `contextForgetCacheBlockTokens`（512，可配）；tail-first、保留稳定前缀锚点（沿用 V0.6 已有机制）。
+3. **剂量标定**：用真实 tokenizer（DSH tokenMeter 或模型自带）重标 `contextForgetThresholdChars` 三档在中文/代码混排下的实际 token 当量，更新 P1 预注册文档的档位定义。
+4. 验收：
+   - H1 任务上单次批量遗忘释放 ≥ 数万 tokens 级（双口径记录）；
+   - 摊销门有正反测试（释放不足不动、释放充足执行）；
+   - 遗忘后 prefix cache proxy 实验（同任务改前缀/不改前缀对照）产生首个真实命中率数据。
+
+---
+
+## 5. Phase 3：P1-1 降成本
+
+前置：Phase 1 的 H1 任务集可用（否则成本优化同样无法验证）。
+
+优先级（按已核实归因排序）：
+
+1. **每步注入瘦身**：量化每臂每步注入 tokens（策略段 + 卡 + brief + 工具 schema），优先处理随步数复利的部分；brief 预算（1400 字符）不动，先量化再动手；
+2. **cache 命中率 proxy 实验**：B1 多出的 ~5 万 cache-read tokens 变成显式优化指标（V0.6 遗留项）；
+3. **cadence 不动**：F3 已证明 propose/complete 每 run 1+1 是设计意图；
+4. **可选加固**：`direction_complete` 在 completed 态的 no-op 保护（防御性，非成本杠杆）。
+
+---
+
+## 6. Phase 4：P2 / P3
+
+- **P2 证据门禁硬化，分域推进**：先统计真实会话中 `evidence_refs` 的 read/grep 占比（F8：目前 promote=0，统计只能来自 H1 运行）；高风险域先降级 `read/grep` 为 provenance，低风险域保留弱证据；补 `stale_facts` 复活路径、每 mode acceptance 自动谓词、文件系统 watcher。
+- **P3 工程拆分延后**：`index.js`（2,322 行）继续拆、`lib/memory.js:297-302` 重复判断清理、Config schema 导出、`cordis.patch.yml` preset 漂移治理——均不阻塞 Phase 0–3，待 H1 跑起来后统一处理。
+
+---
+
+## 7. P1 实验设计补充（escalation 两臂，写死参数）
+
+P1 遗忘强度剂量实验增加两臂设计，区分"抖动没发生"和"抖动被升级截断"：
+
+| 臂 | `rehydrationEscalationThreshold` | 观测量 |
+|---|---|---|
+| A | 设高/关闭 | 原始抖动率（recall 频次与成本） |
+| B | 默认（2） | 升级前 recall 率 |
+
+两臂都必须记录 escalation 触发次数；档位剂量使用 Phase 2.3 的真实 tokenizer 标定结果。其余预注册内容以 [P1-forgetting-threshold-experiment.md](P1-forgetting-threshold-experiment.md) 为准。
+
+---
+
+## 8. 指标与验收汇总
+
+所有涉及"释放量"的报告一律双口径：`released / trigger_threshold` + `released / pressure_line`。
+
+| 阶段 | 关键指标 | 通过标准 |
+|---|---|---|
+| Phase 0 | 消融各档释放量（双口径）、决策采样原因分布 | 判读规则产出明确结论（保护条件 vs 阈值/目标） |
+| Phase 1 | Prune 触发与释放量；H1 10 任务基线成功率 | Prune ≥1 任务真实触发；基线成功率落入 30–60% |
+| Phase 2 | 批量遗忘单次释放 ≥ 数万 tokens；摊销门正反测试；cache 命中率 proxy 首批数据 | 全部满足 |
+| Phase 3 | 每步注入 tokens 下降量、cache read 下降量；H1 上 B1/A 成本比 | 成本比相对 2.047 显著下降且成功率不降 |
+| P1 | 剂量-反应曲线、抖动率（A 臂）/升级前 recall 率（B 臂） | 按预注册标准 |
+
+---
+
+## 9. 风险与开放问题
+
+1. **保护条件与引用图剪枝**：dsh-argp 式引用图只作为"推荐遗忘范围"，与保护条件取交集后才执行；隐式依赖（模型记住但未引用）风险需在 H1 任务上验证引用图完整性后再扩大。
+2. **0.7 阈值未经实验验证**：`thresholdRatio=0.7` 只影响 standard 摘要与 pressure 带，不影响 direction 字符阈值遗忘；已有证据基于 0.9，若 H1 需要调回须单独记录。
+3. **escalation 未被真实负载行使**（F7）：两臂设计是否可行取决于 0-3 的确认结果。
+4. **complete 幂等**：A/B 未出现重复调用，但 v06 长会话 propose=3 表明长任务下 cadence 会增长；no-op 加固作为防御性项保留。
+5. **审计导出的敏感数据**：0-1 检查单是硬前置，任何一项不满足即停止导出。
+
+---
+
+## 10. 执行顺序速查
+
+```text
+Phase 0（1–2 天）: 脱敏导出审计 → 保护条件消融(c) → escalation 检查   [零代码]
+                     └ 已关闭: complete 根因 / chars/4 成本影响
+Phase 1（同周并行）: P0-2 tool-output Prune  ∥  H1 最小任务集(10个+判分器隔离)
+Phase 2: P0-1 批量遗忘(目标驱动 + cache摊销门 + block对齐) + tokenizer 剂量标定
+Phase 3: P1-1 注入瘦身 + cache 命中率 proxy（cadence 不动）
+Phase 4: P2 分域推进(证据降级/stale_facts/watcher)；P3 工程拆分延后
+```
+
+---
+
+## 11. Phase 0 执行结果与执行修订（2026-12-31 补记）
+
+Phase 0 三项任务已全部执行（零代码改动，389 项测试无回归），完整证据见
+[experiments/p0/results/p0-ablation-report.md](../experiments/p0/results/p0-ablation-report.md)、
+`p0-ablation.json` 与 `audit-digest-20261231.json`。
+
+### 11.1 判读结论
+
+1. **三因子定位**：释放量不足 = (b) 释放目标（实测 min-block 582–1,804 tokens）× (c) 阶段天花板（实测 21,746 tokens）共同作用；(a) 阈值位置影响最小（100k/200k/400k 都会触发，早触发天花板反而更小）。
+2. **(c) 的主导项**：当前阶段保护（最后一次方向检查点之后 32/58 节点全部受保护）；tail 节点数与稳定前缀几乎不影响天花板。放宽的现实路径是**提高检查点频率让已完成阶段更大**，不是删保护规则。
+3. **结构性新发现**：真实用户指令保护把可遗忘历史切成段，而 planner 只选一个连续 span——H1 尺度（1.87M tokens 合成会话）下即使 (c) 全放宽，单事务天花板仍只有压力线的 ~23%（~170k tokens），**"一次清到安全线"被证伪**。
+4. **escalation 检查（0-3）**：50 个审计文件中 `memory/*` 事件数 = 0、全部 tombstone `rehydration_count` = 0——escalation 从未触发，P1 两臂设计可行。
+
+### 11.2 对 Phase 2 的规格修订
+
+P0-1 批量遗忘在原"目标驱动 + cache 摊销门"基础上**新增必选项：跨段多事务遗忘**（一次 pressure 触发执行多个 tombstone 事务，每用户轮次段一个），新增指标 `forget_segments_per_event`、`eligible_ceiling/required` 比值。
+
+### 11.3 Phase 1 进度（2026-12-31）
+
+- ✅ **H1 最小任务集第 1 个可运行任务落地**：`experiments/h1/tasks/T-001-log-aggregator/`（task.json 契约校验 PASS、判分器闭环验证通过、初始态 2 v2 测试失败 / PC1·PC2 完好、frozen tree hash 已冻结）。任务设计遵循 §6 新发现：prompt 显式要求 2 次方向检查点制造阶段边界。
+- ⏳ 剩余 9 个任务按 T-001 exemplar 模式扩充（不同 domain/mode 与压力谱）。
+- ⏳ P0-2 tool-output Prune 实现待启动（设计约束已由消融明确：与遗忘天花板正交，参数沿用 `clear_at_least`/`exclude_tools` 思路）。
+
+### 11.4 T-001 验证记录
+
+```text
+node experiments/h1/validate-tasks.mjs → ALL H1/P1 TASK DEFINITIONS VALID (2 definitions, 1 template)
+grader 闭环：run.mjs 整体 exit=1（AC1/AC2 fail=任务未完成态，PC1/PC2 pass=约束完好）
+frozen tree hash: sha256:d43799a9…（tests/frozen/ 哈希冻结，Node v22.23.4）
+```
+
+---
+
+## 12. 评审终版修订（2026-12-31 第二轮，10 点采纳 + 新增实测）
+
+本节为 Phase 2 开工的**最终执行口径**；与 §11 冲突处以本节为准。
+
+### 12.1 分段实测数据（experiments/p0/segment-check.mjs，planner 实证）
+
+| 场景 | 真实用户轮次 | eligible 段数 | 单段天花板 | 多事务总账 | 占压力线 |
+|---|---|---|---|---|---|
+| K6 用户 × 120k tok/段，atSeq=末尾 | 6 | 6 | 120,354 | **712,081** | **97%** |
+| 同上，atSeq=最后用户（阶段前拖生效） | 6 | 5 | 120,354 | **601,770** | **82%** |
+| 同上，atSeq=中段检查点 | 6 | 5 | 120,354 | 601,770 | 82% |
+| **T-001 式单用户**，atSeq=中段 | 1 | **0** | 0 | **0** | **0%** |
+| **T-001 式单用户**，atSeq=末尾 | 1 | 1 | 230,653 | 230,653 | 31% |
+
+三条硬结论：
+1. **段数 = 真实用户轮次数**（`source.kind==='user'` 才触发 `user_instruction` 保护）；检查点只移动 atSeq，不产生新段。检查点数量与分段完全正交。
+2. **T-001 当前设计（1 条真实用户 + 2 次检查点）无法承载多事务度量**：中段检查点下 eligible=0（当前阶段保护吃掉全部 50 节点）；最有利位置也只有单段 31%。修正 §11.3 的表述：prompt 中"2 次方向检查点"用于功能正确性与方向层生命周期演练，**不用于制造分段**。
+3. 多事务总账随真实用户轮次线性放大（82–97% vs 单事务 15–16%），**跨段多事务的前提是 H1 任务具备 N≥3 条真实用户轮次**。
+
+### 12.2 Phase 2 三个开工前置（写死，未满足不开工）
+
+**P-A｜H1 多轮真实用户注入（Harness 改造）**
+- 现状：`experiments/ab/run.mjs` 仅在会话开始发送 1 条 `session/query` prompt（line 479），无运行中真实用户轮次通道。
+- 改造：新增按门控的多轮注入（在指定 `direction/update` 或 compaction 事件后追加第 2–N 条真实用户 query），作为 **Phase 1 harness 改造项**；H1 任务 schema 增加 `requiredRealUserTurns`（≥3）字段。
+- 备选规则因子（不默认启用，Phase 2 独立消融）：阶段保护改为"检查点之后到**下一个真实用户轮次前**"而非"最后一次检查点之后全部"。
+
+**P-B｜多事务总账摊销（非逐事务）**
+- 断点数 = 事务数：N 段遗忘产生 N 个 prefix cache 断点。
+- 执行门改为总账判定：`Σ(release_i) ≥ 2 × Σ(cache_rewrite_i)` 才执行整批；任一子集不满足则降级为"释放量最大且满足摊销的段子集"。
+- 与既有单事务 `clear_at_least` 并存：单事务门是"进入候选"的条件，总账门是"最后放行"的条件。
+
+**P-C｜部分失败语义（不整批回滚）**
+- 流程：**计划先全量算完 → 逐段执行 → 单段失败不阻塞后续段 → 审计记 `partial`（含失败段 id 与原因）→ 下轮重试失败段**。
+- 理由：整批回滚会再次改写已变区域、二次破坏 cache；部分成功 + 重试的期望成本更低。
+
+### 12.3 新增指标（补全，写死口径）
+
+- `segments_in_history`：按真实用户轮次统计的历史段数；
+- `ceiling_per_segment`：每段 eligible token（segment-check.mjs 已实现口径：maximize + 512/0 缓存参数）；
+- `total_ceiling` = Σ 各段；`total_ceiling/pressure_line` 与 `total_ceiling/trigger_threshold` 双口径；
+- 释放量报告继续沿用双口径（`released/trigger_threshold` 与 `released/pressure_line` 并报，§8）。
+
+### 12.4 检查点频率 = 独立因子，不与多事务混做
+
+F3 已证 propose/complete 1+1/run 是设计成本；提高检查点频率换取更大已完成阶段 = 用步数换释放量，且**不增加段数**（见 12.1 结论 1）。P1-1 将"检查点频率"列为独立标定因子（自身 A/B：收益 = 释放增量 vs 步数成本），禁止作为多事务的配套手段隐式引入。
+
+### 12.5 T-001 修订
+
+- T-001 保留为**功能正确性用例**（方向层生命周期、判分器、frozen hash 均有效）；**不作多事务/遗忘量级度量用例**。
+- 多事务度量用例 = 后续新增 T-00x（`requiredRealUserTurns≥3`），依赖 12.2 P-A 的 harness 改造完成后再建。
+
+### 12.6 P0-2 Prune 验收标准（补全）
+
+1. 触发条件：至少 1 个 H1 任务真实触发（既有）；
+2. **执行门：单次 Prune 释放 ≥ 2× 缓存重写成本才执行**（与遗忘共用同一套摊销计算函数）；
+3. 释放量双口径报告（同 §8）；
+4. **与遗忘天花板正交性的数据证明**：同一任务上 Prune-only / Forget-only / Prune+Forget 三臂对比，Prune+Forget 释放量 ≈ 两者之和才判正交成立；
+5. `exclude_tools` 白名单在至少 1 个任务上有显式配置。
+
+### 12.7 0.7 阈值线决策（回应"去除 standard 阈值线换智能压缩"）
+
+- **采纳部分**：方向层遗忘目标线与 `thresholdRatio=0.7` **彻底解耦**——Phase 2 新增 `contextForgetTargetChars` 为独立显式参数（安全线驱动，如 `contextForgetTargetChars = 感知安全线 tokens × 4`，或"清到 X%"档位）；"智能压缩"由**跨段多事务选择器**承担（按段算 ceiling、按总账摊销选段集，即内容/结构感知的选择逻辑，12.2 P-B + 11.2）。
+- **不采纳部分（Phase 2 内）**：**不动 standard 摘要路径的 0.7**。理由：(1) 它与本次效果差距的根因（遗忘天花板）正交，移除不改善 H1 结论；(2) 会改变现有 standard 行为与相关测试口径，变量混杂；(3) "直接去除"后 standard 触发条件需要有等价替代定义，属于独立设计项。
+- **后续路径**：把"去除 standard 固定 ratio → 内容感知自适应触发"列为 **P3 独立决策**，前置条件 = Phase 2 多事务上线且真实会话审计 ≥ 20 个 forget 事件后，用实测分布决定。
+
+### 12.8 脱敏导出脚本化（落地）
+
+`experiments/p0/sanitize-export.mjs` 已落地并接入执行口径：C1 密钥模式扫描、C2 路径脱敏、C3 允许字段白名单（结构化字段 only）、C4 git-ignore 断言（**首跑即抓到 `experiments/p0/results/` 未 ignore 的真实缺口**，已补 `.gitignore`）。后续 Phase 2/3 每次审计导出必须经此脚本，任何 check FAIL 即退出非零。
+
+### 12.9 新代码测试契约（开工前写定，每项正反两例）
+
+| 新配置/机制 | 正向用例 | 反向用例 |
+|---|---|---|
+| `contextForgetTargetChars` | 设定目标后一次释放到目标线（断言释放 ≥ 目标） | 未设/非法值时退化为现状 min-block 行为 |
+| 多事务开关（multiForget） | N≥3 用户段会话释放 Σ≈total_ceiling | 关闭时行为与现 Version=单 span 完全一致 |
+| cache 总账摊销门 | Σ释放 ≥ 2×Σ重写 → 放行 | Σ释放 < 门限 → 拒绝且释放 0 |
+| Prune `clear_at_least` | 大输出截断释放达标 | 小输出 < 门限 → 不动 |
+| Prune `exclude_tools` | 白名单工具输出永不被 Prune | 非白名单全部可截 |
+| partial 失败审计 | 第 3 段失败 → 前 2 段保留 + `partial` 标记 | 失败段下轮重试成功 → 审计补记 |
+
+### 12.10 执行顺序更新（仅 Phase 1–2 层）
+
+1. **Phase 1 新增并行项**：harness 多轮注入改造（P-A）——与 H1 任务扩充、P0-2 Prune 同周；
+2. Phase 2 开工检查单：P-A 完成 + 12.9 测试契约先写 + 脱敏脚本在链路上 → 然后才动 planner 多事务；
+3. 其余顺序（§10）不变。

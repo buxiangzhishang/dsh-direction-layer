@@ -1,6 +1,9 @@
 {
-  "generatedAt": "2026-12-30T07:02:49.988Z",
+  "generatedAt": "2026-12-31T11:20:45.166Z",
   "tasks": 8,
+  "delegatedMultiTurnTasks": [
+    "T-002-multispan-ledger"
+  ],
   "allOk": true,
   "results": [
     {
@@ -27,7 +30,7 @@
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 81.5687"
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 85.8637"
       },
       "ok": true,
       "errors": []
@@ -56,7 +59,7 @@
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 84.7573"
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 87.8567"
       },
       "ok": true,
       "errors": []
@@ -85,7 +88,7 @@
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 83.9475"
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 91.0878"
       },
       "ok": true,
       "errors": []
@@ -114,7 +117,7 @@
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 79.2028"
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 88.9542"
       },
       "ok": true,
       "errors": []
@@ -143,7 +146,7 @@
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 89.7174"
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 86.758"
       },
       "ok": true,
       "errors": []
@@ -172,7 +175,7 @@
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 92.2053"
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 92.7184"
       },
       "ok": true,
       "errors": []
@@ -201,7 +204,7 @@
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 87.3985"
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 88.2817"
       },
       "ok": true,
       "errors": []
@@ -230,7 +233,7 @@
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 90.477"
+        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 90.1781"
       },
       "ok": true,
       "errors": []

@@ -1,0 +1,7 @@
+{
+  "version": "legacy",
+  "base": [
+    { "key": "ledger", "scope": "global", "flushIntervalMs": 60000 }
+  ],
+  "overlays": {}
+}

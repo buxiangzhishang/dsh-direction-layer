@@ -26,11 +26,30 @@ const pluginRoot = resolve(scriptDir, '..', '..');
 const dshHome = process.env.DSH_HOME || join(homedir(), '.dsh');
 const profileDir = join(dshHome, 'profiles', 'sdk-preset');
 const dshNode = process.env.DSH_NODE_EXECUTABLE || 'D:\\deepseek\\DeepSeek Harness.exe';
-const dshInstall = process.env.DSH_INSTALL_DIR;
-if (!dshInstall) throw new Error('DSH_INSTALL_DIR is not set');
-const dshBin = join(dshInstall, 'lib', 'bin.js');
+// Resolved lazily: `--selftest-turns` must work without a local DSH install.
+// Real runs validate this in assertDshRuntime() before spawning anything.
+const dshInstall = process.env.DSH_INSTALL_DIR || null;
+const dshBin = dshInstall ? join(dshInstall, 'lib', 'bin.js') : null;
+const dshNodeExists = existsSync(dshNode);
 const bundledNodeDir = join(dirname(dshNode), 'resources', 'runtime', 'primary-runtime', 'dependencies', 'node', 'bin');
 const nodeDir = existsSync(join(dirname(process.execPath), 'node.exe')) ? dirname(process.execPath) : bundledNodeDir;
+
+function assertDshRuntime() {
+  if (!dshInstall) throw new Error('DSH_INSTALL_DIR is not set');
+  if (!dshNodeExists) throw new Error(`DSH node executable not found: ${dshNode}`);
+  if (!dshBin) throw new Error('DSH_INSTALL_DIR does not resolve to lib/bin.js');
+  if (existsSync(dshBin)) return;
+  // The desktop install exposes the DSH package inside app.asar. Plain Node's
+  // fs cannot see that virtual path, but Electron's Node (the same binary used
+  // to run the harness) can. Probe with the real executable before spawning a
+  // session; a missing/broken install still fails closed here.
+  const probe = spawnSync(dshNode, [dshBin, '--version'], {
+    env: { ...process.env, ELECTRON_RUN_AS_NODE: '1' }, encoding: 'utf8', timeout: 30000,
+  });
+  if (probe.status !== 0) {
+    throw new Error(`DSH harness binary not runnable at ${dshBin} (probe exit ${probe.status}: ${String(probe.stderr || probe.error || '').slice(0, 200)})`);
+  }
+}
 
 const tasksDir = join(scriptDir, 'tasks');
 const TASKS = {};
@@ -38,6 +57,18 @@ if (existsSync(tasksDir)) {
   for (const name of readdirSync(tasksDir).filter((file) => file.endsWith('.txt')).sort()) {
     const id = name.slice(0, -'.txt'.length);
     TASKS[id] = { prompt: readFileSync(join(tasksDir, name), 'utf8').trim() };
+    // Multi-turn tasks: sibling `<id>.turns.json` = { requiredRealUserTurns?, turns: [{ user | text }] }.
+    // Single-turn behavior is untouched when the sibling file is absent.
+    const turnsFile = join(tasksDir, `${id}.turns.json`);
+    if (existsSync(turnsFile)) {
+      const def = JSON.parse(readFileSync(turnsFile, 'utf8'));
+      if (!Array.isArray(def.turns) || def.turns.length === 0) throw new Error(`${id}.turns.json: turns must be a non-empty array`);
+      TASKS[id].turns = def.turns.map((t, i) => ({ text: String(t.user ?? t.text ?? '').trim() }))
+        .map((t, i) => { if (!t.text) throw new Error(`${id}.turns.json: turn ${i + 1} has empty text`); return t; });
+      if (def.requiredRealUserTurns !== undefined && Number(def.requiredRealUserTurns) !== TASKS[id].turns.length) {
+        throw new Error(`${id}.turns.json: requiredRealUserTurns=${def.requiredRealUserTurns} != turns.length=${TASKS[id].turns.length}`);
+      }
+    }
   }
 }
 
@@ -401,6 +432,40 @@ function runGrade(task, repo) {
   }
 }
 
+/**
+ * Drive one or more real user turns through an initialized session.
+ * Each turn = session/query → session/wait (root agent + descendants idle).
+ * A single-entry turnTexts array produces exactly the original one-shot call
+ * sequence (1 query, 1 wait), preserving reproducibility of historical runs.
+ */
+async function driveTurns(client, sessionId, turnTexts, { remaining, onTurn } = {}) {
+  if (!Array.isArray(turnTexts) || turnTexts.length === 0) throw new Error('driveTurns: turnTexts must be a non-empty array');
+  const turnLog = [];
+  for (let i = 0; i < turnTexts.length; i += 1) {
+    const sentAt = new Date().toISOString();
+    const queryResult = await client.rpc('session/query', {
+      sessionId,
+      timeZone: 'UTC',
+      contentBlocks: [{ type: 'text', text: turnTexts[i] }],
+    }, Math.min(60000, remaining()));
+    if (queryResult?.kind !== 'prompt') {
+      throw new Error(`unexpected session/query result (turn ${i + 1}/${turnTexts.length}): ${JSON.stringify(queryResult).slice(0, 200)}`);
+    }
+    // Wait for the root agent (and any managed descendants) to become idle.
+    await client.rpc('session/wait', { sessionId }, remaining());
+    const entry = {
+      turnIndex: i + 1,
+      turnChars: turnTexts[i].length,
+      sentAt,
+      idleAt: new Date().toISOString(),
+      finishReason: client.getLastTurnEndKind?.() ?? null,
+    };
+    turnLog.push(entry);
+    if (onTurn) onTurn(entry, i);
+  }
+  return turnLog;
+}
+
 async function runOne({ task, arm, attempt, rep, orderIndex, orderTotal }) {
   const armCfg = ARMS[arm];
   const runId = `${mode}-${task}-${arm}-${String(attempt).padStart(2, '0')}`;
@@ -421,6 +486,9 @@ async function runOne({ task, arm, attempt, rep, orderIndex, orderTotal }) {
     sessionId, patchPath, repo, repoBefore: null,
     startedAt: new Date().toISOString(),
     prompt: TASKS[task].prompt,
+    multiTurn: Boolean(TASKS[task].turns),
+    turnCount: TASKS[task].turns ? TASKS[task].turns.length : 1,
+    requiredRealUserTurns: TASKS[task].turns ? TASKS[task].turns.length : 1,
   };
   const started = Date.now();
   const summary = {
@@ -473,20 +541,19 @@ async function runOne({ task, arm, attempt, rep, orderIndex, orderTotal }) {
     }, 90000);
 
     const remaining = () => Math.max(30000, timeoutMs - (Date.now() - started));
-    const queryResult = await client.rpc('session/query', {
-      sessionId,
-      timeZone: 'UTC',
-      contentBlocks: [{ type: 'text', text: TASKS[task].prompt }],
-    }, Math.min(60000, remaining()));
-    if (queryResult?.kind !== 'prompt') throw new Error(`unexpected session/query result: ${JSON.stringify(queryResult).slice(0, 200)}`);
-
-    // Wait for the root agent (and any managed descendants) to become idle.
-    await client.rpc('session/wait', { sessionId }, remaining());
+    const turnTexts = TASKS[task].turns ? TASKS[task].turns.map((t) => t.text) : [TASKS[task].prompt];
+    const turnLog = await driveTurns(client, sessionId, turnTexts, { remaining });
+    // Same completion capture as the original one-shot flow, now after the
+    // final turn's wait.
     const completion = await Promise.race([client.completionPromise, sleep(5000).then(() => null)]);
     summary.finishReason = completion?.finishReason ?? client.getLastTurnEndKind() ?? null;
     const finalText = completion?.finalResponse ?? client.getLastAssistantText() ?? '';
     writeFileSync(finalPath, finalText, 'utf8');
     summary.initServer = initResult?.serverInfo ?? null;
+    if (turnTexts.length > 1) {
+      summary.turns = turnLog;
+      writeFileSync(join(runDir, 'turns-log.json'), `${JSON.stringify(turnLog, null, 2)}\n`, 'utf8');
+    }
 
     try {
       await client.rpc('shutdown', undefined, 10000);
@@ -707,7 +774,75 @@ function writeReports(blocked = []) {
   return report;
 }
 
+// --- Multi-turn harness selftest (no DSH spawn, no LLM cost) ---
+// Deterministic validation of driveTurns sequencing, turn logging, single-turn
+// parity, and the per-turn error path. Run: node run.mjs --selftest-turns
+function fakeTurnClient({ kinds = [], endKinds = [] }) {
+  const calls = [];
+  return {
+    calls,
+    rpc(method, params) {
+      calls.push({ method, sessionId: params?.sessionId, text: params?.contentBlocks?.[0]?.text });
+      if (method === 'session/query') {
+        const idx = calls.filter((c) => c.method === 'session/query').length - 1;
+        const kind = kinds[idx] ?? 'prompt';
+        return Promise.resolve({ kind });
+      }
+      if (method === 'session/wait') return Promise.resolve({});
+      return Promise.reject(new Error(`fakeTurnClient: unexpected method ${method}`));
+    },
+    getLastTurnEndKind() { return endKinds.length ? endKinds[calls.filter((c) => c.method === 'session/wait').length - 1] ?? null : 'end_turn'; },
+  };
+}
+
+async function selftestTurns() {
+  let ok = true;
+  const check = (name, cond) => { console.log(`${cond ? 'PASS' : 'FAIL'} ${name}`); if (!cond) ok = false; };
+  const noTimeout = () => 60000;
+
+  // T1: three turns — query/wait strictly interleaved, texts in order, log complete.
+  {
+    const c = fakeTurnClient({});
+    const log = await driveTurns(c, 's1', ['alpha', 'beta', 'gamma'], { remaining: noTimeout });
+    const seq = c.calls.map((x) => x.method).join(',');
+    check('T1 interleaved sequence', seq === 'session/query,session/wait,session/query,session/wait,session/query,session/wait');
+    check('T1 turn texts in order', JSON.stringify(c.calls.filter((x) => x.method === 'session/query').map((x) => x.text)) === JSON.stringify(['alpha', 'beta', 'gamma']));
+    check('T1 log has 3 indexed entries with finishReason', log.length === 3 && log.every((e, i) => e.turnIndex === i + 1 && e.turnChars === ['alpha', 'beta', 'gamma'][i].length && e.finishReason === 'end_turn' && typeof e.sentAt === 'string' && typeof e.idleAt === 'string'));
+  }
+
+  // T2: single turn — byte-level parity with the historical one-shot sequence.
+  {
+    const c = fakeTurnClient({});
+    const log = await driveTurns(c, 's2', ['only-prompt'], { remaining: noTimeout });
+    check('T2 single-turn sequence unchanged', c.calls.length === 2 && c.calls[0].method === 'session/query' && c.calls[1].method === 'session/wait');
+    check('T2 single-turn text matches prompt', c.calls[0].text === 'only-prompt' && log[0].turnIndex === 1);
+  }
+
+  // T3: error path — non-'prompt' result on turn 2 fails loudly with turn index.
+  {
+    const c = fakeTurnClient({ kinds: ['prompt', 'blocked', 'prompt'] });
+    let threw = null;
+    try { await driveTurns(c, 's3', ['a', 'b', 'c'], { remaining: noTimeout }); } catch (e) { threw = String(e.message); }
+    check('T3 mid-run error mentions turn 2/3', Boolean(threw && /turn 2\/3/.test(threw)));
+    check('T3 execution stopped at failing turn (no 3rd query)', c.calls.filter((x) => x.method === 'session/query').length === 2);
+  }
+
+  // T4: empty input rejected up front.
+  {
+    let threw = null;
+    try { await driveTurns(fakeTurnClient({}), 's4', [], { remaining: noTimeout }); } catch (e) { threw = String(e.message); }
+    check('T4 empty turn array rejected', Boolean(threw && /non-empty/.test(threw)));
+  }
+  return ok;
+}
+
 async function main() {
+  if (args['selftest-turns']) {
+    const ok = await selftestTurns();
+    if (!ok) process.exitCode = 1;
+    return;
+  }
+  assertDshRuntime();
   ensureProfileLinks();
   mkdirSync(rawDir, { recursive: true });
   const rng = seededRandom(seed);

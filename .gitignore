@@ -20,3 +20,6 @@ experiments/**/results/raw/
 .env.*
 *.pem
 *.key
+
+# P0 experiment artifacts (audit digests; structural only but keep out of git)
+experiments/p0/results/

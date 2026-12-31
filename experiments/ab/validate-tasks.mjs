@@ -12,7 +12,13 @@ import { fileURLToPath } from 'node:url';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const tasksDir = join(scriptDir, 'tasks');
-const taskIds = readdirSync(tasksDir).filter((name) => name.endsWith('.txt')).map((name) => name.slice(0, -4)).sort();
+const allTaskIds = readdirSync(tasksDir).filter((name) => name.endsWith('.txt')).map((name) => name.slice(0, -4)).sort();
+// Multi-turn H1/P1 tasks have a `<id>.turns.json` driving script and an H1
+// bundle (task.json + workspace + graders). Their contract and grader closure
+// are validated by experiments/h1/validate-tasks.mjs and their own checker;
+// the legacy A/B fixture/reference layout does not apply to them.
+const delegatedTaskIds = allTaskIds.filter((id) => existsSync(join(tasksDir, `${id}.turns.json`)));
+const taskIds = allTaskIds.filter((id) => !delegatedTaskIds.includes(id));
 const results = [];
 
 function runNode(args, options) {
@@ -82,6 +88,7 @@ for (const task of taskIds) {
 const report = {
   generatedAt: new Date().toISOString(),
   tasks: taskIds.length,
+  delegatedMultiTurnTasks: delegatedTaskIds,
   allOk: results.every((row) => row.ok),
   results,
 };
@@ -90,5 +97,5 @@ writeFileSync(join(scriptDir, 'results', 'task-validation.json'), `${JSON.string
 for (const row of results) {
   console.log(`${row.ok ? 'OK  ' : 'FAIL'} ${row.task} | buggyHidden=${row.buggyHidden?.passed ?? '?'}/${row.buggyHidden?.total ?? '?'} | refHidden=${row.referenceHidden?.passed ?? '?'}/${row.referenceHidden?.total ?? '?'} | buggyVisibleExit=${row.buggyVisible?.exit ?? '?'} | refVisibleExit=${row.referenceVisible?.exit ?? '?'}${row.errors.length ? ` | ${row.errors.join('; ')}` : ''}`);
 }
-console.log(`\n${report.allOk ? 'ALL TASKS VALID' : 'TASK VALIDATION FAILED'} (${taskIds.length} tasks)`);
+console.log(`\n${report.allOk ? 'ALL TASKS VALID' : 'TASK VALIDATION FAILED'} (${taskIds.length} A/B tasks${delegatedTaskIds.length ? `; multi-turn H1 tasks delegated: ${delegatedTaskIds.join(', ')}` : ''})`);
 process.exitCode = report.allOk ? 0 : 1;
