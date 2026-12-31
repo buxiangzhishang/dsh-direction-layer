@@ -478,3 +478,10 @@ Scoping 验收：B / P / F PASS；**PF 的 forget=0**（naive 预期 >0 的 FAIL
 **结论**：① 四臂接线与 scoping 生效；② 默认阈值下 PF 的 forget 被 prune 抑制（默认配置下两者是替代关系，正交性不成立）；③ forget 阈值降至 120k 时 PF 可双开，且可见 6/19 节点重叠；④ 单 rep 跨臂 tokens 波动大（2.84M–7.98M），不能据此下成本结论。
 
 **待定（全量 10 任务跑批前需定口径）**：默认阈值（测抑制/替代 → PF≈P、F 独立）或统一 120k（测加性 + overlap）。全量为 9 个新任务 + T-002，各 4 臂。
+
+### 17. 新生成任务的真实 DSH 可用性验证（T-011 × 臂 B，2026-12-31 21:12）
+
+- `--mode=h1-task-sanity --tasks=T-011-cache-consistency --arms=B`：`status=completed`、**grade 4/4**、228.6s、**16,962,550 tokens**。
+- turns-log 5 条（turnIndex 1..5）→ 5 轮 driveTurns 全收；direction 审计出现 **`architecture_review`**（mode 关键字路由生效）；compaction/summary ×1（臂 B 双关时 engine 溢出摘要兜底）；无 error/配额。
+- 结论：生成器产出的新任务在真实 DSH 上可运行、可判分、mode 可被正确识别。
+- **成本警示**：5 轮任务单 run ≈17M tokens（3 轮 T-002 为 5.5–8M）；全量 10 任务 × 4 臂 × 1 rep 粗估 **~400M tokens 量级**（~2h），需先定口径（默认阈值 vs 统一 120k）与规模。
