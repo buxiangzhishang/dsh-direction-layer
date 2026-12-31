@@ -485,3 +485,31 @@ Scoping 验收：B / P / F PASS；**PF 的 forget=0**（naive 预期 >0 的 FAIL
 - turns-log 5 条（turnIndex 1..5）→ 5 轮 driveTurns 全收；direction 审计出现 **`architecture_review`**（mode 关键字路由生效）；compaction/summary ×1（臂 B 双关时 engine 溢出摘要兜底）；无 error/配额。
 - 结论：生成器产出的新任务在真实 DSH 上可运行、可判分、mode 可被正确识别。
 - **成本警示**：5 轮任务单 run ≈17M tokens（3 轮 T-002 为 5.5–8M）；全量 10 任务 × 4 臂 × 1 rep 粗估 **~400M tokens 量级**（~2h），需先定口径（默认阈值 vs 统一 120k）与规模。
+
+### 18. 4 任务 × 4 臂 × 2 reps 子集跑批（统一 forget 阈值 120k，2026-12-31 21:45 完成）
+
+**口径**（评审定：统一 120k 测机制交互，不冒充部署结论；部署结论用默认 200k 小规模对照，见 §19）。
+跑法：`--context-forget-threshold-chars=120000`，四任务 T-002（3 轮 code_change）/ T-007（4 轮 architecture_review）/ T-009（5 轮 code_change）/ T-011（5 轮 architecture_review），`--arms=B,P,F,PF --reps=2`，4 个并行 job（各任务独立 `--mode=h1-3arm-120k-tXXX`，避免 summary 写竞态）。32/32 run：**completed、grade 4/4、scoping 0 FAIL**。
+
+**每 run 结果**（pRel/fRel/ovl 单位 est tokens；tok 为 totalTokens；全量见 `experiments/ab/results/h1-3arm-120k-sweep.json`）
+
+| 任务 | B tok | P tok / pRel | F tok / fRel | PF tok / pRel+fRel / ovl |
+|---|---|---|---|---|
+| T-002 | 0.45M, 11.30M | 6.09M,3.32M / 139k,220k | 5.73M,9.16M / 74k,64k | 2.87M,4.20M / 196k+31k,229k+62k / 5k,11k |
+| T-007 | 1.28M, 12.22M | 6.46M,3.22M / 394k,0 | 20.11M,10.68M / 101k,146k | 3.23M,1.41M / 107k+0,0+30k / 6k,0 |
+| T-009 | 1.77M, 11.11M | 1.11M,7.20M / 0,597k | 29.42M,1.01M / 96k,0 | 8.85M,5.05M / 362k+98k,536k+127k / 19k,34k |
+| T-011 | 0.76M, 23.83M | 3.35M,4.09M / 0,542k | 1.62M,3.28M / 35k,0 | 10.91M,0.70M / 397k+123k,0+0 / 22k,0 |
+
+**臂均值**：B 7.84M（med 6.44M）、P 4.35M（med 3.72M）、F 10.12M（med 7.44M）、PF 4.65M（med 3.72M）；32 run 合计 **215,762,432 tokens**（input 8.7% / cacheRead 90.9% / output 0.4%）。臂间 token 差被少数长尾 run 支配（如 F 29.4M、B 23.8M），2 reps 不足以做成本结论；仅方向性观察：P 在 4/4 任务 token 均值低于 B，PF 3/4 低于 B，F 1/4 低于 B。
+
+**三条扩全量判据（全部 PASS）**
+
+1. **PF forget 触发率**：**7/8 = 87.5% ≥ 50% PASS**。条件在 prune 激活：**prune 激活的 6 个 PF run 里 forget 全部执行（6/6 = 100%）**——120k 下 prune 未抑制 forget。机制激活率整体：prune P 5/8、PF 6/8；forget F 6/8、PF 7/8。
+2. **重叠不主导**：PF 臂 overlap 释放 **96,051 tok** / 总释放 **2,328,125 tok** = **4.1%**（< 50% PASS）；占 forget 释放 501,110 的 19.2%；逐 run 为总释放的 0–5.1%、forget 的 0–26.5%（`overlapSeqs` 节点在 prune 后仅剩 ~5.3k chars）。
+3. **任务间方差可控**：total tokens 的 between-task vs within-rep F 比：B 0.08 / P 0.04 / F 0.35 / PF 0.29（均 < 1，任务间差异小于 rep 噪声）→ 无任务设计主导的方差 PASS。释放量按任务稳（P 179k/197k/298k/271k）。
+
+**加性（PF vs P+F，释放量）**：聚合 PF 2,328,125 vs P+F 2,407,446 → **0.97**（残差 −3.3%，与重叠记账方向一致）；逐任务 ratio 1.04 / 0.26 / 1.62 / 0.90（受单 run 机制激活随机性影响，2 reps 下不可分辨）。
+
+**新发现（设计风险，记录但不阻塞扩张）**：约 25–38% 的 run **机制根本没激活**（prune/forget 无执行），根因是 agent 策略差异而非机制缺陷——例如 T-011 PF-02 全程用 shell 命令与小文件 `read`（tool/result 最大 3,301 chars、总 27k），从未整读大 dump，审计 `context/prune-skipped: no_eligible_results`、forget 候选 ≤ 52k < 120,832；T-011 P-01 走了 36 次子代理调用。即**任务压力可被"绕过"**（直接 shell 过滤或子代理），造成巨大的 run 间 token 方差（同 cell 0.45M vs 23.8M）。臂随机化下估计仍无偏，但成本结论在 2 reps 下功效很低；释放量/重叠/激活条件类结论更稳。
+
+**判定：三条全部满足 → 按评审口径扩到 10 任务 × 4 臂 × 2 reps（复用本轮 4 任务 32 run，仅补 6 新任务 × 8 = 48 run）；默认 200k 部署对照补 F/PF × 4 任务 × 1 rep = 8 run（B/P cell 与阈值无关，复用 120k 臂）→ 合计 56 新 run，已启动（§19 记结果）。** 口径保留：120k 结果只作机制交互结论；激活率与方差作为新指标随轮次报。
