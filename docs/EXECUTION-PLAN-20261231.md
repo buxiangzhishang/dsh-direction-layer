@@ -386,3 +386,30 @@ Run `prune-check-T-002-multispan-ledger-B1-02`（attempt 1 因 overlay 重复键
 3. **H1 扩到 10 任务**（T-002 exemplar 模式）——下一个动作，三臂前必须完成。
 4. 三臂正交接线（臂组合 scoping：P / F / PF）+ 跑 10 任务；PF 臂引用 §14.6 观测字段；forget 释放量过小时正交性结论标注"证据弱"。
 5. Phase 2 批量遗忘上线（§12.2 P-A/P-B/P-C 前置）。
+
+### 14.8 P0 四项执行记录（2026-12-31 晚二轮）
+
+**P0-1 compaction-basic × surfaceOp.replace 交互验证 —— 被账户余额阻塞（未完成）。**
+- 设计已定：方向模式 + 遗忘关闭（`forget_disabled`）走 `_summarizeOnPressure → super.compactIfNeeded`（继承自 BasicCompactionEngine，即 stock compaction-basic 摘要体）；`--engine-threshold-ratio` 把压力阈值调到 prune 落地面之后越过。标定依据：13 个影子事件证实 tokenMeter 的 shadow 计价 = chars/4（4.00 精确），但 tokenMeter 的 measure 用真实 tokenizer（数字密集 dump 约 2.7 chars/token，实测为 chars/4 估值的 ≥1.74×）。`T-002` 估算 curve：t1 峰值 91,031 est（prune#1 在 t1 s15 落地）→ 17,885；t2 峰值 101,797 est。
+- 尝试 run `prune-compat-T-002-multispan-ledger-B1-01`（ratio=0.091，base=95,420）：摘要 **在 t1 s11 触发（早于 prune#1 4 步）**，`compaction/summary`×2（摘要 LLM 调用成功），随后三轮 assistant 全部 `402 ACCOUNT_QUOTA / Insufficient Balance` 而提前失败（55s、grade 1/4、无 prune 执行——t1s11 审计 `amortization_gate_denied`，摘要后 `no_eligible_results`）。该 run 只证明：summary 路径在 direction-noforget 模式下可被压力触发且 checkpoint 正常产出（`compaction/start→summary→end`、checkpoint user/message），**未产生 replace 叠加**，不能作为兼容性结论。
+- 阻塞证据：主账户（deepseek-account）余额耗尽；`DIRECTION_API_KEY`（deepseek-official 路由，`DEEPSEEK_API_KEY` 注入）余额 **¥0.23**（`/user/balance` 实查），T-002 级 run 约需 ¥1–2。**恢复后下一步**：充值后以 `--engine-threshold-ratio≈0.16`（base≈167.8k，位于 t1 峰值 ≈158k 与 t2 峰值 ≈177k 现实区间之间）重跑同命令；若仍早触发则加 `--context-prune-keep-last-n=1` 让 prune#1 提前到 t1 s13 落地、扩大 t1/t2 对比带宽；验收脚本 `check-prune.mjs` 需扩展 compaction/summary 段（shadowedSeqs 是否同时含原 seq 与 replacement seq、tokenMeter 是否重复计价、summary 的 sourceEventSeqs 回放）。
+- 结论状态：**该兼容点仍未验，三处兼容不写"全过"。**
+
+**P0-2 upsert 回归锁 —— 完成。** `run.mjs --selftest-overlay`（无 DSH 启动、零成本）：10/10 PASS（无重复键、`contextForgetThresholdChars: 120000` 原地替换且仅一条、prune/forget 开关、trigger/factor、两处 `thresholdRatio` 覆盖、未触碰键保默认、dataDir 指向 run 目录）。
+
+**P0-3 harness 多轮注入 —— harness 层已支持（非任务层）。** `run.mjs`：`driveTurns`（session/query→session/wait 逐轮，L464）、任务 `<id>.turns.json` 加载与 `requiredRealUserTurns` 校验（L60–72）、`turns-log.json` 落盘（L578）、单轮路径与历史 48 runs 字节级一致（selftest T2 覆盖：单轮严格 query+wait 两次调用）；T-002 run 产出 3 条 turns-log（turnIndex 1/2/3）。任务 `.txt` 仅在无 turns 文件时作单轮兜底。
+
+**P0-4 F 臂（prune 关 / forget 开）释放量摸底 —— 完成（不耗真 run，扫全部历史审计）。**
+
+| Run | forgets | 释放 tokens | 场景 |
+|---|---:|---:|---|
+| h1-T-002-multispan-ledger-B1-02 | 2 | **151,900** | T-002 exemplar（3×~78k dump 分段）→ F 臂非 2k 级 |
+| context-pilot-priority-emitter-B1-01 | 5 | 56,893 | 中等自然增长任务 |
+| v06-direction-final-v06-phased-B1-01 | 2 | 2,246 | 老 v06 任务（2k 级来源） |
+
+- 判定：**F 臂释放量由任务压力结构决定**；T-002 这类 exemplar 任务上 F 臂 = 151,900 tok（≈ pressure line 734,003 的 20.7%），不满足"仍 2k 级"。→ 排序决策：**先扩 H1（保持 exemplar 压力段设计）→ 直接进三臂**；Phase 2 不是三臂的前置。保留条件：若 10 个任务中出现 F 臂释放量弱（< 阈值 5% pressure line）的任务，该任务的正交性证据标"弱"，不能靠它下正交结论；v06 式低压力任务（2k 级）的场景由 Phase 2 覆盖。
+
+### 14.9 阻塞与下一步
+
+- **当前唯一硬阻塞**：账户余额（402 ACCOUNT_QUOTA）。所有真 run 类动作（P0-1 重跑、H1 扩任务后的验证、三臂）需先充值。
+- 立即能做的（零真实调用）：H1 扩任务（fixtures + turns + 判分器，模板复用 T-002，用 `--selftest-turns`/判分闭环自检）；三臂 scoping 接线（给 run.mjs 加 P/F/PF/基线臂与 `contextPruneEnabled`×`contextForgetEnabled` 组合，plan-only 验证 patch）。

@@ -859,9 +859,68 @@ async function selftestTurns() {
   return ok;
 }
 
+// --- Overlay patch selftest (no DSH spawn, no LLM cost) ---
+// Regression lock for the 2026-12-31 bug: config overrides used to APPEND a
+// second `key:` line, but cordis.patch.yml already lists every default, so
+// YAML parsed as "Map keys must be unique". buildPatch must UPSERT in place.
+// Run: node run.mjs --selftest-overlay
+function selftestOverlay() {
+  let ok = true;
+  const check = (name, cond) => { console.log(`${cond ? 'PASS' : 'FAIL'} ${name}`); if (!cond) ok = false; };
+  const saved = { ...args };
+  const configBlock = (patch) => {
+    const start = patch.indexOf('    - id: dsh-direction-layer\n');
+    if (start < 0) throw new Error('direction config block not found');
+    const rest = patch.slice(start);
+    const next = rest.slice(1).search(/^ {4}- id: |^# /mu);
+    return next < 0 ? rest : rest.slice(0, next + 1);
+  };
+  const blockKeys = (block) => {
+    const counts = new Map();
+    for (const line of block.split('\n')) {
+      const m = /^ {8}([A-Za-z][A-Za-z0-9_]*): /u.exec(line);
+      if (m) counts.set(m[1], (counts.get(m[1]) || 0) + 1);
+    }
+    return counts;
+  };
+  try {
+    // 1) Flags that override keys ALREADY listed in cordis.patch.yml.
+    args['context-forget-threshold-chars'] = '120000';
+    args['context-prune-enabled'] = 'on';
+    args['context-forget-enabled'] = 'off';
+    args['context-prune-trigger-chars'] = '55000';
+    args['context-prune-amortization-factor'] = '3';
+    args['engine-threshold-ratio'] = '0.091';
+    const patch = buildPatch(join(resultsDir, 'selftest-overlay'), 'B1', false);
+    const block = configBlock(patch);
+    const keys = blockKeys(block);
+    const dups = [...keys.entries()].filter(([, n]) => n > 1).map(([k, n]) => `${k}×${n}`);
+    check('direction config has no duplicate keys', dups.length === 0);
+    if (dups.length) console.log(`  dups: ${dups.join(', ')}`);
+    check('threshold override replaces in place', /^ {8}contextForgetThresholdChars: 120000$/mu.test(block));
+    check('threshold key appears exactly once', keys.get('contextForgetThresholdChars') === 1);
+    check('prune enable override applied', /^ {8}contextPruneEnabled: true$/mu.test(block));
+    check('forget disable override applied', /^ {8}contextForgetEnabled: false$/mu.test(block));
+    check('prune trigger override applied', /^ {8}contextPruneTriggerChars: 55000$/mu.test(block));
+    check('amortization factor override applied', /^ {8}contextPruneAmortizationFactor: 3$/mu.test(block));
+    check('engine-threshold-ratio override applied', (patch.match(/thresholdRatio: 0\.091(?=\n)/gu) || []).length === 2);
+    check('untouched key keeps bundled default', /^ {8}contextRetainTailNodes: 4$/mu.test(block));
+    check('dataDir points at the run dir', /^ {8}dataDir: '.*selftest-overlay\/direction'$/mu.test(block));
+  } finally {
+    for (const key of Object.keys(args)) delete args[key];
+    Object.assign(args, saved);
+  }
+  return ok;
+}
+
 async function main() {
   if (args['selftest-turns']) {
     const ok = await selftestTurns();
+    if (!ok) process.exitCode = 1;
+    return;
+  }
+  if (args['selftest-overlay']) {
+    const ok = selftestOverlay();
     if (!ok) process.exitCode = 1;
     return;
   }
