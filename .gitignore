@@ -23,3 +23,6 @@ experiments/**/results/raw/
 
 # P0 experiment artifacts (audit digests; structural only but keep out of git)
 experiments/p0/results/
+
+# Quarantined failed runs (quota / infra, never part of analysis)
+experiments/**/results/quarantine-*/

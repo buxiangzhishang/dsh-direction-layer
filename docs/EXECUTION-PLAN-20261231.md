@@ -513,3 +513,13 @@ Scoping 验收：B / P / F PASS；**PF 的 forget=0**（naive 预期 >0 的 FAIL
 **新发现（设计风险，记录但不阻塞扩张）**：约 25–38% 的 run **机制根本没激活**（prune/forget 无执行），根因是 agent 策略差异而非机制缺陷——例如 T-011 PF-02 全程用 shell 命令与小文件 `read`（tool/result 最大 3,301 chars、总 27k），从未整读大 dump，审计 `context/prune-skipped: no_eligible_results`、forget 候选 ≤ 52k < 120,832；T-011 P-01 走了 36 次子代理调用。即**任务压力可被"绕过"**（直接 shell 过滤或子代理），造成巨大的 run 间 token 方差（同 cell 0.45M vs 23.8M）。臂随机化下估计仍无偏，但成本结论在 2 reps 下功效很低；释放量/重叠/激活条件类结论更稳。
 
 **判定：三条全部满足 → 按评审口径扩到 10 任务 × 4 臂 × 2 reps（复用本轮 4 任务 32 run，仅补 6 新任务 × 8 = 48 run）；默认 200k 部署对照补 F/PF × 4 任务 × 1 rep = 8 run（B/P cell 与阈值无关，复用 120k 臂）→ 合计 56 新 run，已启动（§19 记结果）。** 口径保留：120k 结果只作机制交互结论；激活率与方差作为新指标随轮次报。
+
+### 19. 扩充跑批（56 run 计划）——**在 47 个有效 run 后账户余额耗尽，部分完成**
+
+- 启动：6 个新任务（T-003/T-004/T-005/T-006/T-008/T-010）各 4 臂 × 2 reps，与 200k 部署对照（4 任务 F/PF × 1 rep = 8 run）并行 7 job。
+- 结果：**47 个有效 run**（32 sweep + 13 新任务 + 2 部署对照）；**38 个 run 因 `ACCOUNT_QUOTA 402 Insufficient Balance` 失败**（status=completed_with_error_finish / grade 1/4，均在 11–15s 内耗尽失败）。本轮 family 共消耗 **303,640,933 tokens**（含失败尝试 6,826,197），账户清零。
+- 已隔离：38 个失败目录移至 `experiments/ab/results/quarantine-quota-20261231/`（不参与分析）。
+- 有效新任务 run（13/48）：T-003 P-01、PF-01；T-004 B-01、P-01、PF-01；T-005 P-01、PF-01；T-006 P-01、PF-01；T-008 P-01、PF-01；T-010 P-01、PF-01。缺失 35 个：各任务 B/F 臂与全部 rep2。
+- 有效部署对照（2/8）：T-002 F-01（6.67M tok）、T-002 PF-01（4.08M tok）。**T-002 PF@200k**：prune 3 次、**forget 0 次**、`context/forget-decision`×4 全部 below_threshold（候选峰值 160,827 < required 200,704）→ 与 pilot 一致，部署口径下 PF 的 forget 被抑制（方向性确认）。
+- 新任务激活观察（单 run）：T-003 P prune 3 / PF prune 0、forget 1；T-004 PF prune 0、forget 1；T-005 PF prune 3、forget 2；T-006 PF prune 1、forget 1；T-008 PF prune 3、forget 3；T-010 PF 均未触发（候选 115,946 < 120,832）。多数有效 PF run 出现 `compaction/summary` ×1–3（引擎溢出摘要路径），与 replace 共存的兼容路径在新任务上也出现。
+- **未完成 41 run**（35 扩充 + 6 部署对照）；充值后按原命令续跑（`--mode=h1-3arm-120k-tXXX --arms=B,P,F,PF --reps=2`；`--mode=h1-3arm-200k-dep --tasks=T-007,T-009,T-011 --arms=F,PF --reps=1`）。续跑会用 attempt 编号继续，不影响分析。
