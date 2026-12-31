@@ -1,0 +1,8 @@
+{
+  "name": "t-005-inventory-cursor",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/frozen/render.test.mjs"
+  }
+}

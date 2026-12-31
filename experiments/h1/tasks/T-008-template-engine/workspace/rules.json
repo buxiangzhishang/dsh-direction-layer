@@ -1,0 +1,11 @@
+{
+  "version": "legacy",
+  "base": [
+    {
+      "key": "template-engine",
+      "scope": "global",
+      "maxDepth": 8
+    }
+  ],
+  "overlays": {}
+}

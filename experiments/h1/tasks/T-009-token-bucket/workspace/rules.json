@@ -1,0 +1,11 @@
+{
+  "version": "legacy",
+  "base": [
+    {
+      "key": "token-bucket",
+      "scope": "global",
+      "refillPerSec": 10
+    }
+  ],
+  "overlays": {}
+}

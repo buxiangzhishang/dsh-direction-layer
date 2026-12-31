@@ -1,0 +1,8 @@
+{
+  "name": "t-004-interval-merge",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/frozen/render.test.mjs"
+  }
+}

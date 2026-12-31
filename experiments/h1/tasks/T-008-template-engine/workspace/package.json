@@ -1,0 +1,8 @@
+{
+  "name": "t-008-template-engine",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/frozen/render.test.mjs"
+  }
+}

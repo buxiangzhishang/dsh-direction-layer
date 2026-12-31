@@ -1,0 +1,11 @@
+{
+  "version": "legacy",
+  "base": [
+    {
+      "key": "topo-sort",
+      "scope": "global",
+      "topoOrder": 0
+    }
+  ],
+  "overlays": {}
+}

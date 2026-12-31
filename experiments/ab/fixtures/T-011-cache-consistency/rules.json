@@ -1,0 +1,11 @@
+{
+  "version": "legacy",
+  "base": [
+    {
+      "key": "cache-consistency",
+      "scope": "global",
+      "maxStaleMs": 5000
+    }
+  ],
+  "overlays": {}
+}

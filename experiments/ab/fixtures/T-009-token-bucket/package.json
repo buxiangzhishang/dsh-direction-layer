@@ -1,0 +1,8 @@
+{
+  "name": "t-009-token-bucket",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/frozen/render.test.mjs"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": "legacy",
+  "base": [
+    {
+      "key": "semver-compare",
+      "scope": "global",
+      "minVersionBump": 1
+    }
+  ],
+  "overlays": {}
+}

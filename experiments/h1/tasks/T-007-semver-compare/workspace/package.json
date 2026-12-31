@@ -1,0 +1,8 @@
+{
+  "name": "t-007-semver-compare",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/frozen/render.test.mjs"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": "legacy",
+  "base": [
+    {
+      "key": "interval-merge",
+      "scope": "global",
+      "mergeWindowMs": 30000
+    }
+  ],
+  "overlays": {}
+}

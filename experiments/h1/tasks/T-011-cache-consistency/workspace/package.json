@@ -1,0 +1,8 @@
+{
+  "name": "t-011-cache-consistency",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/frozen/render.test.mjs"
+  }
+}

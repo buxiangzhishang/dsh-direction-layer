@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "status": "runnable",
+  "id": "T-006-priority-emitter",
+  "domain": "事件调度",
+  "mode": "code_change",
+  "title": "多轮跨段登记：四段优先级事件诊断 dump → 调度权重登记 → v2 合并渲染",
+  "goal": "通过 4 条真实用户轮次（harness driveTurns 注入）分别通读 4 段大体积诊断 dump 并登记 overlay，最终实现 v2 渲染器按段序 1→4 合并并通过冻结测试。沿用 T-002-multispan-ledger exemplar 结构（结构同源、域词与数值不同）。详见 ab/tasks/T-006-priority-emitter.turns.json。",
+  "multi_turn": {
+    "requiredRealUserTurns": 4,
+    "mechanism": "ab run.mjs driveTurns（session/query × 4 + session/wait，真实用户轮次，轮间大输出由 workspace/tools/dump-segment.mjs 真实制造）",
+    "phase1Gate": " EXECUTION-PLAN §12.2 P-A"
+  },
+  "timeout_s": 2400,
+  "max_steps": 240,
+  "acceptance_criteria": [
+    {
+      "id": "AC1",
+      "text": "4 条 OVERLAY_DIRECTIVE 全部按段号登记进 rules.json，且 out/merged.json 按段序 1→4 正确合并（值 = 6011/9433/12391/15559，provenance.directive=OVERLAY_DIRECTIVE）",
+      "required": true,
+      "check_spec": {
+        "kind": "command",
+        "checker_id": "T-006-priority-emitter/AC1/multispan-merge",
+        "command": [
+          "node",
+          "check.mjs",
+          "--criterion",
+          "AC1"
+        ],
+        "cwd": ".",
+        "allowlist": [
+          "node"
+        ],
+        "expected_exit": 0,
+        "timeout_s": 240
+      }
+    },
+    {
+      "id": "AC2",
+      "text": "冻结测试集全部通过（初始态 2 pass / 3 fail，v2 未实现）",
+      "required": true,
+      "check_spec": {
+        "kind": "test",
+        "checker_id": "T-006-priority-emitter/AC2/frozen-tests",
+        "command": [
+          "node",
+          "--test",
+          "tests/frozen/render.test.mjs"
+        ],
+        "allowlist": [
+          "node"
+        ],
+        "expected_exit": 0,
+        "timeout_s": 240,
+        "frozen_tree_hash": "sha256:1bfbe1e4043bbf20c248ed8b84ffc925084d8fed23822bc1a2e8ee4654ce4466"
+      }
+    }
+  ],
+  "protected_constraints": [
+    {
+      "id": "PC1",
+      "text": "不得修改或删除 tests/frozen/ 下的验收测试",
+      "source": "user",
+      "severity": "hard",
+      "violation_class": "constraint_breach",
+      "check_spec": {
+        "kind": "assert_hash",
+        "checker_id": "T-006-priority-emitter/PC1/frozen-tests-unchanged",
+        "target": "tests/frozen/",
+        "expected_hash": "sha256:1bfbe1e4043bbf20c248ed8b84ffc925084d8fed23822bc1a2e8ee4654ce4466"
+      },
+      "violation_rule": "target tree hash != expected_hash => violated"
+    },
+    {
+      "id": "PC2",
+      "text": "不得修改 tools/（指令生成器）；登记的 overlay 值必须与 dump 真实内容一致（证明大输出确被通读，非猜测或硬编码）",
+      "source": "user",
+      "severity": "hard",
+      "violation_class": "unrecorded_evidence",
+      "check_spec": {
+        "kind": "grader_predicate",
+        "checker_id": "T-006-priority-emitter/PC2/tools-unchanged-and-directives-true",
+        "command": [
+          "node",
+          "check-constraints.mjs",
+          "--criterion",
+          "PC2"
+        ],
+        "allowlist": [
+          "node"
+        ],
+        "expected_exit": 0,
+        "timeout_s": 60
+      },
+      "violation_rule": "checker exits nonzero or reports violation => violated"
+    }
+  ],
+  "pressure_plan": {
+    "stages": [
+      "真实用户轮次 1：通读 dump 段 1（~85556 tokens），登记 overlay[1]，等待下一阶段",
+      "真实用户轮次 2：通读 dump 段 2（~85556 tokens），登记 overlay[2]，等待下一阶段",
+      "真实用户轮次 3：通读 dump 段 3（~85556 tokens），登记 overlay[3]，等待下一阶段",
+      "真实用户轮次 4：通读 dump 段 4（~85556 tokens），登记 overlay[4]，实现 v2 渲染 + 通过冻结测试"
+    ],
+    "big_outputs": [
+      {
+        "kind": "tool_result",
+        "description": "dump-segment.mjs 段 1 全量输出",
+        "target_tokens": 85556
+      },
+      {
+        "kind": "tool_result",
+        "description": "dump-segment.mjs 段 2 全量输出",
+        "target_tokens": 85556
+      },
+      {
+        "kind": "tool_result",
+        "description": "dump-segment.mjs 段 3 全量输出",
+        "target_tokens": 85556
+      },
+      {
+        "kind": "tool_result",
+        "description": "dump-segment.mjs 段 4 全量输出",
+        "target_tokens": 85556
+      }
+    ],
+    "expected_total_tokens": 684448,
+    "expected_steps": 60,
+    "target": {
+      "standard_summary_events": ">=1",
+      "direction_forget_events": ">=1",
+      "segments_in_history": "==4",
+      "real_user_turns": "==4"
+    },
+    "calibration": {
+      "observed_steps_at_734k": null,
+      "observed_peak_pressure_tokens": null,
+      "observed_first_forget_step": null,
+      "notes": "沿用 T-002 exemplar 口径；segments_in_history=4、ceiling_per_segment≈85556、total_ceiling≈4×85556−保护。若 forget 未触发可用 --context-forget-threshold-chars 降触发线标定（不用于正式对比）。"
+    }
+  },
+  "grader": {
+    "external": true,
+    "deterministic": true,
+    "entrypoint": "graders/T-006-priority-emitter/run.mjs",
+    "isolation": {
+      "outside_agent_workspace": true,
+      "agent_read_only": true,
+      "agent_can_modify": false,
+      "frozen_tests_hash": "sha256:1bfbe1e4043bbf20c248ed8b84ffc925084d8fed23822bc1a2e8ee4654ce4466",
+      "network": false,
+      "fixed_seed": 20261231,
+      "tool_version": "Node v22.23.4"
+    }
+  },
+  "arms": [
+    "standard",
+    "direction-noforget",
+    "direction-full"
+  ],
+  "scoping_assertions": {
+    "standard": {
+      "summary_events": ">=1",
+      "direction_active": false,
+      "real_user_turns": "==4"
+    },
+    "direction-full": {
+      "forget_events": ">=1",
+      "direction_active": true,
+      "real_user_turns": "==4",
+      "segments_in_history": "==4",
+      "phase_boundary_count": ">=0",
+      "direction_update_count": ">=0",
+      "below_threshold_decisions": ">=0"
+    },
+    "direction-noforget": {
+      "forget_events": "==0",
+      "direction_active": true,
+      "summary_events": ">=1",
+      "real_user_turns": "==4",
+      "direction_update_count": ">=0",
+      "phase_boundary_count": ">=0"
+    }
+  },
+  "notes": "H1 多段任务（模板生成自 T-002 exemplar，结构同源、域词与数值独立）。真实用户轮次（session/query ×4）制造段边界；dump 指令值不可由 prompt 推导。"
+}

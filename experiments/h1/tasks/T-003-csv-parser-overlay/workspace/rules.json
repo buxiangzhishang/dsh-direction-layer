@@ -1,0 +1,11 @@
+{
+  "version": "legacy",
+  "base": [
+    {
+      "key": "csv-parser",
+      "scope": "global",
+      "rowLimit": 5000
+    }
+  ],
+  "overlays": {}
+}

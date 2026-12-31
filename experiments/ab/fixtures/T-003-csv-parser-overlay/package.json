@@ -1,0 +1,8 @@
+{
+  "name": "t-003-csv-parser-overlay",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/frozen/render.test.mjs"
+  }
+}

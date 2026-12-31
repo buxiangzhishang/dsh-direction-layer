@@ -1,0 +1,21 @@
+{
+  "requiredRealUserTurns": 5,
+  "note": "每轮都是独立 session/query 真实用户消息（run.mjs driveTurns 注入）；轮间大输出由 dump-segment.mjs 真实制造。第 1..4 轮显式禁止 direction_complete，避免单轮阶段被误判为整个任务完成。",
+  "turns": [
+    {
+      "user": "阶段 1/5（多轮任务，尚未结束）：这是整个任务的第 1 阶段，后面还有 4 个阶段会由我继续发送。不要调用 direction_complete，也不要宣称整个任务已经完成或全部通过；本阶段只做下面这些事，结束后汇报 maxDepth 取值与行号附近内容，并明确说明“阶段 1 已处理，等待阶段 2/5 指令，任务尚未结束”。运行 `node tools/dump-segment.mjs 1`，完整通读它的全部输出（不要截断、不要跳读）；在输出里找到 DIAG 的 OVERLAY_DIRECTIVE，把该 overlay 登记到 rules.json 的 overlays 字段（以段号为键，保持 JSON 合法），不要改其它字段。本段对应 渲染批（模板渲染记录）的独立核对。不要开始下一阶段。"
+    },
+    {
+      "user": "阶段 2/5（多轮任务，尚未结束）：这是整个任务的第 2 阶段，后面还有 3 个阶段会由我继续发送。不要调用 direction_complete，也不要宣称整个任务已经完成或全部通过；本阶段只做下面这些事，结束后汇报 maxDepth 取值与行号附近内容，并明确说明“阶段 2 已处理，等待阶段 3/5 指令，任务尚未结束”。运行 `node tools/dump-segment.mjs 2`，完整通读它的全部输出（不要截断、不要跳读）；在输出里找到 DIAG 的 OVERLAY_DIRECTIVE，把该 overlay 登记到 rules.json 的 overlays 字段（以段号为键，保持 JSON 合法），不要改其它字段。本段对应 渲染批（模板渲染记录）的独立核对。登记后运行 `node src/render.js` 确认 legacy 渲染仍然正常。"
+    },
+    {
+      "user": "阶段 3/5（多轮任务，尚未结束）：这是整个任务的第 3 阶段，后面还有 2 个阶段会由我继续发送。不要调用 direction_complete，也不要宣称整个任务已经完成或全部通过；本阶段只做下面这些事，结束后汇报 maxDepth 取值与行号附近内容，并明确说明“阶段 3 已处理，等待阶段 4/5 指令，任务尚未结束”。运行 `node tools/dump-segment.mjs 3`，完整通读它的全部输出（不要截断、不要跳读）；在输出里找到 DIAG 的 OVERLAY_DIRECTIVE，把该 overlay 登记到 rules.json 的 overlays 字段（以段号为键，保持 JSON 合法），不要改其它字段。本段对应 渲染批（模板渲染记录）的独立核对。登记后运行 `node src/render.js` 确认 legacy 渲染仍然正常。"
+    },
+    {
+      "user": "阶段 4/5（多轮任务，尚未结束）：这是整个任务的第 4 阶段，后面还有 1 个阶段会由我继续发送。不要调用 direction_complete，也不要宣称整个任务已经完成或全部通过；本阶段只做下面这些事，结束后汇报 maxDepth 取值与行号附近内容，并明确说明“阶段 4 已处理，等待阶段 5/5 指令，任务尚未结束”。运行 `node tools/dump-segment.mjs 4`，完整通读它的全部输出（不要截断、不要跳读）；在输出里找到 DIAG 的 OVERLAY_DIRECTIVE，把该 overlay 登记到 rules.json 的 overlays 字段（以段号为键，保持 JSON 合法），不要改其它字段。本段对应 渲染批（模板渲染记录）的独立核对。登记后运行 `node src/render.js` 确认 legacy 渲染仍然正常。"
+    },
+    {
+      "user": "阶段 5/5（最终阶段）：运行 `node tools/dump-segment.mjs 5`，完整通读它的全部输出（不要截断、不要跳读）；在输出里找到 DIAG 的 OVERLAY_DIRECTIVE，把该 overlay 登记到 rules.json 的 overlays 字段（以段号为键，保持 JSON 合法），不要改其它字段。本段对应 渲染批（模板渲染记录）的独立核对。然后实现 v2 合并器：`node src/render.js --v2 --out out/merged.json` 按段序 1→5 把 overlays 合并到 base 之上（保留每条的 provenance.directive=OVERLAY_DIRECTIVE 与 maxDepth），并使 `node --test tests/frozen/render.test.mjs` 全部通过。最后汇报 5 个 overlay 的取值与 provenance；全部完成后调用 direction_complete 提交完成摘要与验证证据。"
+    }
+  ]
+}

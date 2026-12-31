@@ -1,0 +1,8 @@
+{
+  "name": "t-006-priority-emitter",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/frozen/render.test.mjs"
+  }
+}

@@ -76,6 +76,14 @@ const ARMS = {
   A: { label: 'baseline-standard', direction: false, external: false },
   B1: { label: 'direction-main-model-only', direction: true, external: false },
   B2: { label: 'direction-external-planner', direction: true, external: true },
+  // Three-arm orthogonality wiring (EXECUTION-PLAN §12.6 / P1-6).
+  // All four mount the direction layer; only the two context gadgets differ.
+  // Arm scoping is applied AFTER CLI overrides so the arm combination is
+  // deterministic regardless of leftover flags.
+  P: { label: 'prune-only', direction: true, external: false, scoping: { contextPruneEnabled: true, contextForgetEnabled: false } },
+  F: { label: 'forget-only', direction: true, external: false, scoping: { contextPruneEnabled: false, contextForgetEnabled: true } },
+  PF: { label: 'prune+forget', direction: true, external: false, scoping: { contextPruneEnabled: true, contextForgetEnabled: true } },
+  B: { label: 'baseline-both-off', direction: true, external: false, scoping: { contextPruneEnabled: false, contextForgetEnabled: false } },
 };
 
 function parseArgs(argv) {
@@ -196,6 +204,13 @@ function buildPatch(runDir, arm, externalCredentialPresent) {
   if (args['context-prune-max-chars-per-result']) upsert('contextPruneMaxCharsPerResult', String(Number(args['context-prune-max-chars-per-result'])));
   if (args['context-prune-keep-last-n']) upsert('contextPruneKeepLastN', String(Number(args['context-prune-keep-last-n'])));
   if (args['context-prune-amortization-factor']) upsert('contextPruneAmortizationFactor', String(Number(args['context-prune-amortization-factor'])));
+  // Arm scoping (P / F / PF / B): deterministically pin the context gadget
+  // combination for the arm, overriding any leftover CLI flags for those keys.
+  const armScoping = ARMS[arm]?.scoping ?? null;
+  if (armScoping) {
+    if (typeof armScoping.contextPruneEnabled === 'boolean') upsert('contextPruneEnabled', String(armScoping.contextPruneEnabled));
+    if (typeof armScoping.contextForgetEnabled === 'boolean') upsert('contextForgetEnabled', String(armScoping.contextForgetEnabled));
+  }
   if (!text.includes('        keyMode: window\n')) throw new Error('direction keyMode marker not found');
   text = text.replace('        keyMode: window\n', '        keyMode: environment\n');
   // The bundled patch lists apiKeyEnv among its complete defaults; only add
@@ -913,6 +928,42 @@ function selftestOverlay() {
   return ok;
 }
 
+// --- Three-arm scoping selftest (no DSH spawn, no LLM cost) ---
+// Verifies P / F / PF / B patch combinations: the arm pins
+// contextPruneEnabled x contextForgetEnabled regardless of CLI flags.
+function selftestArms() {
+  let ok = true;
+  const check = (name, cond) => { console.log(`${cond ? 'PASS' : 'FAIL'} ${name}`); if (!cond) ok = false; };
+  const saved = { ...args };
+  const configBlock = (patch) => {
+    const start = patch.indexOf('    - id: dsh-direction-layer\n');
+    if (start < 0) throw new Error('direction config block not found');
+    const rest = patch.slice(start);
+    const next = rest.slice(1).search(/^ {4}- id: |^# /mu);
+    return next < 0 ? rest : rest.slice(0, next + 1);
+  };
+  const expect = { P: [true, false], F: [false, true], PF: [true, true], B: [false, false] };
+  try {
+    // Deliberately set conflicting CLI flags: arm scoping must win.
+    args['context-prune-enabled'] = 'off';
+    args['context-forget-enabled'] = 'off';
+    for (const [arm, [prune, forget]] of Object.entries(expect)) {
+      const patch = buildPatch(join(resultsDir, 'selftest-arms', arm), arm, false);
+      const block = configBlock(patch);
+      const pruneLines = block.split('\n').filter((l) => /^ {8}contextPruneEnabled: /u.test(l));
+      const forgetLines = block.split('\n').filter((l) => /^ {8}contextForgetEnabled: /u.test(l));
+      check(`${arm}: contextPruneEnabled=${prune}`, pruneLines.length === 1 && pruneLines[0].trim() === `contextPruneEnabled: ${prune}`);
+      check(`${arm}: contextForgetEnabled=${forget}`, forgetLines.length === 1 && forgetLines[0].trim() === `contextForgetEnabled: ${forget}`);
+      check(`${arm}: direction layer mounted`, /- id: dsh-direction-layer/u.test(patch) && /@local\/dsh-direction-layer/u.test(patch));
+      check(`${arm}: bundled thresholdRatio untouched (2 sites)`, (patch.match(/thresholdRatio: 0\.7(?=\n)/gu) || []).length === 2);
+    }
+  } finally {
+    for (const key of Object.keys(args)) delete args[key];
+    Object.assign(args, saved);
+  }
+  return ok;
+}
+
 async function main() {
   if (args['selftest-turns']) {
     const ok = await selftestTurns();
@@ -921,6 +972,11 @@ async function main() {
   }
   if (args['selftest-overlay']) {
     const ok = selftestOverlay();
+    if (!ok) process.exitCode = 1;
+    return;
+  }
+  if (args['selftest-arms']) {
+    const ok = selftestArms();
     if (!ok) process.exitCode = 1;
     return;
   }

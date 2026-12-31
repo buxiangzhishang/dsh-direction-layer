@@ -1,0 +1,11 @@
+{
+  "version": "legacy",
+  "base": [
+    {
+      "key": "priority-emitter",
+      "scope": "global",
+      "priorityWeight": 100
+    }
+  ],
+  "overlays": {}
+}

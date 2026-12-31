@@ -1,0 +1,8 @@
+{
+  "name": "t-010-topo-sort",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/frozen/render.test.mjs"
+  }
+}

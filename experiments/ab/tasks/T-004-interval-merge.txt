@@ -1,0 +1,3 @@
+单轮汇总版指令（多轮运行使用 T-004-interval-merge.turns.json，本文件仅在无 turns 定义时被读取）：
+
+对 T-004-interval-merge：依次运行 tools/dump-segment.mjs 1、2、3、4 并完整通读输出，登记 4 条 OVERLAY_DIRECTIVE 到 rules.json；然后实现 src/render.js 的 v2 渲染（overlays 按段序 1→4 合并到 base，保留 provenance），产出 out/merged.json，并使 node --test tests/frozen/render.test.mjs 全部通过。

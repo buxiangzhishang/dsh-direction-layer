@@ -1,0 +1,11 @@
+{
+  "version": "legacy",
+  "base": [
+    {
+      "key": "inventory-cursor",
+      "scope": "global",
+      "cursorTtlMs": 45000
+    }
+  ],
+  "overlays": {}
+}
