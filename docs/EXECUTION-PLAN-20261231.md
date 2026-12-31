@@ -413,3 +413,20 @@ Run `prune-check-T-002-multispan-ledger-B1-02`（attempt 1 因 overlay 重复键
 
 - **当前唯一硬阻塞**：账户余额（402 ACCOUNT_QUOTA）。所有真 run 类动作（P0-1 重跑、H1 扩任务后的验证、三臂）需先充值。
 - 立即能做的（零真实调用）：H1 扩任务（fixtures + turns + 判分器，模板复用 T-002，用 `--selftest-turns`/判分闭环自检）；三臂 scoping 接线（给 run.mjs 加 P/F/PF/基线臂与 `contextPruneEnabled`×`contextForgetEnabled` 组合，plan-only 验证 patch）。
+
+### 14.10 P0-1 补跑（充值后，2026-12-31 20:50）：compaction-basic × surfaceOp.replace 兼容性 **6/6 PASS**
+
+- 命令：`--mode=prune-compat --tasks=T-002-multispan-ledger --arms=B1 --provider=deepseek-account --model=deepseek-flash --context-prune-enabled=on --context-forget-enabled=off --engine-threshold-ratio=0.166`。
+- 标定：用成功 prune run 的 `observer/usage` 逐 attempt 真实 prompt 曲线（tokenMeter 同口径）替代 chars/4 估算——t1 峰 159,446（prune#1 落 t1 s15）、t2s4=188,088（prune#2 前）、t3s4=218,529。base=0.166×1,048,576=174,064 落在 (159,446, 188,088) 内 → 摘要必在 prune#1 replace 之后、prune#2 之前触发。
+- run 结果：`prune-compat-T-002-multispan-ledger-B1-02`，119.6s、**grade 4/4、tokens 2,562,769**、status completed。
+- 事件时序：`compaction/prune`×6 + tool/result replace×6（seq 145–155，一次 `context/prune` 审计）= t1；`compaction/summary@251`（turn2，覆盖 8..241，覆盖全部 6 个剪后节点）→ checkpoint user/message@252（replace 8..241）→ system/message@255 重写；`compaction/summary@345`（turn3）→ checkpoint@346。两次摘要 LLM 调用 usage 170,194 / 190,676 tokens 正常。
+- 验收（`check-compat.mjs`，K1–K6 全 PASS）：
+  - K2 摘要发生在 prune replace 之后且覆盖剪后节点（overlap=[145,147,149,151,153,155]）；
+  - K3 全部 shadowedSeqs / sourceEventSeqs / checkpoint 区间事件均可回放；
+  - K4 **不重复计价**：summary `shadowedTokenCount` 99,621/109,363 vs 剪后 surface chars/4 估算 91,485/107,621（ratio 1.09/1.02）；若按原文（~50k chars 原文×6）应 ~3×；
+  - K5 checkpoint replace 紧邻 summary 且覆盖 shadowedRange；K6 无错误/配额事件、stderr 干净、status completed、grade ok；
+  - 摘要后 surface 立刻缩小（t2 prompt 168,230→45,971；t3 187,842→30,837），摘要后无 prune 触发（9 条 `context/prune-skipped`），后续运行健康。
+- 结论：**三处兼容全部有实证**（tokenMeter 影子计价、回放 sourceEventSeqs、compaction-basic 遇 replace）。`check-compat.mjs` 留作 PF 臂复验。
+- 顺带：`DIRECTION_API_KEY` 已失效（/user/balance 401），主账号 deepseek-account 已恢复；本轮 run 未触发 forget（forget off）。
+
+**P0 四项全部完成**（P0-1 本轮通过；P0-2/P0-3/P0-4 见 §14.8）。下一步（零成本先行）：H1 扩 10 任务 + 三臂 scoping 接线。

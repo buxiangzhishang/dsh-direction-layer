@@ -1,0 +1,157 @@
+{
+  "generatedAt": "2026-12-31T12:51:42.306Z",
+  "mode": "prune-compat",
+  "provider": "deepseek-account",
+  "model": "deepseek-flash",
+  "reasoningEffort": "high",
+  "maxTokens": 24000,
+  "timeoutMs": 1800000,
+  "arms": {
+    "B1": {
+      "label": "direction-main-model-only",
+      "runs": 2,
+      "success": 1,
+      "successRate": 0.5,
+      "medianDurationMs": 87442,
+      "meanDurationMs": 87442,
+      "medianInputTokens": 343659.5,
+      "medianOutputTokens": 13562.5,
+      "medianCacheReadTokens": 1222720,
+      "medianTotalTokens": 1579942,
+      "meanTotalTokens": 1579942,
+      "medianSteps": 30.5,
+      "medianAttempts": 30.5,
+      "medianTools": 40,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 1,
+      "bypassedDirection": 1,
+      "directionUpdates": 0
+    }
+  },
+  "paired": [],
+  "blocked": [],
+  "runs": [
+    {
+      "runId": "prune-compat-T-002-multispan-ledger-B1-01",
+      "task": "T-002-multispan-ledger",
+      "arm": "B1",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed_with_error_finish",
+      "grade": {
+        "ok": false,
+        "passed": 1,
+        "total": 4
+      },
+      "durationMs": 55285,
+      "observer": {
+        "steps": 20,
+        "attempts": 20,
+        "retries": 0,
+        "tools": 28,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 194879,
+          "outputTokens": 6460,
+          "reasoningTokens": null,
+          "cacheReadTokens": 395776,
+          "cacheWriteTokens": 0,
+          "totalTokens": 597115
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": false,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 0,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/prune-skipped": 3
+        }
+      },
+      "finishReason": "error",
+      "approvals": 2,
+      "error": null
+    },
+    {
+      "runId": "prune-compat-T-002-multispan-ledger-B1-02",
+      "task": "T-002-multispan-ledger",
+      "arm": "B1",
+      "attempt": 2,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 119599,
+      "observer": {
+        "steps": 41,
+        "attempts": 41,
+        "retries": 0,
+        "tools": 52,
+        "toolFailures": 1,
+        "repeatedTools": 3,
+        "totalUsage": {
+          "inputTokens": 492440,
+          "outputTokens": 20665,
+          "reasoningTokens": null,
+          "cacheReadTokens": 2049664,
+          "cacheWriteTokens": 0,
+          "totalTokens": 2562769
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/prune-skipped": 9,
+          "context/prune": 1,
+          "direction/completion-bypassed": 2,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 7,
+      "error": null
+    }
+  ]
+}
