@@ -430,3 +430,51 @@ Run `prune-check-T-002-multispan-ledger-B1-02`（attempt 1 因 overlay 重复键
 - 顺带：`DIRECTION_API_KEY` 已失效（/user/balance 401），主账号 deepseek-account 已恢复；本轮 run 未触发 forget（forget off）。
 
 **P0 四项全部完成**（P0-1 本轮通过；P0-2/P0-3/P0-4 见 §14.8）。下一步（零成本先行）：H1 扩 10 任务 + 三臂 scoping 接线。
+
+### 15. H1 扩任务 + 三臂 scoping 接线（2026-12-31 晚）
+
+**三臂 scoping（run.mjs）**：新增臂 `P`（prune-only）/ `F`（forget-only）/ `PF`（both）/ `B`（baseline both-off），四臂均挂载方向层，仅两个 context gadget 组合不同；臂 scoping 在 CLI 覆盖之后**确定性**落 patch（`contextPruneEnabled` × `contextForgetEnabled` upsert 原地替换）。`--selftest-arms` **16/16 PASS**（含 CLI 冲突旗标下臂胜出、direction 层挂载、thresholdRatio 保持默认 0.7×2）；`--selftest-overlay` 仍 10/10。
+
+**H1 任务扩到 10 个 exemplar 多轮任务**（T-002 保留；新增 T-003…T-011 由 `experiments/h1/tools/gen-multispan-tasks.mjs` 参数化生成，结构同源、域词/字段/指令值/轮次/大小独立）：
+
+| 任务 | domain | mode | 轮次 | 行/段 | 字段 | 指令值 |
+|---|---|---|---:|---:|---|---|
+| T-003-csv-parser-overlay | 数据管道 | code_change | 3 | 3600 | rowLimit | 4137/8291/11549 |
+| T-004-interval-merge | 日志聚合 | code_change | 4 | 3600 | mergeWindowMs | 3329/7477/10103/13907 |
+| T-005-inventory-cursor | 库存游标 | code_change | 3 | 4800 | cursorTtlMs | 5273/8809/13171 |
+| T-006-priority-emitter | 事件调度 | code_change | 4 | 4200 | priorityWeight | 6011/9433/12391/15559 |
+| T-007-semver-compare | 依赖升级 | architecture_review | 4 | 3600 | minVersionBump | 2687/6709/10037/12799 |
+| T-008-template-engine | 模板渲染 | code_change | 5 | 3600 | maxDepth | 3109/6053/9091/11777/14341 |
+| T-009-token-bucket | 限流控制 | code_change | 5 | 4200 | refillPerSec | 4519/7873/10889/13451/16273 |
+| T-010-topo-sort | 依赖拓扑 | architecture_review | 3 | 4800 | topoOrder | 3827/7561/11119 |
+| T-011-cache-consistency | 缓存一致性 | architecture_review | 5 | 3600 | maxStaleMs | 2971/6359/9043/12011/14827 |
+
+（每个任务 ~55 chars/行 → 段 token 估算 ≈ 行数×55/2.7；压力谱：3 段 ~200k tokens 档 → 5 段 ~400–500k 档；T-001 保留为功能正确性用例，不计入 exemplar 统计。）
+
+**离线闭环自检**：`selftest-multispan.mjs` **45/45 PASS**（每任务：初始态 1/4（2 pass/3 fail）→ 模拟解题 4/4；dump 每段恰一条匹配 hidden directive；fixture 与规范 workspace 一致）；`validate-tasks.mjs`：**12 definitions valid**（11 runnable + 1 template）。
+
+**三臂 pilot（T-002 × B/P/F/PF）**：见下节运行结果。
+
+
+### 16. 三臂 pilot（T-002 × B/P/F/PF）+ 阈值标定（2026-12-31 21:00）
+
+**接线**：见 §15；`check-3arm.mjs` 逐 run 校验臂 scoping（patch 开关、`context/prune` / `context/forget` 审计、compaction 事件、token）。
+
+**Pilot 结果（`--mode=h1-3arm-pilot --arms=B,P,F,PF --reps=1`，T-002，全部 grade 4/4）**
+
+| 臂 | prune exec | forget exec | summary | prune 释放(est tok) | forget 释放(tok) | total tokens | dur |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| B | 0 | 0 | 0 | 0 | 0 | 5,532,737 | 90.6s |
+| P | 1 | 0 | 0 | 80,446 | 0 | 6,937,556 | 170.7s |
+| F | 0 | 2 | 2 | 0 | 123,262 | 7,980,808 | 133.1s |
+| PF | 3 | 0 | 0 | 219,211 | 0 | 2,844,420 | 111.7s |
+
+Scoping 验收：B / P / F PASS；**PF 的 forget=0**（naive 预期 >0 的 FAIL）。
+
+**PF forget 未触发 = 机制性抑制（非接线 bug）**：PF 审计 `context/forget-decision`×4 全部 `below_threshold`，候选 12,686→13,408→**134,776（封顶）**→134,776，required **200,704**（contextForgetThresholdChars 200,000 + 704 开销）。prune 把每段 ~330k chars dump 剪为 5.3k 字符（6 节点），forget 候选池被压到 134,776 < required → 默认阈值下 PF 臂 forget 永远无法触发；`pruneHandledCount` 观测正常（12→24）。即 **prune 对 forget 的间接抑制（顺序依赖）**，与评审预判一致：`forget_ceiling_after_prune=134,776 < required=200,704`。
+
+**阈值标定（`--mode=h1-3arm-cal --arms=PF --context-forget-threshold-chars=120000`）**：required=120,832；prune 3 次（206,027 est tok）、**forget 1 次**（30,611 tok / 122,444 chars / 19 nodes）、grade 4/4、96.8s、1.24M tokens。forget 审计 `pruneOverlap`: handledSeqs=12、forgetCandidatesAfterPrune=19、**overlapSeqs=6**（seq 111..121）→ 重叠量真实可观测。
+
+**结论**：① 四臂接线与 scoping 生效；② 默认阈值下 PF 的 forget 被 prune 抑制（默认配置下两者是替代关系，正交性不成立）；③ forget 阈值降至 120k 时 PF 可双开，且可见 6/19 节点重叠；④ 单 rep 跨臂 tokens 波动大（2.84M–7.98M），不能据此下成本结论。
+
+**待定（全量 10 任务跑批前需定口径）**：默认阈值（测抑制/替代 → PF≈P、F 独立）或统一 120k（测加性 + overlap）。全量为 9 个新任务 + T-002，各 4 臂。

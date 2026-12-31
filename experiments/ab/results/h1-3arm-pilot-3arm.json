@@ -1,0 +1,151 @@
+{
+  "generatedAt": "2026-12-31T13:06:04.142Z",
+  "rows": [
+    {
+      "dir": "h1-3arm-pilot-T-002-multispan-ledger-B-01",
+      "arm": "B",
+      "task": "T-002-multispan-ledger",
+      "status": "completed",
+      "grade": "4/4",
+      "ok": true,
+      "durationS": 90.6,
+      "patch": {
+        "contextPruneEnabled": false,
+        "contextForgetEnabled": false
+      },
+      "tokens": {
+        "total": 5532737,
+        "input": 506806,
+        "cacheRead": 5007104,
+        "output": 18827
+      },
+      "pruneExec": 0,
+      "pruneShadow": 0,
+      "forgetExec": 0,
+      "summaries": 0,
+      "pruneSkipped": 0,
+      "pruneReleasedTokens": 0,
+      "forgetReleasedTokens": 0,
+      "forgetOverlap": null
+    },
+    {
+      "dir": "h1-3arm-pilot-T-002-multispan-ledger-F-01",
+      "arm": "F",
+      "task": "T-002-multispan-ledger",
+      "status": "completed",
+      "grade": "4/4",
+      "ok": true,
+      "durationS": 133.1,
+      "patch": {
+        "contextPruneEnabled": false,
+        "contextForgetEnabled": true
+      },
+      "tokens": {
+        "total": 7980808,
+        "input": 680622,
+        "cacheRead": 7275648,
+        "output": 24538
+      },
+      "pruneExec": 0,
+      "pruneShadow": 0,
+      "forgetExec": 2,
+      "summaries": 2,
+      "pruneSkipped": 0,
+      "pruneReleasedTokens": 0,
+      "forgetReleasedTokens": 123262,
+      "forgetOverlap": null
+    },
+    {
+      "dir": "h1-3arm-pilot-T-002-multispan-ledger-P-01",
+      "arm": "P",
+      "task": "T-002-multispan-ledger",
+      "status": "completed",
+      "grade": "4/4",
+      "ok": true,
+      "durationS": 170.7,
+      "patch": {
+        "contextPruneEnabled": true,
+        "contextForgetEnabled": false
+      },
+      "tokens": {
+        "total": 6937556,
+        "input": 517786,
+        "cacheRead": 6382464,
+        "output": 37306
+      },
+      "pruneExec": 1,
+      "pruneShadow": 11,
+      "forgetExec": 0,
+      "summaries": 0,
+      "pruneSkipped": 5,
+      "pruneReleasedTokens": 80446,
+      "forgetReleasedTokens": 0,
+      "forgetOverlap": null
+    },
+    {
+      "dir": "h1-3arm-pilot-T-002-multispan-ledger-PF-01",
+      "arm": "PF",
+      "task": "T-002-multispan-ledger",
+      "status": "completed",
+      "grade": "4/4",
+      "ok": true,
+      "durationS": 111.7,
+      "patch": {
+        "contextPruneEnabled": true,
+        "contextForgetEnabled": true
+      },
+      "tokens": {
+        "total": 2844420,
+        "input": 491382,
+        "cacheRead": 2333440,
+        "output": 19598
+      },
+      "pruneExec": 3,
+      "pruneShadow": 20,
+      "forgetExec": 0,
+      "summaries": 0,
+      "pruneSkipped": 6,
+      "pruneReleasedTokens": 219211,
+      "forgetReleasedTokens": 0,
+      "forgetOverlap": null
+    }
+  ],
+  "checks": [
+    {
+      "run": "h1-3arm-pilot-T-002-multispan-ledger-B-01",
+      "arm": "B",
+      "okPrune": true,
+      "okForget": true,
+      "okFlags": true,
+      "ok": true,
+      "gradeOk": true
+    },
+    {
+      "run": "h1-3arm-pilot-T-002-multispan-ledger-F-01",
+      "arm": "F",
+      "okPrune": true,
+      "okForget": true,
+      "okFlags": true,
+      "ok": true,
+      "gradeOk": true
+    },
+    {
+      "run": "h1-3arm-pilot-T-002-multispan-ledger-P-01",
+      "arm": "P",
+      "okPrune": true,
+      "okForget": true,
+      "okFlags": true,
+      "ok": true,
+      "gradeOk": true
+    },
+    {
+      "run": "h1-3arm-pilot-T-002-multispan-ledger-PF-01",
+      "arm": "PF",
+      "okPrune": true,
+      "okForget": false,
+      "okFlags": true,
+      "ok": false,
+      "gradeOk": true
+    }
+  ]
+}

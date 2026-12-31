@@ -1,0 +1,100 @@
+{
+  "generatedAt": "2026-12-31T13:08:24.662Z",
+  "mode": "h1-3arm-cal",
+  "provider": "deepseek-account",
+  "model": "deepseek-flash",
+  "reasoningEffort": "high",
+  "maxTokens": 24000,
+  "timeoutMs": 1800000,
+  "arms": {
+    "PF": {
+      "label": "prune+forget",
+      "runs": 1,
+      "success": 1,
+      "successRate": 1,
+      "medianDurationMs": 96798,
+      "meanDurationMs": 96798,
+      "medianInputTokens": 312363,
+      "medianOutputTokens": 20181,
+      "medianCacheReadTokens": 907776,
+      "medianTotalTokens": 1240320,
+      "meanTotalTokens": 1240320,
+      "medianSteps": 26,
+      "medianAttempts": 26,
+      "medianTools": 63,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 1,
+      "bypassedDirection": 0,
+      "directionUpdates": 1
+    }
+  },
+  "paired": [],
+  "blocked": [],
+  "runs": [
+    {
+      "runId": "h1-3arm-cal-T-002-multispan-ledger-PF-01",
+      "task": "T-002-multispan-ledger",
+      "arm": "PF",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 96798,
+      "observer": {
+        "steps": 26,
+        "attempts": 26,
+        "retries": 0,
+        "tools": 63,
+        "toolFailures": 6,
+        "repeatedTools": 4,
+        "totalUsage": {
+          "inputTokens": 312363,
+          "outputTokens": 20181,
+          "reasoningTokens": null,
+          "cacheReadTokens": 907776,
+          "cacheWriteTokens": 0,
+          "totalTokens": 1240320
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 1,
+        "modelUpdates": 1,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 4,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/prune-skipped": 5,
+          "context/forget-decision": 5,
+          "context/prune": 3,
+          "context/forget": 1,
+          "direction/update": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 7,
+      "error": null
+    }
+  ]
+}
