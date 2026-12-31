@@ -1,0 +1,594 @@
+{
+  "generatedAt": "2026-12-31T13:40:54.161Z",
+  "mode": "h1-3arm-120k-t007",
+  "provider": "deepseek-account",
+  "model": "deepseek-flash",
+  "reasoningEffort": "high",
+  "maxTokens": 24000,
+  "timeoutMs": 1800000,
+  "arms": {
+    "P": {
+      "label": "prune-only",
+      "runs": 2,
+      "success": 2,
+      "successRate": 1,
+      "medianDurationMs": 222185.5,
+      "meanDurationMs": 222185.5,
+      "medianInputTokens": 452645,
+      "medianOutputTokens": 37765,
+      "medianCacheReadTokens": 4348032,
+      "medianTotalTokens": 4838442,
+      "meanTotalTokens": 4838442,
+      "medianSteps": 53.5,
+      "medianAttempts": 53.5,
+      "medianTools": 84.5,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 2,
+      "bypassedDirection": 1,
+      "directionUpdates": 3
+    },
+    "F": {
+      "label": "forget-only",
+      "runs": 2,
+      "success": 2,
+      "successRate": 1,
+      "medianDurationMs": 200039,
+      "meanDurationMs": 200039,
+      "medianInputTokens": 1280084.5,
+      "medianOutputTokens": 30149.5,
+      "medianCacheReadTokens": 14082944,
+      "medianTotalTokens": 15393178,
+      "meanTotalTokens": 15393178,
+      "medianSteps": 55,
+      "medianAttempts": 55,
+      "medianTools": 73.5,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 2,
+      "bypassedDirection": 2,
+      "directionUpdates": 1.5
+    },
+    "PF": {
+      "label": "prune+forget",
+      "runs": 2,
+      "success": 2,
+      "successRate": 1,
+      "medianDurationMs": 124180.5,
+      "meanDurationMs": 124180.5,
+      "medianInputTokens": 236096.5,
+      "medianOutputTokens": 25898.5,
+      "medianCacheReadTokens": 2059008,
+      "medianTotalTokens": 2321003,
+      "meanTotalTokens": 2321003,
+      "medianSteps": 34.5,
+      "medianAttempts": 34.5,
+      "medianTools": 47.5,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 2,
+      "bypassedDirection": 1,
+      "directionUpdates": 1
+    },
+    "B": {
+      "label": "baseline-both-off",
+      "runs": 2,
+      "success": 2,
+      "successRate": 1,
+      "medianDurationMs": 132210,
+      "meanDurationMs": 132210,
+      "medianInputTokens": 407477.5,
+      "medianOutputTokens": 23052,
+      "medianCacheReadTokens": 6318464,
+      "medianTotalTokens": 6748993.5,
+      "meanTotalTokens": 6748993.5,
+      "medianSteps": 40.5,
+      "medianAttempts": 40.5,
+      "medianTools": 57.5,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 2,
+      "bypassedDirection": 1,
+      "directionUpdates": 0
+    }
+  },
+  "paired": [],
+  "blocked": [],
+  "runs": [
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-B-01",
+      "task": "T-007-semver-compare",
+      "arm": "B",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 91373,
+      "observer": {
+        "steps": 32,
+        "attempts": 32,
+        "retries": 0,
+        "tools": 35,
+        "toolFailures": 0,
+        "repeatedTools": 3,
+        "totalUsage": {
+          "inputTokens": 41251,
+          "outputTokens": 17211,
+          "reasoningTokens": null,
+          "cacheReadTokens": 1222528,
+          "cacheWriteTokens": 0,
+          "totalTokens": 1280990
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "architecture_review",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completion-bypassed": 3,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 9,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-B-02",
+      "task": "T-007-semver-compare",
+      "arm": "B",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 173047,
+      "observer": {
+        "steps": 49,
+        "attempts": 49,
+        "retries": 0,
+        "tools": 80,
+        "toolFailures": 1,
+        "repeatedTools": 5,
+        "totalUsage": {
+          "inputTokens": 773704,
+          "outputTokens": 28893,
+          "reasoningTokens": null,
+          "cacheReadTokens": 11414400,
+          "cacheWriteTokens": 0,
+          "totalTokens": 12216997
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "architecture_review",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 15,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-01",
+      "task": "T-007-semver-compare",
+      "arm": "F",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 188645,
+      "observer": {
+        "steps": 68,
+        "attempts": 68,
+        "retries": 0,
+        "tools": 78,
+        "toolFailures": 2,
+        "repeatedTools": 11,
+        "totalUsage": {
+          "inputTokens": 1672670,
+          "outputTokens": 36397,
+          "reasoningTokens": null,
+          "cacheReadTokens": 18400896,
+          "cacheWriteTokens": 0,
+          "totalTokens": 20109963
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "architecture_review",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 3,
+        "modelUpdates": 3,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 4,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/forget-decision": 5,
+          "direction/update": 3,
+          "context/forget": 3,
+          "direction/completion-bypassed": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 11,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-02",
+      "task": "T-007-semver-compare",
+      "arm": "F",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 211433,
+      "observer": {
+        "steps": 42,
+        "attempts": 42,
+        "retries": 0,
+        "tools": 69,
+        "toolFailures": 4,
+        "repeatedTools": 5,
+        "totalUsage": {
+          "inputTokens": 887499,
+          "outputTokens": 23902,
+          "reasoningTokens": null,
+          "cacheReadTokens": 9764992,
+          "cacheWriteTokens": 0,
+          "totalTokens": 10676393
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "architecture_review",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/forget-decision": 5,
+          "direction/completion-bypassed": 3,
+          "context/forget": 3,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 9,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-P-01",
+      "task": "T-007-semver-compare",
+      "arm": "P",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 232893,
+      "observer": {
+        "steps": 47,
+        "attempts": 47,
+        "retries": 0,
+        "tools": 76,
+        "toolFailures": 4,
+        "repeatedTools": 6,
+        "totalUsage": {
+          "inputTokens": 853744,
+          "outputTokens": 34371,
+          "reasoningTokens": null,
+          "cacheReadTokens": 5567360,
+          "cacheWriteTokens": 0,
+          "totalTokens": 6455475
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "architecture_review",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 3,
+        "modelUpdates": 3,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/prune-skipped": 5,
+          "context/prune": 3,
+          "direction/completion-bypassed": 1,
+          "direction/update": 3,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 9,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-P-02",
+      "task": "T-007-semver-compare",
+      "arm": "P",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 211478,
+      "observer": {
+        "steps": 60,
+        "attempts": 60,
+        "retries": 0,
+        "tools": 93,
+        "toolFailures": 1,
+        "repeatedTools": 26,
+        "totalUsage": {
+          "inputTokens": 51546,
+          "outputTokens": 41159,
+          "reasoningTokens": null,
+          "cacheReadTokens": 3128704,
+          "cacheWriteTokens": 0,
+          "totalTokens": 3221409
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "architecture_review",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 3,
+        "modelUpdates": 3,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/prune-skipped": 2,
+          "direction/update": 3,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 11,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-PF-01",
+      "task": "T-007-semver-compare",
+      "arm": "PF",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 143992,
+      "observer": {
+        "steps": 43,
+        "attempts": 43,
+        "retries": 0,
+        "tools": 52,
+        "toolFailures": 0,
+        "repeatedTools": 7,
+        "totalUsage": {
+          "inputTokens": 332391,
+          "outputTokens": 32040,
+          "reasoningTokens": null,
+          "cacheReadTokens": 2870272,
+          "cacheWriteTokens": 0,
+          "totalTokens": 3234703
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "architecture_review",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 2,
+        "modelUpdates": 2,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/prune-skipped": 6,
+          "context/forget-decision": 7,
+          "context/prune": 1,
+          "direction/completion-bypassed": 2,
+          "direction/update": 2,
+          "context/forget": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 12,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-PF-02",
+      "task": "T-007-semver-compare",
+      "arm": "PF",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 104369,
+      "observer": {
+        "steps": 26,
+        "attempts": 26,
+        "retries": 0,
+        "tools": 43,
+        "toolFailures": 0,
+        "repeatedTools": 7,
+        "totalUsage": {
+          "inputTokens": 139802,
+          "outputTokens": 19757,
+          "reasoningTokens": null,
+          "cacheReadTokens": 1247744,
+          "cacheWriteTokens": 0,
+          "totalTokens": 1407303
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "architecture_review",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/prune-skipped": 5,
+          "context/forget-decision": 6,
+          "context/forget": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 9,
+      "error": null
+    }
+  ]
+}

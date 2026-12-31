@@ -1,8 +1,17 @@
 {
-  "generatedAt": "2026-12-31T11:20:45.166Z",
+  "generatedAt": "2026-12-31T14:18:01.168Z",
   "tasks": 8,
   "delegatedMultiTurnTasks": [
-    "T-002-multispan-ledger"
+    "T-002-multispan-ledger",
+    "T-003-csv-parser-overlay",
+    "T-004-interval-merge",
+    "T-005-inventory-cursor",
+    "T-006-priority-emitter",
+    "T-007-semver-compare",
+    "T-008-template-engine",
+    "T-009-token-bucket",
+    "T-010-topo-sort",
+    "T-011-cache-consistency"
   ],
   "allOk": true,
   "results": [
@@ -25,12 +34,12 @@
       "buggyVisible": {
         "exit": 1,
         "ok": false,
-        "tail": "    operator: 'deepStrictEqual', |     diff: 'simple' |   }"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 125.1345"
       },
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 85.8637"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 114.9996"
       },
       "ok": true,
       "errors": []
@@ -54,12 +63,12 @@
       "buggyVisible": {
         "exit": 1,
         "ok": false,
-        "tail": "    operator: 'deepStrictEqual', |     diff: 'simple' |   }"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 122.1316"
       },
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 87.8567"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 116.8841"
       },
       "ok": true,
       "errors": []
@@ -83,12 +92,12 @@
       "buggyVisible": {
         "exit": 1,
         "ok": false,
-        "tail": "    operator: 'throws', |     diff: 'simple' |   }"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 114.5606"
       },
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 91.0878"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 116.8866"
       },
       "ok": true,
       "errors": []
@@ -112,12 +121,12 @@
       "buggyVisible": {
         "exit": 1,
         "ok": false,
-        "tail": "    operator: 'deepStrictEqual', |     diff: 'simple' |   }"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 120.3054"
       },
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 88.9542"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 114.4843"
       },
       "ok": true,
       "errors": []
@@ -141,12 +150,12 @@
       "buggyVisible": {
         "exit": 1,
         "ok": false,
-        "tail": "    operator: 'strictEqual', |     diff: 'simple' |   }"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 120.8534"
       },
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 86.758"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 116.2735"
       },
       "ok": true,
       "errors": []
@@ -170,12 +179,12 @@
       "buggyVisible": {
         "exit": 1,
         "ok": false,
-        "tail": "    operator: 'throws', |     diff: 'simple' |   }"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 117.4947"
       },
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 92.7184"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 115.4173"
       },
       "ok": true,
       "errors": []
@@ -199,12 +208,12 @@
       "buggyVisible": {
         "exit": 1,
         "ok": false,
-        "tail": "    operator: 'strictEqual', |     diff: 'simple' |   }"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 135.4705"
       },
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 88.2817"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 120.0952"
       },
       "ok": true,
       "errors": []
@@ -228,12 +237,12 @@
       "buggyVisible": {
         "exit": 1,
         "ok": false,
-        "tail": "    operator: 'throws', |     diff: 'simple' |   }"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 120.4352"
       },
       "referenceVisible": {
         "exit": 0,
         "ok": true,
-        "tail": "ℹ skipped 0 | ℹ todo 0 | ℹ duration_ms 90.1781"
+        "tail": "# skipped 0 | # todo 0 | # duration_ms 117.9633"
       },
       "ok": true,
       "errors": []

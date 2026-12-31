@@ -980,6 +980,11 @@ async function main() {
     if (!ok) process.exitCode = 1;
     return;
   }
+  if (args['report-only']) {
+    const report = writeReports([]);
+    console.log(`Report rewritten for mode=${mode}; runs recorded: ${report.runs.length}`);
+    return;
+  }
   assertDshRuntime();
   ensureProfileLinks();
   mkdirSync(rawDir, { recursive: true });
@@ -1005,6 +1010,18 @@ async function main() {
     return;
   }
   for (const p of plan) {
+    if (args['skip-existing']) {
+      const expected = `${mode}-${p.task}-${p.arm}-${String(p.rep).padStart(2, '0')}`;
+      const donePath = join(rawDir, expected, 'summary.json');
+      if (existsSync(donePath)) {
+        try {
+          if (JSON.parse(readFileSync(donePath, 'utf8')).status === 'completed') {
+            console.log(`SKIP ${p.task}/${p.arm} rep=${p.rep}: ${expected} already completed`);
+            continue;
+          }
+        } catch { /* incomplete summary: rerun */ }
+      }
+    }
     if (ARMS[p.arm].external && !process.env.DIRECTION_API_KEY) {
       const reason = 'missing DIRECTION_API_KEY environment variable';
       blocked.push({ task: p.task, arm: p.arm, reason });

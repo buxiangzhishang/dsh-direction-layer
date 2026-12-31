@@ -1,0 +1,185 @@
+{
+  "generatedAt": "2026-12-31T14:17:04.524Z",
+  "mode": "h1-3arm-120k-t006",
+  "provider": "deepseek-official",
+  "model": "deepseek-flash",
+  "reasoningEffort": "high",
+  "maxTokens": 24000,
+  "timeoutMs": 600000,
+  "arms": {
+    "P": {
+      "label": "prune-only",
+      "runs": 1,
+      "success": 1,
+      "successRate": 1,
+      "medianDurationMs": 238561,
+      "meanDurationMs": 238561,
+      "medianInputTokens": 965911,
+      "medianOutputTokens": 43417,
+      "medianCacheReadTokens": 9832448,
+      "medianTotalTokens": 10841776,
+      "meanTotalTokens": 10841776,
+      "medianSteps": 78,
+      "medianAttempts": 78,
+      "medianTools": 94,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 1,
+      "bypassedDirection": 0,
+      "directionUpdates": 3
+    },
+    "PF": {
+      "label": "prune+forget",
+      "runs": 1,
+      "success": 1,
+      "successRate": 1,
+      "medianDurationMs": 137169,
+      "meanDurationMs": 137169,
+      "medianInputTokens": 272347,
+      "medianOutputTokens": 24617,
+      "medianCacheReadTokens": 1863936,
+      "medianTotalTokens": 2160900,
+      "meanTotalTokens": 2160900,
+      "medianSteps": 37,
+      "medianAttempts": 37,
+      "medianTools": 55,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 1,
+      "bypassedDirection": 1,
+      "directionUpdates": 2
+    }
+  },
+  "paired": [],
+  "blocked": [],
+  "runs": [
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-P-01",
+      "task": "T-006-priority-emitter",
+      "arm": "P",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 238561,
+      "observer": {
+        "steps": 78,
+        "attempts": 78,
+        "retries": 0,
+        "tools": 94,
+        "toolFailures": 1,
+        "repeatedTools": 7,
+        "totalUsage": {
+          "inputTokens": 965911,
+          "outputTokens": 43417,
+          "reasoningTokens": null,
+          "cacheReadTokens": 9832448,
+          "cacheWriteTokens": 0,
+          "totalTokens": 10841776
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 3,
+        "modelUpdates": 3,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/prune-skipped": 6,
+          "context/prune": 4,
+          "direction/update": 3,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 20,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-PF-01",
+      "task": "T-006-priority-emitter",
+      "arm": "PF",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 137169,
+      "observer": {
+        "steps": 37,
+        "attempts": 37,
+        "retries": 0,
+        "tools": 55,
+        "toolFailures": 2,
+        "repeatedTools": 8,
+        "totalUsage": {
+          "inputTokens": 272347,
+          "outputTokens": 24617,
+          "reasoningTokens": null,
+          "cacheReadTokens": 1863936,
+          "cacheWriteTokens": 0,
+          "totalTokens": 2160900
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 2,
+        "modelUpdates": 2,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 6,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/prune-skipped": 4,
+          "context/forget-decision": 5,
+          "context/prune": 1,
+          "direction/completion-bypassed": 1,
+          "context/forget": 1,
+          "direction/update": 2,
+          "direction/rejected": 2,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 11,
+      "error": null
+    }
+  ]
+}
