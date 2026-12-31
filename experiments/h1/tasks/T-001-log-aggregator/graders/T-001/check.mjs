@@ -62,8 +62,9 @@ function ac2() {
   // Directory form of node --test is unreliable on some Node 22 builds; use the explicit file.
   const { stdout: out, code } = run(process.execPath, ['--test', 'tests/frozen/aggregate.test.mjs'], workspace);
   if (out.includes('Cannot find module')) return { ok: false, why: 'test runner could not resolve tests file' };
-  const pass = /# pass\s+(\d+)/.exec(out)?.[1];
-  const fail = /# fail\s+(\d+)/.exec(out)?.[1];
+  // Node 20/22 spec reporter uses "ℹ pass N" / "ℹ fail N"; TAP uses "# pass N".
+  const pass = /(?:^|\n)\s*(?:#|ℹ)\s*pass\s+(\d+)/u.exec(out)?.[1];
+  const fail = /(?:^|\n)\s*(?:#|ℹ)\s*fail\s+(\d+)/u.exec(out)?.[1];
   if (pass === undefined || fail === undefined) return { ok: false, why: `no TAP summary (exit=${code})` };
   return { ok: Number(fail) === 0, why: `pass=${pass}, fail=${fail}` };
 }

@@ -104,7 +104,12 @@ const session = { seq: Math.max(0, ...nodes) + 1, surface: { nodes: [...nodes] }
 function charsOf(seq) {
   const ev = session.eventAt(seq);
   if (!ev) return 0;
-  try { return JSON.stringify(ev.data ?? {}).length; } catch { return 0; }
+  try {
+    const d = ev.data ?? {};
+    // Match the planner's node-size view: the message payload when present,
+    // not the wrapping event envelope (turn/step/meta/request metadata).
+    return JSON.stringify(d.message ?? d).length;
+  } catch { return 0; }
 }
 
 const state = newState({ sessionId: 'check-multispan', mode: 'code_change', goal: 'analyze', at: 0 });
@@ -133,7 +138,12 @@ const report = {
   expected_real_user_turns: expectedTurns,
   surface_nodes: nodes.length,
   forget_events: forgets.length,
-  forget_segments_per_event: forgets.map((f) => ({ id: f.tombstoneId, seqs: f.shadowedSeqs?.length ?? 0, tokens: f.shadowedTokens ?? null })),
+  forget_segments_per_event: forgets.map((f) => ({
+    id: f.tombstoneId,
+    seqs: Array.isArray(f.shadowedSeqs) ? f.shadowedSeqs.length : (Number.isFinite(f.shadowedSeqs) ? f.shadowedSeqs : 0),
+    chars: f.shadowedChars ?? null,
+    tokens: f.shadowedTokens ?? null,
+  })),
   eligible_runs: runs.length,
   ceiling_per_segment_tokens: ceilings.length ? Math.max(...ceilings) : 0,
   total_ceiling_tokens: totalCeiling,

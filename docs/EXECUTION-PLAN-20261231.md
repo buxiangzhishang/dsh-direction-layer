@@ -299,3 +299,36 @@ F3 已证 propose/complete 1+1/run 是设计成本；提高检查点频率换取
 1. **Phase 1 新增并行项**：harness 多轮注入改造（P-A）——与 H1 任务扩充、P0-2 Prune 同周；
 2. Phase 2 开工检查单：P-A 完成 + 12.9 测试契约先写 + 脱敏脚本在链路上 → 然后才动 planner 多事务；
 3. 其余顺序（§10）不变。
+
+---
+
+## 13. 真实 T-002 联跑与多轮修复（2026-12-31 晚补记）
+
+### 13.1 环境解锁
+
+桌面安装的 DSH 包在 `app.asar` 内：`DSH_INSTALL_DIR` 指向 `...\app.asar\dsh\node_modules\@deepseek-ai\dsh` 时，普通 Node 的 `existsSync` 看不到 `lib/bin.js`，但 Electron Node 可直接执行它。`experiments/ab/run.mjs` 的 `assertDshRuntime()` 已改为在该情况下用真实 `DSH_NODE_EXECUTABLE` 探测 `lib/bin.js --version`（失败仍 fail-closed），真实 run 用 `--provider=deepseek-account` 启动成功。
+
+### 13.2 T-002 两次真实 B1 run
+
+- **attempt 1**：3 轮都送达、耗时 118.4s；修判分器后重判实际 **4/4**，但模型在第 1 轮就调用 `direction_complete`，后续两轮 Host 因 `completed` 跳过自动遗忘，`forget=0`。根因是多轮 prompt 让模型把“阶段 1 完成”误当整个任务完成。
+- **修复**：第 1/2 轮 prompt 明确“多轮任务尚未结束、不要调用 direction_complete、等待下阶段指令”，第 3 轮才允许完成；并修复判分工程 bug（见 13.3）。
+- **attempt 2（有效）**：`h1-T-002-multispan-ledger-B1-02`，耗时 150.2s，observer total tokens 4,902,046，**grade 4/4**。`real_user_turns=3`、`modelUpdates=2`、`context/forget`×2、tombstones=2、最终 `direction/completed`。
+  - `forget-28`: 41 节点 / 400,585 chars / **100,147 tokens**（`cache_block_start_aligned`，边界 seq=146，`direction_update`）；
+  - `forget-49`: 28 节点 / 207,012 chars / **51,753 tokens**（`unaligned`，边界 seq=253，`direction_update`）；
+  - 合计释放 **151,900 tokens**；`check-multispan`：`segments=3`、ceiling/segment≈109,019 tokens、total ceiling **311,043 tokens**；相对 pressure line 734,003 tokens 释放约 20.7%，相对 trigger 200k chars（200,704 required）双口径报告。
+  - 决策采样 4 条：turn1 step2 `below_threshold` 12,093/200,704；turn2 step1 `below_threshold` 12,815/200,704；turn2 step5 / turn3 step1 `no_completed_phase`——证明采样能区分“差一点”与“无已完成阶段”。
+
+### 13.3 同期修复的工程 bug
+
+1. **AC2 reporter 解析**：T-001/T-002 的 `check.mjs` 只匹配 TAP `# pass`，Node 24 spec reporter 输出 `ℹ pass 5`，导致已通过的 frozen tests 被误判；已同时匹配 `#` 与 `ℹ` 前缀，并要求 `pass>0 && fail==0`。
+2. **ab hidden shim 非零退出**：`T-002` 的 `ab/hidden/.../grade.mjs` 原先未捕获 canonical grader 的非零退出，任务未完成时输出 `grade=0/0 unparsable`；现捕获 `error.stdout`，转发 JSON 并以 grader 的 ok 退出。
+3. **多轮提前完成**：见 13.2，已改 turns prompt；`turns-log` 3 条与 `real_user_turns=3` 均验证。
+4. **分析器口径**：`check-multispan.mjs` 的 `charsOf` 改用 message payload 而非事件外层 envelope（否则 ceiling 高估约 2×：旧 719,887 → 修正 311,043）；`forget_segments_per_event` 兼容数字型 `shadowedSeqs`（原输出 seqs=0）。
+5. **protectedSeqs 审计**：`planDirectedForget` 现在把 `protectedReasons` 的 seq 集合写入 `protectedSeqs`，`context/forget` 的 `protectedSeqs` 不再恒为 0（历史 attempt 2 的已有审计仍为 0；新 run 生效）。
+
+### 13.4 仍未完成
+
+- H1 三臂 runner（`standard`/`direction-noforget`/`direction-full` 配对 + observations/scoping 判定）尚未实现；当前只跑了 T-002 B1 单臂 sanity，**H1 无结论**。
+- H1 任务集仅 2 个（T-001 功能用例、T-002 多段用例），距最小 10 个尚缺 8 个。
+- P0-2 Prune 本体与三臂正交验收未实现；`lib/amortization.js` 共用门已就绪。
+- token 口径、tail token floor、传递保护、完整回执门禁、成本账本仍未完成。

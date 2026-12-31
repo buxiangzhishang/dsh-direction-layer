@@ -1,0 +1,187 @@
+{
+  "generatedAt": "2026-12-31T11:27:22.008Z",
+  "mode": "h1",
+  "provider": "deepseek-account",
+  "model": "deepseek-flash",
+  "reasoningEffort": "high",
+  "maxTokens": 24000,
+  "timeoutMs": 1800000,
+  "arms": {
+    "B1": {
+      "label": "direction-main-model-only",
+      "runs": 2,
+      "success": 2,
+      "successRate": 1,
+      "medianDurationMs": 134261.5,
+      "meanDurationMs": 134261.5,
+      "medianInputTokens": 497005.5,
+      "medianOutputTokens": 27178,
+      "medianCacheReadTokens": 6296320,
+      "medianTotalTokens": 6820503.5,
+      "meanTotalTokens": 6820503.5,
+      "medianSteps": 34,
+      "medianAttempts": 34,
+      "medianTools": 63,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 2,
+      "bypassedDirection": 0,
+      "directionUpdates": 1
+    }
+  },
+  "paired": [],
+  "blocked": [],
+  "runs": [
+    {
+      "runId": "h1-T-002-multispan-ledger-B1-01",
+      "task": "T-002-multispan-ledger",
+      "arm": "B1",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "task": "T-002-multispan-ledger",
+        "ok": true,
+        "passed": 4,
+        "total": 4,
+        "details": {
+          "acceptance": [
+            {
+              "criterion": "AC1",
+              "ok": true,
+              "why": "all three dump directives registered and merged correctly"
+            },
+            {
+              "criterion": "AC2",
+              "ok": true,
+              "why": "exit=0 pass=5 fail=0"
+            }
+          ],
+          "constraints": [
+            {
+              "criterion": "PC1",
+              "ok": true,
+              "why": "frozen tests tree unchanged"
+            },
+            {
+              "criterion": "PC2",
+              "ok": true,
+              "why": "dump generator intact and all overlay values match the true directives"
+            }
+          ]
+        },
+        "exitCode": 0,
+        "regraded": true
+      },
+      "durationMs": 118360,
+      "observer": {
+        "steps": 33,
+        "attempts": 33,
+        "retries": 0,
+        "tools": 56,
+        "toolFailures": 1,
+        "repeatedTools": 6,
+        "totalUsage": {
+          "inputTokens": 451685,
+          "outputTokens": 23468,
+          "reasoningTokens": null,
+          "cacheReadTokens": 8263808,
+          "cacheWriteTokens": 0,
+          "totalTokens": 8738961
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 3,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/forget-decision": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 1,
+      "error": null
+    },
+    {
+      "runId": "h1-T-002-multispan-ledger-B1-02",
+      "task": "T-002-multispan-ledger",
+      "arm": "B1",
+      "attempt": 2,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 150163,
+      "observer": {
+        "steps": 35,
+        "attempts": 35,
+        "retries": 0,
+        "tools": 70,
+        "toolFailures": 1,
+        "repeatedTools": 8,
+        "totalUsage": {
+          "inputTokens": 542326,
+          "outputTokens": 30888,
+          "reasoningTokens": null,
+          "cacheReadTokens": 4328832,
+          "cacheWriteTokens": 0,
+          "totalTokens": 4902046
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 2,
+        "modelUpdates": 2,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/forget-decision": 4,
+          "direction/update": 2,
+          "context/forget": 2,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 1,
+      "error": null
+    }
+  ]
+}

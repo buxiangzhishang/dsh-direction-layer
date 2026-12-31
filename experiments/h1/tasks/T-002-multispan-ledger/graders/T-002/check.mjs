@@ -58,9 +58,13 @@ function ac1() {
 
 function ac2() {
   const res = run(process.execPath, ['--test', 'tests/frozen/render.test.mjs']);
-  const pass = /# pass\s+(\d+)/.exec(res.out)?.[1];
-  const fail = /# fail\s+(\d+)/.exec(res.out)?.[1];
-  return { ok: res.code === 0 && Number(fail ?? 1) === 0, why: `exit=${res.code} pass=${pass ?? 'n/a'} fail=${fail ?? 'n/a'}` };
+  // Node 20/22 spec reporter uses "ℹ pass N" / "ℹ fail N"; TAP uses "# pass N".
+  const pass = /(?:^|\n)\s*(?:#|ℹ)\s*pass\s+(\d+)/u.exec(res.out)?.[1];
+  const fail = /(?:^|\n)\s*(?:#|ℹ)\s*fail\s+(\d+)/u.exec(res.out)?.[1];
+  return {
+    ok: res.code === 0 && pass !== undefined && Number(pass) > 0 && Number(fail ?? 1) === 0,
+    why: `exit=${res.code} pass=${pass ?? 'n/a'} fail=${fail ?? 'n/a'}`,
+  };
 }
 
 const results = [];
