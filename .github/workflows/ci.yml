@@ -39,7 +39,9 @@ jobs:
           node test/forget-timing.test.mjs
           node test/forget-timing-runtime.test.mjs
       - name: DSH-side G2 re-reference labeling (synthetic fixtures)
-        run: node test/g2-dsh-rereference.test.mjs
+        run: |
+          node test/g2-dsh-rereference.test.mjs
+          node test/g2-gap-only-split.test.mjs
       - name: WorkBuddy port tests (transcript adapter + hooks + G2)
         run: |
           node workbuddy/test/adapter.test.mjs

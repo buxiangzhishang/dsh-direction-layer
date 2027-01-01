@@ -1,13 +1,13 @@
 {
   "schema": "dsh-direction-layer/status@1",
-  "updatedAt": "2027-01-01T17:47:00+08:00",
+  "updatedAt": "2027-01-01T18:05:00+08:00",
   "repository": "buxiangzhishang/dsh-direction-layer",
   "branch": "main",
   "commit": "f60503438dbde2a97a04e5c821d7749088847de0",
   "direction": "docs/DIRECTION-20270101.md",
-  "summary": "G1 回算与 G2 再引用均已完成：DSH 侧 recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向；联合预注册判据未全过，不接门控。WorkBuddy 第二宿主独立复现 gap 有预测力、readCount 不足、span 级失效；路径指针索引判定不接入行为。下一步为 gap-only 预注册影子回放。",
+  "summary": "G1/G2 与 gap-only 预注册影子回放均已完成：DSH 侧 recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向；gap-only 节点拆分误忘降幅 91.6% 但单位成本 11,906 chars/needed、残余门通过 77.8%，C2a/C3 未过 → STOP，不接门控。开源互补性分析仅作实现层储备。WorkBuddy 第二宿主独立复现三条规律，指针索引不接入。",
   "status": {
-    "phase": "G1 + G2 完成（DSH 主宿主与 WorkBuddy 第二宿主）；timing 只观测、不接门控；下一步 gap-only 影子回放",
+    "phase": "G1 + G2 + gap-only 影子回放完成（均 STOP 不接门控）；开源互补性审查完成；无待执行门控实现",
     "implemented": [
       "统一 CompactionEngine：standard 自动摘要，direction 优先 tombstone 遗忘、overflow 摘要兜底",
       "方向感知遗忘：保护规则（阶段边界/tail/用户消息/被引用证据）、批量与 cache block 对齐、tombstone 审计与 recall 升级",
@@ -288,6 +288,28 @@
       "noGate": true,
       "modelCalls": 0,
       "dshTokens": 0
+    },
+    "gapOnlySplitShadow": {
+      "source": "experiments/ab/results/g2-gap-only-split-20270101.json",
+      "runsWithForgets": 38,
+      "forgets": 81,
+      "shadowedNodes": 2033,
+      "keyedNodes": 859,
+      "neededNodes": 379,
+      "falseForgetsFull": 379,
+      "falseForgetsSplit": 32,
+      "reduction": 0.916,
+      "savedNeeded": 347,
+      "extraContextChars": 2833635,
+      "charsPerSavedNeeded": 11906,
+      "appliedCharsPerSavedNeeded": 2378,
+      "releaseSacrifice": 0.234,
+      "splitGatePassRate": 0.778,
+      "gateRejectedBatches": 18,
+      "criteria": "C1a/C1b/C2b PASS; C2a (>3000 chars/needed) and C3 (<80%) FAIL -> STOP",
+      "noGate": true,
+      "modelCalls": 0,
+      "dshTokens": 0
     }
   },
   "currentState": [
@@ -296,7 +318,8 @@
     "H1 四臂 88 run 全部完成：prune 降 token 约 40%–45%，forget 单开 +33%，PF≈P，200k 默认阈值 forget 仅 1/4 任务触发",
     "Phase-2 共享摊销门控仅有设计草案，代码未接入 forget 路径（prune 已接入）",
     "GitHub Actions 已在 f605034 上跑通 CI test job（run 53101804763，conclusion success；Forget timing signals 步骤 success），engine-smoke job 因未配置 self-hosted runner 被跳过",
-    "G2 主宿主回算完成：recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向；gap<=16 总体/留出均 100% 精确率、88.1%/88.7% 召回率；联合预注册判据未全过，仍只观测不接门控"
+    "G2 主宿主回算完成：recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向；gap<=16 总体/留出均 100% 精确率、88.1%/88.7% 召回率；联合预注册判据未全过，仍只观测不接门控",
+    "gap-only 预注册影子回放 STOP：误忘降 91.6%，但单位成本 11,906 chars/needed、残余门通过 77.8%（C2a/C3 FAIL）；不进入 Phase-2 门控实现"
   ],
   "futureExpectations": {
     "direction": "JIT-Forget 时机判据优先，摊销门退居兜底与计量；先验证预测力，再接入门控，再做剂量梯",
@@ -344,5 +367,8 @@
       "不靠调 amortizationFactor 制造区分度",
       "不在无新证据下下调 200k 默认阈值"
     ]
-  }
+  },
+  "artifacts": [
+    "docs/OPEN-SOURCE-COMPLEMENTARITY-20270101.md"
+  ]
 }
