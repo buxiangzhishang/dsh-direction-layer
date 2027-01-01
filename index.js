@@ -19,13 +19,16 @@ import {
   dismissPromotion,
   extractWrittenPaths,
   findCurrentArtifact,
+  COMMAND_TOOLS,
   isDoneReady,
   markArtifactsStale,
   memoryRecall,
+  mergeEvidenceLedger,
   migrateState,
   promoteCandidate,
   recordForget,
   recordHostEvidence,
+  shellOutcomeOf,
   renderMemorySummary,
   resolveConflict,
   validateArtifacts,
@@ -562,6 +565,13 @@ export function apply(ctx, rawConfig = {}) {
     }
     if (state) {
       state = migrateState(state);
+      // Evidence journal is append-only and written per tool result; merge any
+      // entries that postdate the last full state snapshot before use.
+      try {
+        mergeEvidenceLedger(state, store.loadEvidence(agent.id));
+      } catch {
+        // Journal is advisory on load; keep the last valid snapshot.
+      }
       if (state.active && state.context?.owner === 'unknown') {
         state.context = detectContextOwner({ ctx, agent, preset: presetOf(agent), config });
       }
@@ -870,22 +880,38 @@ export function apply(ctx, rawConfig = {}) {
       // self-declare hard evidence: only actual successful tool results count.
       const args = exec.arguments && typeof exec.arguments === 'object' ? exec.arguments : {};
       const command = typeof args.command === 'string' ? args.command : typeof args.cmd === 'string' ? args.cmd : '';
-      const metaExit = result?.meta && Number.isFinite(result.meta.exitCode) ? result.meta.exitCode
-        : Number.isFinite(result?.exitCode) ? result.exitCode : undefined;
-      recordHostEvidence(state, {
+      const commandTool = COMMAND_TOOLS.has(exec.name);
+      const outcome = shellOutcomeOf(result);
+      const evidenceOk = result?.isError !== true && (!commandTool || (outcome.known && outcome.ok));
+      const entry = recordHostEvidence(state, {
         tool: exec.name,
         callId: exec.callId ?? null,
         command,
-        ok: result?.isError !== true,
-        exit_code: metaExit,
+        ok: evidenceOk,
+        exit_code: outcome.exitCode ?? undefined,
+        exit_known: commandTool ? outcome.known : true,
         outputText: toolResultText(result),
         at: Date.now(),
         sessionId: agent.id,
         seq: latestToolResultSeq(agent.session, exec.callId ?? null),
       });
+      try {
+        store.appendEvidence(agent.id, entry);
+      } catch {
+        // Journal failure falls back to a full state snapshot so evidence is
+        // still durable before the next command can promote on it.
+        save(agent, state, 'direction/evidence-fallback', 'system', '证据账本落盘回退', { evidenceId: entry.id });
+      }
       if (result?.isError !== true) {
         const changed = extractWrittenPaths(exec.name, args);
-        if (changed.length) markArtifactsStale(state, changed, Date.now());
+        if (changed.length) {
+          const staleArtifacts = markArtifactsStale(state, changed, Date.now());
+          if (staleArtifacts.length) {
+            save(agent, state, 'memory/artifact-stale', 'system', `工作区写入使 ${staleArtifacts.length} 项 artifact 失效`, {
+              artifactIds: staleArtifacts.map((a) => a.id), paths: changed,
+            });
+          }
+        }
       }
       if (!preview) return;
       const list = Array.isArray(state.recentToolActivity) ? state.recentToolActivity : [];

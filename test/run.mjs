@@ -20,7 +20,8 @@ import { UsageTracker, normalizeUsage, estimateTokens, summarizeUsage, renderUsa
 import {
   artifactKeyOf, createMemoryState, currentArtifacts, dismissPromotion, extractWrittenPaths,
   isDoneReady, markArtifactsStale, memoryRecall, migrateState, promoteCandidate, recordForget,
-  recordHostEvidence, recordRehydration, renderCanonicalBrief, renderForgottenLine,
+  recordHostEvidence, recordRehydration, referencedEvidenceIds, renderCanonicalBrief, renderForgottenLine,
+  shellOutcomeOf,
   renderMemorySummary, resolveConflict, validateArtifacts, verifyArtifact, verifyEvidenceRefs,
 } from '../lib/memory.js';
 import {
@@ -107,6 +108,22 @@ function makeAgent(id = 'session-test', preset = undefined) {
     followup(m) { calls.followup.push(m); },
   };
   return { agent, calls, setMessages(v) { messages = v; } };
+}
+
+/** Realistic DSH 0.4.0-rc.2 pwsh/bash finalized result shape. */
+function dshShellResult(exitCode, text, extra = {}) {
+  return {
+    isError: false,
+    content: [{ type: 'text', text }],
+    value: {
+      kind: 'foreground', exitCode, timedOut: false, aborted: false, stopped: false,
+      signal: null, timeoutMs: 30000,
+      stdout: { text, truncated: false }, stderr: { text: '', truncated: false },
+      cwd: 'C:/tmp',
+      ...extra,
+    },
+    meta: { cwd: 'C:/tmp' },
+  };
 }
 
 function userMessage(id, text) {
@@ -1652,11 +1669,13 @@ async function testV05MemoryAndContext() {
   ok('v05 migrates legacy state without losing constraints',
     legacy.schema === 2 && legacy.memory.version === 1 && legacy.memory.constraints[0].text === 'c1' && Array.isArray(legacy.memory.verified_facts));
 
-  const e1 = recordHostEvidence(st, { tool: 'pwsh', callId: 'call-1', command: 'node --test', ok: true, outputText: 'ok 17 tests', at });
+  const e1 = recordHostEvidence(st, { tool: 'pwsh', callId: 'call-1', command: 'node --test', ok: true, exit_code: 0, outputText: 'ok 17 tests', at });
   const e2 = recordHostEvidence(st, { tool: 'pwsh', callId: 'call-2', command: 'node --test', ok: true, exit_code: 1, outputText: 'fail', at });
   const e3 = recordHostEvidence(st, { tool: 'write', callId: 'call-3', ok: true, outputText: 'wrote', at });
+  const eUnknown = recordHostEvidence(st, { tool: 'pwsh', callId: 'call-unknown', command: 'node --test', ok: true, exit_known: false, outputText: 'maybe', at });
   ok('v05 Host evidence marks only successful hard-tool results as hard',
-    e1.hard === true && e1.exit_code === 0 && e2.ok === false && e2.hard === false && e3.hard === false);
+    e1.hard === true && e1.exit_code === 0 && e2.ok === false && e2.hard === false && e3.hard === false
+    && eUnknown.exit_code === null && eUnknown.ok === false && eUnknown.hard === false);
   ok('v05 evidence verification binds output hash and rejects failed/non-hard refs',
     verifyEvidenceRefs([`evidence:${e1.id}`], st.memory.evidenceLedger).ok === true
     && verifyEvidenceRefs(['call:call-2'], st.memory.evidenceLedger).ok === false
@@ -1685,7 +1704,7 @@ async function testV05MemoryAndContext() {
     f1.ok === true && f1.item.status === 'active' && f1.item.verified_by === 'tool' && st.memory.stats.promoted === 1);
 
   const highState = newState({ sessionId: 's-high', mode: 'code_change', goal: 'high', riskTier: 'high', at });
-  recordHostEvidence(highState, { tool: 'pwsh', callId: 'hc1', ok: true, outputText: 'deploy ok', at });
+  recordHostEvidence(highState, { tool: 'pwsh', callId: 'hc1', ok: true, exit_code: 0, outputText: 'deploy ok', at });
   const highFact = promoteCandidate(highState, { kind: 'fact', claim: '生产已验证', key: 'prod', evidence_refs: ['call:hc1'] }, { actor: 'model', source: 'model', at });
   ok('v05 high-risk state requires user confirmation instead of automatic Promote',
     highFact.ok === false && highFact.reason.includes('high_risk') && highState.memory.verified_facts.length === 0);
@@ -1716,13 +1735,13 @@ async function testV05MemoryAndContext() {
   // --- V0.5 artifact lifecycle: verified -> stale -> verified (receipt or
   // restored hash), or same-key re-promote -> old superseded + new verified. ---
   const artState = newState({ sessionId: 's-artifacts', mode: 'code_change', goal: 'artifact 状态机', at });
-  const artEv1 = recordHostEvidence(artState, { tool: 'pwsh', callId: 'art-1', command: 'node --test', ok: true, outputText: 'pass v1', at: at + 1 });
+  const artEv1 = recordHostEvidence(artState, { tool: 'pwsh', callId: 'art-1', command: 'node --test', ok: true, exit_code: 0, outputText: 'pass v1', at: at + 1 });
   const artA = promoteCandidate(artState, { kind: 'artifact', path: 'src\\state.js', hash: 'hash-v1', evidence_refs: [`evidence:${artEv1.id}`] }, { actor: 'model', source: 'model', at: at + 2 });
   ok('v05 artifact lifecycle starts verified with stable artifactKey defaulting to the normalized path',
     artA.ok === true && artA.item.status === 'active' && artA.item.verified_at === at + 2
     && artifactKeyOf(artA.item) === 'src/state.js' && artA.item.artifact_key === 'src/state.js');
   markArtifactsStale(artState, ['src/state.js'], at + 10);
-  const artEv2 = recordHostEvidence(artState, { tool: 'pwsh', callId: 'art-2', command: 'node --test', ok: true, outputText: 'pass v2', at: at + 20 });
+  const artEv2 = recordHostEvidence(artState, { tool: 'pwsh', callId: 'art-2', command: 'node --test', ok: true, exit_code: 0, outputText: 'pass v2', at: at + 20 });
   const staleReceipt = verifyArtifact(artState, { artifactId: artA.item.id, hash: 'hash-v2', evidenceRefs: [`evidence:${artEv1.id}`], at: at + 21 });
   ok('v05 stale artifact rejects a receipt recorded before the latest write',
     artA.item.status === 'stale' && staleReceipt.ok === false && staleReceipt.reason === 'stale_evidence');
@@ -1756,17 +1775,17 @@ async function testV05MemoryAndContext() {
     oldDup.status === 'superseded' && oldDup.superseded_by === artB.item.id
     && currentArtifacts(crashState.memory).length === 1 && isDoneReady(crashState).ready === true);
   const reloadState = newState({ sessionId: 's-artifact-reload', mode: 'code_change', goal: '重载后复活', at });
-  const reloadEv1 = recordHostEvidence(reloadState, { tool: 'pwsh', callId: 'reload-1', command: 'node --test', ok: true, outputText: 'pass v1', at: at + 1 });
+  const reloadEv1 = recordHostEvidence(reloadState, { tool: 'pwsh', callId: 'reload-1', command: 'node --test', ok: true, exit_code: 0, outputText: 'pass v1', at: at + 1 });
   const reloadA = promoteCandidate(reloadState, { kind: 'artifact', path: 'src/reload.js', hash: 'hash-r1', evidence_refs: [`evidence:${reloadEv1.id}`] }, { actor: 'model', source: 'model', at: at + 2 });
   markArtifactsStale(reloadState, ['src/reload.js'], at + 10);
-  const reloadEv2 = recordHostEvidence(reloadState, { tool: 'pwsh', callId: 'reload-2', command: 'node --test', ok: true, outputText: 'pass after edit', at: at + 20 });
+  const reloadEv2 = recordHostEvidence(reloadState, { tool: 'pwsh', callId: 'reload-2', command: 'node --test', ok: true, exit_code: 0, outputText: 'pass after edit', at: at + 20 });
   const loaded = JSON.parse(JSON.stringify(reloadState));
   const loadedVerify = verifyArtifact(loaded, { artifactId: reloadA.item.id, hash: 'hash-r2', evidenceRefs: [`evidence:${reloadEv2.id}`], at: at + 21 });
   ok('v05 a stale artifact survives JSON reload and is revived by a fresh receipt',
     loadedVerify.ok === true && loaded.memory.artifacts.find((a) => a.id === reloadA.item.id)?.status === 'active'
     && isDoneReady(loaded).ready === true);
   const gcState = newState({ sessionId: 's-artifact-gc', mode: 'code_change', goal: 'artifact GC', at });
-  const gcEv = recordHostEvidence(gcState, { tool: 'pwsh', callId: 'gc-1', command: 'node --test', ok: true, outputText: 'pass', at: at + 1 });
+  const gcEv = recordHostEvidence(gcState, { tool: 'pwsh', callId: 'gc-1', command: 'node --test', ok: true, exit_code: 0, outputText: 'pass', at: at + 1 });
   for (let i = 0; i < 24; i += 1) {
     promoteCandidate(gcState, { kind: 'artifact', path: 'src/gc.js', hash: `h${i}`, evidence_refs: [`evidence:${gcEv.id}`] }, { actor: 'model', source: 'model', at: at + 2 + i });
   }
@@ -1830,7 +1849,7 @@ async function testV05MemoryAndContext() {
     const h = makeHarness({ dataDir: dir, cooldownMs: 0, maxDirectionUpdates: 5, autoRefreshOnUserInput: false, providerBaseUrl: '', providerModel: '', keyMode: 'environment' }, [a.agent]);
     await h.command('on code_change');
     await h.tool('direction_propose', { leading_item: '实现并验证', next_verification_action: '运行测试', reason_code: 'start', reason: '建立方向' });
-    await h.emit('tools/result', { agent: a.agent, name: 'pwsh', callId: 'call-v05', arguments: { command: 'node --test' } }, { isError: false, content: [{ type: 'text', text: '17 tests passed' }] });
+    await h.emit('tools/result', { agent: a.agent, name: 'pwsh', callId: 'call-v05', arguments: { command: 'node --test' } }, dshShellResult(0, '17 tests passed'));
     const promoted = await h.tool('direction_memory', { action: 'promote', kind: 'fact', claim: '测试已通过', key: 'tests-v05', evidence_refs: ['call:call-v05'] });
     ok('v05 direction_memory uses Host tools/result evidence to promote a fact',
       promoted.ok === true && promoted.applied === true && promoted.message.includes('长期状态已更新'));
@@ -1855,7 +1874,7 @@ async function testV05MemoryAndContext() {
     let staleBlocked = '';
     try { await h.tool('direction_complete', { summary: '完成', verification_evidence: ['17 tests passed'] }); } catch (error) { staleBlocked = error.message; }
     ok('v05 editing an artifact marks it stale and blocks direction_complete', staleBlocked.includes('stale_required_artifacts'));
-    await h.emit('tools/result', { agent: a.agent, name: 'pwsh', callId: 'call-v2', arguments: { command: 'node --test' } }, { isError: false, content: [{ type: 'text', text: 'tests pass v2' }] });
+    await h.emit('tools/result', { agent: a.agent, name: 'pwsh', callId: 'call-v2', arguments: { command: 'node --test' } }, dshShellResult(0, 'tests pass v2'));
     const verified = await h.tool('direction_memory', { action: 'verify', path: 'artifact.txt', evidence_refs: ['call:call-v2'] });
     ok('v05 direction_memory verify revives the stale artifact via current Host hash and fresh evidence',
       verified.ok === true && verified.applied === true && verified.message.includes('stale → active'));
@@ -1967,7 +1986,7 @@ async function testV06DirectionAwareForgetAndBrief() {
       policyBefore.includes('<direction-layer-card') && !policyBefore.includes('canonical brief') && !policyBefore.includes('<direction-layer-brief'));
     ok('v06 fresh memory has no standalone brief block', hasBriefContent(state) === false && renderBriefBlock(state) === '');
 
-    recordHostEvidence(state, { tool: 'pwsh', callId: 'call-b1', command: 'node --test', ok: true, outputText: 'ok', seq: 7, at: 1100 });
+    recordHostEvidence(state, { tool: 'pwsh', callId: 'call-b1', command: 'node --test', ok: true, exit_code: 0, outputText: 'ok', seq: 7, at: 1100 });
     const fact = promoteCandidate(state, { kind: 'fact', claim: '测试通过', key: 'tests', evidence_refs: ['call:call-b1'] }, { actor: 'model', source: 'model', at: 1101 });
     recordForget(state, { kinds: { tool_outputs: 1 }, reason: 'old', actor: 'system', at: 1102, shadowedChars: 100, shadowedTokens: 25 });
     const policyAfter = buildPolicySection(state, cfg);
@@ -2065,7 +2084,7 @@ async function testV06DirectionAwareForgetAndBrief() {
 
   // --- evidence protection: referenced tool/result is not forgotten ---
   const evidenceState = v06PolicyState(5);
-  recordHostEvidence(evidenceState, { tool: 'pwsh', callId: 'c2', command: 'node --test', ok: true, outputText: 'y'.repeat(2400), seq: nodes[6], at: 1100 });
+  recordHostEvidence(evidenceState, { tool: 'pwsh', callId: 'c2', command: 'node --test', ok: true, exit_code: 0, outputText: 'y'.repeat(2400), seq: nodes[6], at: 1100 });
   const promoted = promoteCandidate(evidenceState, { kind: 'fact', claim: '测试通过', key: 'tests', evidence_refs: ['call:c2'] }, { actor: 'model', source: 'model', at: 1101 });
   const protectedEvidence = collectProtectedEvidence(evidenceState);
   ok('v06 active facts protect the Host evidence seq they cite',
@@ -2076,7 +2095,7 @@ async function testV06DirectionAwareForgetAndBrief() {
     && evidencePlan.protectedReasons[nodes[6]].some((r) => r.startsWith('evidence:'))
     && evidencePlan.plan.shadowedSeqs.includes(nodes[5]));
   const lateLedger = v06PolicyState(5);
-  recordHostEvidence(lateLedger, { tool: 'pwsh', callId: 'c2', command: 'node --test', ok: true, outputText: 'y'.repeat(2400), seq: 999, at: 1100 });
+  recordHostEvidence(lateLedger, { tool: 'pwsh', callId: 'c2', command: 'node --test', ok: true, exit_code: 0, outputText: 'y'.repeat(2400), seq: 999, at: 1100 });
   promoteCandidate(lateLedger, { kind: 'fact', claim: '测试通过', key: 'tests', evidence_refs: ['call:c2'] }, { actor: 'model', source: 'model', at: 1101 });
   const resolvedByCall = collectProtectedEvidence(lateLedger, session);
   const latePlan = planDirectedForget(session, lateLedger, { retainTailNodes: 2, thresholdChars: 0, cacheBlockTokens: 0 });
@@ -2199,6 +2218,69 @@ async function testV06DirectionAwareForgetAndBrief() {
   }
 }
 
+async function testEvidenceCorrectness() {
+  const ok0 = dshShellResult(0, 'ok 17 tests');
+  const ok1 = dshShellResult(1, 'FAIL 1 test');
+  ok('shellOutcomeOf reads real DSH foreground exit codes, never meta-only exit codes',
+    shellOutcomeOf(ok0).ok === true && shellOutcomeOf(ok0).hardEligible === true
+    && shellOutcomeOf(ok1).ok === false && shellOutcomeOf(ok1).exitCode === 1
+    && shellOutcomeOf({ isError: false, meta: { exitCode: 0 }, content: [] }).known === false
+    && shellOutcomeOf({ isError: false, content: [] }).known === false
+    && shellOutcomeOf({ isError: true, value: ok0.value }).hardEligible === false
+    && shellOutcomeOf(dshShellResult(0, 'started', { kind: 'background' })).hardEligible === false
+    && shellOutcomeOf(dshShellResult(0, 'promoted', { kind: 'promoted' })).hardEligible === false
+    && shellOutcomeOf(dshShellResult(0, 'timeout', { timedOut: true })).hardEligible === false
+    && shellOutcomeOf(dshShellResult(0, 'aborted', { aborted: true })).hardEligible === false
+    && shellOutcomeOf(dshShellResult(0, 'stopped', { stopped: true })).hardEligible === false);
+
+  const dir = tempDir('evidence-correctness');
+  try {
+    const a = makeAgent('s-ev-correctness', 'direction');
+    currentAgent = a.agent;
+    a.setMessages([userMessage('u-ev', '验证真实退出码与持久化')]);
+    const cfg = { dataDir: dir, cooldownMs: 0, maxDirectionUpdates: 5, autoRefreshOnUserInput: false, providerBaseUrl: '', providerModel: '', keyMode: 'environment' };
+    const h = makeHarness(cfg, [a.agent]);
+    await h.command('on code_change');
+    await h.tool('direction_propose', { leading_item: '核验失败命令不能晋升', next_verification_action: '运行测试', reason_code: 'start', reason: '建立方向' });
+    await h.emit('tools/result', { agent: a.agent, name: 'pwsh', callId: 'call-fail', arguments: { command: 'node --test' } }, ok1);
+    const bad = await h.tool('direction_memory', { action: 'promote', kind: 'fact', claim: '全部测试通过', key: 'false-pass', evidence_refs: ['call:call-fail'] });
+    ok('P0: real DSH foreground exitCode=1 with isError:false cannot become hard evidence',
+      bad.ok === false && bad.applied === false && bad.message.includes('证据'));
+    const journalPath = join(dir, 'evidence', 's-ev-correctness.jsonl');
+    const journal = existsSync(journalPath)
+      ? readFileSync(journalPath, 'utf8').trim().split(/\r?\n/u).map((l) => JSON.parse(l))
+      : [];
+    const failEntry = journal.find((e) => e.callId === 'call-fail');
+    ok('P1: evidence journal persists per tool result with real exit code',
+      !!failEntry && failEntry.exit_code === 1 && failEntry.hard === false);
+
+    await h.emit('tools/result', { agent: a.agent, name: 'pwsh', callId: 'call-pass', arguments: { command: 'node --test' } }, ok0);
+    const good = await h.tool('direction_memory', { action: 'promote', kind: 'fact', claim: '测试已通过', key: 'true-pass', evidence_refs: ['call:call-pass'] });
+    ok('P0: real DSH foreground exitCode=0 promotes hard evidence', good.ok === true && good.applied === true);
+
+    const h2 = makeHarness(cfg, [a.agent]);
+    const afterRestart = await h2.tool('direction_memory', { action: 'promote', kind: 'fact', claim: '重启后仍可核验原证据', key: 'after-restart', evidence_refs: ['call:call-pass'] });
+    ok('P1: evidence journal restores across harness restart without a later snapshot',
+      afterRestart.ok === true && afterRestart.applied === true);
+
+    const evState = newState({ sessionId: 's-ev-evict', mode: 'code_change', goal: '引用感知淘汰', at: 1000 });
+    const anchor = recordHostEvidence(evState, { tool: 'pwsh', callId: 'call-anchor', command: 'node --test', ok: true, exit_code: 0, outputText: 'pass', seq: 5, at: 1001 });
+    const promoted = promoteCandidate(evState, { kind: 'fact', claim: '锚定事实', key: 'anchor', evidence_refs: [`evidence:${anchor.id}`] }, { at: 1002 });
+    ok('P1: reference-aware eviction fixture promotes an active fact', promoted.ok === true);
+    for (let i = 0; i < 215; i += 1) {
+      recordHostEvidence(evState, { tool: 'read', callId: `read-${i}`, ok: true, outputText: `content-${i}`, at: 2000 + i });
+    }
+    ok('P1: evidence referenced by an active fact survives 200+ new entries',
+      evState.memory.evidenceLedger.some((e) => e.id === anchor.id)
+      && referencedEvidenceIds(evState).has(anchor.id)
+      && verifyEvidenceRefs([`evidence:${anchor.id}`], evState.memory.evidenceLedger).ok === true
+      && collectProtectedEvidence(evState).seqs.some((s) => s.evidenceId === anchor.id));
+  } finally {
+    currentAgent = undefined;
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 async function testConfigContract() {
   const readme = readFileSync(join(process.cwd(), 'README.md'), 'utf8');
   const configHead = readme.indexOf('### 配置（');
@@ -2249,6 +2331,7 @@ async function main() {
   await testStorageReadOptimizations();
   await testCompletionGuardAndTrustBoundary();
   await testV05MemoryAndContext();
+  await testEvidenceCorrectness();
   await testV06DirectionAwareForgetAndBrief();
   console.log(`\n${passed} checks passed.`);
 }
