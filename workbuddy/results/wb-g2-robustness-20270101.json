@@ -1,6 +1,6 @@
 {
   "schema": "dsh-direction-layer/workbuddy-g2-robustness@1",
-  "generatedAt": "2027-01-01T13:04:14.453Z",
+  "generatedAt": "2027-01-01T13:09:55.036Z",
   "preRegistration": "docs/WB-G2-P1-ROBUSTNESS-20270101.md",
   "timingSource": "lib/forget-timing.js",
   "scope": {
@@ -46,86 +46,86 @@
       "needed": {
         "label": "needed",
         "n": 13794,
-        "positive": 7757,
+        "positive": 7819,
         "signals": {
           "recencyGap": {
-            "raw": 0.822,
-            "windowStratified": 0.838,
-            "windowDelta": -0.016,
-            "windowPairs": 15353093,
-            "nodeStratified": 0.833,
-            "nodeDelta": -0.011,
-            "nodePairs": 29737571
+            "raw": 0.823,
+            "windowStratified": 0.84,
+            "windowDelta": -0.017,
+            "windowPairs": 15995262,
+            "nodeStratified": 0.835,
+            "nodeDelta": -0.012,
+            "nodePairs": 31080097
           },
           "readCount": {
-            "raw": 0.439,
-            "windowStratified": 0.401,
-            "windowDelta": 0.038,
-            "windowPairs": 15353093,
-            "nodeStratified": 0.422,
-            "nodeDelta": 0.017,
-            "nodePairs": 29737571
+            "raw": 0.438,
+            "windowStratified": 0.398,
+            "windowDelta": 0.04,
+            "windowPairs": 15995262,
+            "nodeStratified": 0.419,
+            "nodeDelta": 0.019,
+            "nodePairs": 31080097
           },
           "recencyAge": {
-            "raw": 0.599,
-            "windowStratified": 0.603,
-            "windowDelta": -0.004,
-            "windowPairs": 15353093,
-            "nodeStratified": 0.593,
-            "nodeDelta": 0.006,
-            "nodePairs": 29737571
+            "raw": 0.595,
+            "windowStratified": 0.607,
+            "windowDelta": -0.012,
+            "windowPairs": 15995262,
+            "nodeStratified": 0.597,
+            "nodeDelta": -0.002,
+            "nodePairs": 31080097
           },
           "prePlanReferenced": {
-            "raw": 0.673,
-            "windowStratified": 0.686,
-            "windowDelta": -0.013,
-            "windowPairs": 15353093,
-            "nodeStratified": 0.687,
-            "nodeDelta": -0.014,
-            "nodePairs": 29737571
+            "raw": 0.675,
+            "windowStratified": 0.684,
+            "windowDelta": -0.009,
+            "windowPairs": 15995262,
+            "nodeStratified": 0.684,
+            "nodeDelta": -0.009,
+            "nodePairs": 31080097
           }
         }
       },
       "reuse": {
         "label": "reuse",
         "n": 13794,
-        "positive": 6787,
+        "positive": 6848,
         "signals": {
           "recencyGap": {
             "raw": 0.789,
-            "windowStratified": 0.812,
-            "windowDelta": -0.023,
-            "windowPairs": 15661797,
-            "nodeStratified": 0.805,
-            "nodeDelta": -0.016,
-            "nodePairs": 30574266
+            "windowStratified": 0.814,
+            "windowDelta": -0.025,
+            "windowPairs": 16324729,
+            "nodeStratified": 0.808,
+            "nodeDelta": -0.019,
+            "nodePairs": 31955816
           },
           "readCount": {
-            "raw": 0.451,
-            "windowStratified": 0.411,
-            "windowDelta": 0.04,
-            "windowPairs": 15661797,
-            "nodeStratified": 0.436,
-            "nodeDelta": 0.015,
-            "nodePairs": 30574266
+            "raw": 0.45,
+            "windowStratified": 0.408,
+            "windowDelta": 0.042,
+            "windowPairs": 16324729,
+            "nodeStratified": 0.433,
+            "nodeDelta": 0.017,
+            "nodePairs": 31955816
           },
           "recencyAge": {
-            "raw": 0.587,
-            "windowStratified": 0.597,
-            "windowDelta": -0.01,
-            "windowPairs": 15661797,
-            "nodeStratified": 0.585,
-            "nodeDelta": 0.002,
-            "nodePairs": 30574266
+            "raw": 0.582,
+            "windowStratified": 0.6,
+            "windowDelta": -0.018,
+            "windowPairs": 16324729,
+            "nodeStratified": 0.588,
+            "nodeDelta": -0.006,
+            "nodePairs": 31955816
           },
           "prePlanReferenced": {
-            "raw": 0.651,
-            "windowStratified": 0.663,
-            "windowDelta": -0.012,
-            "windowPairs": 15661797,
-            "nodeStratified": 0.663,
-            "nodeDelta": -0.012,
-            "nodePairs": 30574266
+            "raw": 0.652,
+            "windowStratified": 0.662,
+            "windowDelta": -0.01,
+            "windowPairs": 16324729,
+            "nodeStratified": 0.662,
+            "nodeDelta": -0.01,
+            "nodePairs": 31955816
           }
         }
       }
@@ -134,86 +134,86 @@
       "needed": {
         "label": "needed",
         "n": 11729,
-        "positive": 6879,
+        "positive": 6941,
         "signals": {
           "recencyGap": {
-            "raw": 0.817,
-            "windowStratified": 0.838,
-            "windowDelta": -0.021,
-            "windowPairs": 10652404,
-            "nodeStratified": 0.832,
-            "nodeDelta": -0.015,
-            "nodePairs": 20566127
+            "raw": 0.818,
+            "windowStratified": 0.841,
+            "windowDelta": -0.023,
+            "windowPairs": 11167332,
+            "nodeStratified": 0.835,
+            "nodeDelta": -0.017,
+            "nodePairs": 21675412
           },
           "readCount": {
-            "raw": 0.421,
-            "windowStratified": 0.38,
-            "windowDelta": 0.041,
-            "windowPairs": 10652404,
-            "nodeStratified": 0.403,
-            "nodeDelta": 0.018,
-            "nodePairs": 20566127
+            "raw": 0.42,
+            "windowStratified": 0.376,
+            "windowDelta": 0.044,
+            "windowPairs": 11167332,
+            "nodeStratified": 0.401,
+            "nodeDelta": 0.019,
+            "nodePairs": 21675412
           },
           "recencyAge": {
-            "raw": 0.606,
-            "windowStratified": 0.612,
-            "windowDelta": -0.006,
-            "windowPairs": 10652404,
-            "nodeStratified": 0.606,
-            "nodeDelta": 0,
-            "nodePairs": 20566127
+            "raw": 0.602,
+            "windowStratified": 0.618,
+            "windowDelta": -0.016,
+            "windowPairs": 11167332,
+            "nodeStratified": 0.61,
+            "nodeDelta": -0.008,
+            "nodePairs": 21675412
           },
           "prePlanReferenced": {
-            "raw": 0.667,
-            "windowStratified": 0.683,
-            "windowDelta": -0.016,
-            "windowPairs": 10652404,
-            "nodeStratified": 0.683,
-            "nodeDelta": -0.016,
-            "nodePairs": 20566127
+            "raw": 0.67,
+            "windowStratified": 0.68,
+            "windowDelta": -0.01,
+            "windowPairs": 11167332,
+            "nodeStratified": 0.68,
+            "nodeDelta": -0.01,
+            "nodePairs": 21675412
           }
         }
       },
       "reuse": {
         "label": "reuse",
         "n": 11729,
-        "positive": 6074,
+        "positive": 6135,
         "signals": {
           "recencyGap": {
             "raw": 0.782,
-            "windowStratified": 0.812,
-            "windowDelta": -0.03,
-            "windowPairs": 11038290,
-            "nodeStratified": 0.804,
-            "nodeDelta": -0.022,
-            "nodePairs": 21458670
+            "windowStratified": 0.814,
+            "windowDelta": -0.032,
+            "windowPairs": 11572754,
+            "nodeStratified": 0.808,
+            "nodeDelta": -0.026,
+            "nodePairs": 22604069
           },
           "readCount": {
-            "raw": 0.436,
-            "windowStratified": 0.392,
-            "windowDelta": 0.044,
-            "windowPairs": 11038290,
-            "nodeStratified": 0.421,
-            "nodeDelta": 0.015,
-            "nodePairs": 21458670
+            "raw": 0.435,
+            "windowStratified": 0.389,
+            "windowDelta": 0.046,
+            "windowPairs": 11572754,
+            "nodeStratified": 0.418,
+            "nodeDelta": 0.017,
+            "nodePairs": 22604069
           },
           "recencyAge": {
-            "raw": 0.592,
-            "windowStratified": 0.607,
-            "windowDelta": -0.015,
-            "windowPairs": 11038290,
-            "nodeStratified": 0.597,
-            "nodeDelta": -0.005,
-            "nodePairs": 21458670
+            "raw": 0.588,
+            "windowStratified": 0.61,
+            "windowDelta": -0.022,
+            "windowPairs": 11572754,
+            "nodeStratified": 0.6,
+            "nodeDelta": -0.012,
+            "nodePairs": 22604069
           },
           "prePlanReferenced": {
-            "raw": 0.645,
-            "windowStratified": 0.66,
-            "windowDelta": -0.015,
-            "windowPairs": 11038290,
-            "nodeStratified": 0.66,
-            "nodeDelta": -0.015,
-            "nodePairs": 21458670
+            "raw": 0.647,
+            "windowStratified": 0.658,
+            "windowDelta": -0.011,
+            "windowPairs": 11572754,
+            "nodeStratified": 0.657,
+            "nodeDelta": -0.01,
+            "nodePairs": 22604069
           }
         }
       }
@@ -318,15 +318,17 @@
             "neg": 227,
             "pairs": 2270,
             "auc": 0.681,
+            "interpretable": true,
             "label": "W0 [0,10)"
           },
           {
             "bin": 1,
-            "n": 675,
-            "pos": 292,
-            "neg": 383,
-            "pairs": 111836,
-            "auc": 0.87,
+            "n": 410,
+            "pos": 198,
+            "neg": 212,
+            "pairs": 41976,
+            "auc": 0.77,
+            "interpretable": true,
             "label": "W1 [10,25)"
           },
           {
@@ -336,15 +338,17 @@
             "neg": 975,
             "pairs": 999375,
             "auc": 0.85,
+            "interpretable": true,
             "label": "W2 [25,60)"
           },
           {
             "bin": 3,
-            "n": 5351,
-            "pos": 2973,
-            "neg": 2378,
-            "pairs": 7069794,
-            "auc": 0.841,
+            "n": 5616,
+            "pos": 3129,
+            "neg": 2487,
+            "pairs": 7781823,
+            "auc": 0.846,
+            "interpretable": true,
             "label": "W3 [60,150)"
           },
           {
@@ -354,17 +358,19 @@
             "neg": 2074,
             "pairs": 7169818,
             "auc": 0.833,
+            "interpretable": true,
             "label": "W4 [150,inf)"
           }
         ],
         "node": [
           {
             "bin": 1,
-            "n": 675,
-            "pos": 292,
-            "neg": 383,
-            "pairs": 111836,
-            "auc": 0.87,
+            "n": 410,
+            "pos": 198,
+            "neg": 212,
+            "pairs": 41976,
+            "auc": 0.77,
+            "interpretable": true,
             "label": "N1 [10,25)"
           },
           {
@@ -374,15 +380,17 @@
             "neg": 975,
             "pairs": 999375,
             "auc": 0.85,
+            "interpretable": true,
             "label": "N2 [25,60)"
           },
           {
             "bin": 3,
-            "n": 10882,
-            "pos": 6430,
-            "neg": 4452,
-            "pairs": 28626360,
-            "auc": 0.832,
+            "n": 11147,
+            "pos": 6586,
+            "neg": 4561,
+            "pairs": 30038746,
+            "auc": 0.835,
+            "interpretable": true,
             "label": "N3 [60,inf)"
           }
         ]
@@ -396,15 +404,17 @@
             "neg": 233,
             "pairs": 932,
             "auc": 0.416,
+            "interpretable": false,
             "label": "W0 [0,10)"
           },
           {
             "bin": 1,
-            "n": 675,
-            "pos": 269,
-            "neg": 406,
-            "pairs": 109214,
-            "auc": 0.854,
+            "n": 410,
+            "pos": 181,
+            "neg": 229,
+            "pairs": 41449,
+            "auc": 0.717,
+            "interpretable": true,
             "label": "W1 [10,25)"
           },
           {
@@ -414,15 +424,17 @@
             "neg": 1225,
             "pairs": 949375,
             "auc": 0.763,
+            "interpretable": true,
             "label": "W2 [25,60)"
           },
           {
             "bin": 3,
-            "n": 5351,
-            "pos": 2542,
-            "neg": 2809,
-            "pairs": 7140478,
-            "auc": 0.804,
+            "n": 5616,
+            "pos": 2691,
+            "neg": 2925,
+            "pairs": 7871175,
+            "auc": 0.811,
+            "interpretable": true,
             "label": "W3 [60,150)"
           },
           {
@@ -432,17 +444,19 @@
             "neg": 2334,
             "pairs": 7461798,
             "auc": 0.825,
+            "interpretable": true,
             "label": "W4 [150,inf)"
           }
         ],
         "node": [
           {
             "bin": 1,
-            "n": 675,
-            "pos": 269,
-            "neg": 406,
-            "pairs": 109214,
-            "auc": 0.854,
+            "n": 410,
+            "pos": 181,
+            "neg": 229,
+            "pairs": 41449,
+            "auc": 0.717,
+            "interpretable": true,
             "label": "N1 [10,25)"
           },
           {
@@ -452,15 +466,17 @@
             "neg": 1225,
             "pairs": 949375,
             "auc": 0.763,
+            "interpretable": true,
             "label": "N2 [25,60)"
           },
           {
             "bin": 3,
-            "n": 10882,
-            "pos": 5739,
-            "neg": 5143,
-            "pairs": 29515677,
-            "auc": 0.806,
+            "n": 11147,
+            "pos": 5888,
+            "neg": 5259,
+            "pairs": 30964992,
+            "auc": 0.81,
+            "interpretable": true,
             "label": "N3 [60,inf)"
           }
         ]
@@ -476,15 +492,17 @@
             "neg": 227,
             "pairs": 2270,
             "auc": 0.681,
+            "interpretable": true,
             "label": "W0 [0,10)"
           },
           {
             "bin": 1,
-            "n": 675,
-            "pos": 292,
-            "neg": 383,
-            "pairs": 111836,
-            "auc": 0.87,
+            "n": 410,
+            "pos": 198,
+            "neg": 212,
+            "pairs": 41976,
+            "auc": 0.77,
+            "interpretable": true,
             "label": "W1 [10,25)"
           },
           {
@@ -494,15 +512,17 @@
             "neg": 757,
             "pairs": 681300,
             "auc": 0.838,
+            "interpretable": true,
             "label": "W2 [25,60)"
           },
           {
             "bin": 3,
-            "n": 4429,
-            "pos": 2620,
-            "neg": 1809,
-            "pairs": 4739580,
-            "auc": 0.831,
+            "n": 4694,
+            "pos": 2776,
+            "neg": 1918,
+            "pairs": 5324368,
+            "auc": 0.838,
+            "interpretable": true,
             "label": "W3 [60,150)"
           },
           {
@@ -512,17 +532,19 @@
             "neg": 1674,
             "pairs": 5117418,
             "auc": 0.845,
+            "interpretable": true,
             "label": "W4 [150,inf)"
           }
         ],
         "node": [
           {
             "bin": 1,
-            "n": 675,
-            "pos": 292,
-            "neg": 383,
-            "pairs": 111836,
-            "auc": 0.87,
+            "n": 410,
+            "pos": 198,
+            "neg": 212,
+            "pairs": 41976,
+            "auc": 0.77,
+            "interpretable": true,
             "label": "N1 [10,25)"
           },
           {
@@ -532,15 +554,17 @@
             "neg": 757,
             "pairs": 681300,
             "auc": 0.838,
+            "interpretable": true,
             "label": "N2 [25,60)"
           },
           {
             "bin": 3,
-            "n": 9160,
-            "pos": 5677,
-            "neg": 3483,
-            "pairs": 19772991,
-            "auc": 0.832,
+            "n": 9425,
+            "pos": 5833,
+            "neg": 3592,
+            "pairs": 20952136,
+            "auc": 0.835,
+            "interpretable": true,
             "label": "N3 [60,inf)"
           }
         ]
@@ -554,15 +578,17 @@
             "neg": 233,
             "pairs": 932,
             "auc": 0.416,
+            "interpretable": false,
             "label": "W0 [0,10)"
           },
           {
             "bin": 1,
-            "n": 675,
-            "pos": 269,
-            "neg": 406,
-            "pairs": 109214,
-            "auc": 0.854,
+            "n": 410,
+            "pos": 181,
+            "neg": 229,
+            "pairs": 41449,
+            "auc": 0.717,
+            "interpretable": true,
             "label": "W1 [10,25)"
           },
           {
@@ -572,15 +598,17 @@
             "neg": 976,
             "pairs": 664656,
             "auc": 0.733,
+            "interpretable": true,
             "label": "W2 [25,60)"
           },
           {
             "bin": 3,
-            "n": 4429,
-            "pos": 2272,
-            "neg": 2157,
-            "pairs": 4900704,
-            "auc": 0.79,
+            "n": 4694,
+            "pos": 2421,
+            "neg": 2273,
+            "pairs": 5502933,
+            "auc": 0.799,
+            "interpretable": true,
             "label": "W3 [60,150)"
           },
           {
@@ -590,17 +618,19 @@
             "neg": 1883,
             "pairs": 5362784,
             "auc": 0.842,
+            "interpretable": true,
             "label": "W4 [150,inf)"
           }
         ],
         "node": [
           {
             "bin": 1,
-            "n": 675,
-            "pos": 269,
-            "neg": 406,
-            "pairs": 109214,
-            "auc": 0.854,
+            "n": 410,
+            "pos": 181,
+            "neg": 229,
+            "pairs": 41449,
+            "auc": 0.717,
+            "interpretable": true,
             "label": "N1 [10,25)"
           },
           {
@@ -610,15 +640,17 @@
             "neg": 976,
             "pairs": 664656,
             "auc": 0.733,
+            "interpretable": true,
             "label": "N2 [25,60)"
           },
           {
             "bin": 3,
-            "n": 9160,
-            "pos": 5120,
-            "neg": 4040,
-            "pairs": 20684800,
-            "auc": 0.806,
+            "n": 9425,
+            "pos": 5269,
+            "neg": 4156,
+            "pairs": 21897964,
+            "auc": 0.81,
+            "interpretable": true,
             "label": "N3 [60,inf)"
           }
         ]
@@ -634,6 +666,7 @@
             "neg": 218,
             "pairs": 27250,
             "auc": 0.868,
+            "interpretable": true,
             "label": "W2 [25,60)"
           },
           {
@@ -643,6 +676,7 @@
             "neg": 569,
             "pairs": 200857,
             "auc": 0.845,
+            "interpretable": true,
             "label": "W3 [60,150)"
           },
           {
@@ -652,6 +686,7 @@
             "neg": 400,
             "pairs": 160000,
             "auc": 0.783,
+            "interpretable": true,
             "label": "W4 [150,inf)"
           }
         ],
@@ -663,6 +698,7 @@
             "neg": 218,
             "pairs": 27250,
             "auc": 0.868,
+            "interpretable": true,
             "label": "N2 [25,60)"
           },
           {
@@ -672,6 +708,7 @@
             "neg": 969,
             "pairs": 729657,
             "auc": 0.819,
+            "interpretable": true,
             "label": "N3 [60,inf)"
           }
         ]
@@ -685,6 +722,7 @@
             "neg": 249,
             "pairs": 23406,
             "auc": 0.858,
+            "interpretable": true,
             "label": "W2 [25,60)"
           },
           {
@@ -694,6 +732,7 @@
             "neg": 652,
             "pairs": 176040,
             "auc": 0.828,
+            "interpretable": true,
             "label": "W3 [60,150)"
           },
           {
@@ -703,6 +742,7 @@
             "neg": 451,
             "pairs": 157399,
             "auc": 0.745,
+            "interpretable": true,
             "label": "W4 [150,inf)"
           }
         ],
@@ -714,6 +754,7 @@
             "neg": 249,
             "pairs": 23406,
             "auc": 0.858,
+            "interpretable": true,
             "label": "N2 [25,60)"
           },
           {
@@ -723,6 +764,7 @@
             "neg": 1103,
             "pairs": 682757,
             "auc": 0.79,
+            "interpretable": true,
             "label": "N3 [60,inf)"
           }
         ]
@@ -735,10 +777,12 @@
     "R3_readCountReverseRobust": true,
     "R4_labelConsistency": true,
     "robust": true,
-    "note": "仅作诊断稳健性判读：P0 STOP（C1a/C1b/C3 FAIL）保持冻结，任何信号均不接入门控、不微调阈值。"
+    "R1_holdoutPower": "insufficient",
+    "note": "仅作诊断稳健性判读：R1 成立但 holdout 仅 2 个会话 / 17 个压缩事件，样本量不足以支撑独立功效，holdout 结果仅作为「无反向」的证据，不作为独立复现；P0 STOP（C1a/C1b/C3 FAIL）保持冻结，任何信号均不接入门控、不微调阈值。"
   },
   "honestBoundaries": [
-    "Session-level holdout prevents same-session event leakage but is not an independent user cohort; holdout size is reported verbatim.",
+    "Session-level holdout prevents same-session event leakage but is not an independent user cohort; R1 holds yet holdout power is insufficient (few sessions/batches), so holdout is evidence of \"no reversal\" only, NOT an independent replication.",
+    "Strata with n_pos < 10 are marked uninterpretable and excluded from reading (e.g. overall.reuse W0 has 4 positives); aggregated stratified AUC is dominated by high-count strata and remains valid.",
     "Stratification controls observable tool-call exposure only; task semantics and model policy remain uncontrolled confounders.",
     "needed/reuse are resource-key string matches, not semantic reuse; high AUC does not imply deployability (P0 STOP on C1a/C1b/C3 remains frozen).",
     "S-node shares the same callsAfter=horizonCalls value as S-window for every shadowed node; it only tests alternative bin boundaries.",

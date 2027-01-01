@@ -53,6 +53,7 @@ jobs:
           node workbuddy/test/g2-path-index.test.mjs
           node workbuddy/test/g2-gap-only-replay.test.mjs
           node workbuddy/test/g2-robustness.test.mjs
+          node workbuddy/test/g2-readcount-age-precheck.test.mjs
       - name: Validate A/B task fixtures
         run: node experiments/ab/validate-tasks.mjs
       - name: H1/P1 scoping self-test

@@ -1,11 +1,11 @@
 {
   "schema": "dsh-direction-layer/status@1",
-  "updatedAt": "2027-01-01T21:05:23+08:00",
+  "updatedAt": "2027-01-01T21:12:05+08:00",
   "repository": "buxiangzhishang/dsh-direction-layer",
   "branch": "main",
   "commit": "5d73f24538d808f93d2bd91149a6b4ff923ab42c",
   "direction": "docs/DIRECTION-20270101.md",
-  "summary": "正式收口（方案 A，维持 STOP、不接门控）：G1 C-A 81/81、C-B 112/112 固化；G2 DSH 侧 recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向，WorkBuddy 第二宿主独立复现（gap 0.815、readCount 0.453 反向、span 级失效、指针索引存在率不足不接入）。gap-only 预注册影子回放 C2a 11,906 chars/needed、C3 63/81=77.8% FAIL → STOP；事后 D1/D2 诊断（C2a 降至 3,079 chars/needed 仅超门槛 2.6%、但 18/81 批违反 factor=2；C2b 三口径均 PASS）确认瓶颈为固定 tailChars + 多段墓碑的摊销账目结构，微调阈值等于事后改判据，原 STOP 不变。独立只读复审的 P0/P1 已分阶段修复（真实 DSH 退出码硬证据、证据账本持久化与引用感知淘汰、overflow 摘要回退保护、外部候选 brief 隔离、risk_tier 用户级降级、文档/配置契约、prune 工具名解析与刷新代次），独立复审第二节的中优先级清单亦已分阶段修复（stale artifact 重 promote 新鲜证据与 Host hash、pending 队列自动消解、brief 预算激活与前缀截断、分句否定完成守卫与诚实绕过审计、/compact 空结果摘要回退、durable surface intent 与对账审计、tokenMeter 阴影价格、动作门禁脚本块递归扫描）；代码基线推进至 5d73f24；干净检出可复现 523 项断言与夹具。12 个 Phase-2 门控原型 WIP 仍隔离在本地分支 wip/phase2-shared-gate，不属于收口范围；随后按方向层完成 WorkBuddy 第二宿主 gap-only 预注册影子回放（docs/WB-G2-GAP-ONLY-PREREG-20270101.md 运行前冻结、主成本模型 M-abstract、会话级留出）：108 批 / 13,529 有键节点 / 7,663 needed，C1a 34.0% FAIL、C1b 0.660 FAIL、C2a 2,597 PASS、C2b 42.9% PASS、C3 58.3% FAIL，留出同向 → STOP 不改判据不接门控，将「gap 有预测力但按节点拆分不可部署」升级为双宿主一致结论；合成回归夹具 8 项已接入 ci.yml，干净复核 531 项断言/夹具全过（仍不含 engine-smoke 11 项）。P1 会话级留出与曝光匹配稳健性预注册（docs/WB-G2-P1-ROBUSTNESS-20270101.md 运行前冻结）实测：19 会话 / 2 留出 / 109 批 / 13,794 有键节点（留出 2,065），recencyGap needed AUC 0.822→分层 0.838、reuse 0.789→0.812；留出 needed 0.827、reuse 0.802；readCount 0.439→0.401（留出 0.489→0.485），R1–R4 全成立，说明预测力非会话泄漏或窗口活跃度混杂所致；7 项合成/归档夹具接入 ci.yml，全套件复核实测 538 项断言/夹具全过；P0 STOP 与不接门控约束不变。",
+  "summary": "正式收口（方案 A，维持 STOP、不接门控）：G1 C-A 81/81、C-B 112/112 固化；G2 DSH 侧 recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向，WorkBuddy 第二宿主独立复现（gap 0.815、readCount 0.453 反向、span 级失效、指针索引存在率不足不接入）。gap-only 预注册影子回放 C2a 11,906 chars/needed、C3 63/81=77.8% FAIL → STOP；事后 D1/D2 诊断（C2a 降至 3,079 chars/needed 仅超门槛 2.6%、但 18/81 批违反 factor=2；C2b 三口径均 PASS）确认瓶颈为固定 tailChars + 多段墓碑的摊销账目结构，微调阈值等于事后改判据，原 STOP 不变。独立只读复审的 P0/P1 已分阶段修复（真实 DSH 退出码硬证据、证据账本持久化与引用感知淘汰、overflow 摘要回退保护、外部候选 brief 隔离、risk_tier 用户级降级、文档/配置契约、prune 工具名解析与刷新代次），独立复审第二节的中优先级清单亦已分阶段修复（stale artifact 重 promote 新鲜证据与 Host hash、pending 队列自动消解、brief 预算激活与前缀截断、分句否定完成守卫与诚实绕过审计、/compact 空结果摘要回退、durable surface intent 与对账审计、tokenMeter 阴影价格、动作门禁脚本块递归扫描）；代码基线推进至 5d73f24；干净检出可复现 523 项断言与夹具。12 个 Phase-2 门控原型 WIP 仍隔离在本地分支 wip/phase2-shared-gate，不属于收口范围；随后按方向层完成 WorkBuddy 第二宿主 gap-only 预注册影子回放（docs/WB-G2-GAP-ONLY-PREREG-20270101.md 运行前冻结、主成本模型 M-abstract、会话级留出）：108 批 / 13,529 有键节点 / 7,663 needed，C1a 34.0% FAIL、C1b 0.660 FAIL、C2a 2,597 PASS、C2b 42.9% PASS、C3 58.3% FAIL，留出同向 → STOP 不改判据不接门控，将「gap 有预测力但按节点拆分不可部署」升级为双宿主一致结论；合成回归夹具 8 项已接入 ci.yml，干净复核 531 项断言/夹具全过（仍不含 engine-smoke 11 项）。P1 会话级留出与曝光匹配稳健性预注册（docs/WB-G2-P1-ROBUSTNESS-20270101.md 运行前冻结）实测：19 会话 / 2 留出 / 109 批 / 13,794 有键节点（留出 2,065），recencyGap needed AUC 0.823→分层 0.840、reuse 0.789→0.814；留出 needed 0.827、reuse 0.802；readCount 0.438→0.398（留出 0.489→0.485），R1–R4 全成立，说明预测力非会话泄漏或窗口活跃度混杂所致；按评审补记 R1 功效边界（holdout 仅 2 会话 / 17 批，仅作「无反向」证据、不作为独立复现）与 W0 reuse n_pos=4 不可解读标记；readCount–age 探索性前置检查 Pearson 0.696 / Spearman 0.730（>0.7，readCount 大概率为 age 代理），据此不启动 P2；7+4 项合成/归档夹具接入 ci.yml，全套件复核实测 542 项断言/夹具全过；P0 STOP 与不接门控约束不变，engine-smoke 11 项在 ci.yml 为显式条件跳过（需自托管 Electron Node）。",
   "closure": {
     "decision": "A: formal closure; maintain STOP; no gate integration; no threshold retuning",
     "closedAt": "2027-01-01T19:30:00+08:00",
@@ -23,8 +23,8 @@
     "reproduction": {
       "environment": "plain Node 22.23.4, Windows; clean checkout of 5d73f24 (or the doc-only commit on top of it)",
       "ciEquivalent": "见 .github/workflows/ci.yml test job（含 engine-smoke 以外的全部命令）",
-      "localVerified": "429 (test/run.mjs) + 11+15+14+6+1 (DSH node-test) + 8+10+5+3 (WorkBuddy node-test) + 2+6+4 (DSH synthetic) + 4+5+8+7 (WorkBuddy synthetic, incl. gap-only replay & P1 robustness) = 538 passed, 0 failed",
-      "verifiedAt": "2027-01-01T21:05:23+08:00"
+      "localVerified": "429 (test/run.mjs) + 11+15+14+6+1 (DSH node-test) + 8+10+5+3 (WorkBuddy node-test) + 2+6+4 (DSH synthetic) + 4+5+8+7+4 (WorkBuddy synthetic, incl. gap-only replay, P1 robustness & readCount-age precheck) = 542 passed, 0 failed",
+      "verifiedAt": "2027-01-01T21:12:05+08:00"
     },
     "independentAuditFixes": [
       "P0: shellOutcomeOf parses result.value (kind=foreground, exitCode=0, !timedOut/aborted/stopped); meta-only exit code is never hard evidence",
@@ -63,7 +63,8 @@
       "共享 timing 模块 lib/forget-timing.js：readCount / lastReferencedSeq 写入运行时 context/forget 审计 detail（只观测，不参与门控）",
       "G2 再引用评估（experiments/ab/lib/g2-rereference.mjs + g2-rereference-eval.mjs，2 组合成夹具测试已加 CI）：88 run / 81 forget / 859 有键节点，recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向",
       "WorkBuddy 第二宿主 gap-only 预注册影子回放（docs/WB-G2-GAP-ONLY-PREREG-20270101.md 运行前冻结 + workbuddy/tools/g2-gap-only-replay.mjs + 8 项合成/归档契约夹具已加 CI）：108 批 C1a/C1b/C3 FAIL → STOP 不接门控；双宿主一致确认摊销账目结构瓶颈",
-      "WorkBuddy G2 P1 会话级留出与曝光匹配稳健性（docs/WB-G2-P1-ROBUSTNESS-20270101.md 运行前冻结 + workbuddy/tools/g2-robustness.mjs + 7 项合成/归档夹具已加 CI）：R1–R4 全成立，recencyGap 分层后不降反升、readCount 反向稳健；仅诊断，P0 STOP 不变"
+      "WorkBuddy G2 P1 会话级留出与曝光匹配稳健性（docs/WB-G2-P1-ROBUSTNESS-20270101.md 运行前冻结 + workbuddy/tools/g2-robustness.mjs + 7 项合成/归档夹具已加 CI）：R1–R4 全成立，recencyGap 分层后不降反升、readCount 反向稳健；补记 holdout 功效不足与 n_pos<10 不可解读标记；仅诊断，P0 STOP 不变",
+      "readCount–age 探索性前置检查（workbuddy/tools/g2-readcount-age-precheck.mjs，4 项夹具已加 CI）：Pearson 0.696 / Spearman 0.730（>0.7）→ readCount 大概率为 age 代理，不启动 P2；非预注册、零模型调用、不改变 P0 STOP"
     ],
     "limitations": [
       "H1 四臂实验仅 2 reps，且最后 8 个 run 走已弃用的百炼路由（历史数据保留），功效不足，只能作方向性观察",
@@ -197,6 +198,13 @@
         "count": 7,
         "passed": 7,
         "failed": 0
+      },
+      {
+        "file": "workbuddy/test/g2-readcount-age-precheck.test.mjs",
+        "kind": "synthetic-fixture",
+        "count": 4,
+        "passed": 4,
+        "failed": 0
       }
     ],
     "validators": [
@@ -233,7 +241,7 @@
       },
       "includesTimingTests": true,
       "remoteHeadShaNote": "远端 CI 成功记录对应 f605034；5fb520e 收口代码基线已在本地干净检出复核",
-      "note": "CI test job 含 timing/G2/WorkBuddy 全部套件（含 g2-gap-only-replay.test.mjs 与 g2-robustness.test.mjs）；除 engine-smoke 外的 476 项基础断言 + 26 项 WorkBuddy 断言 + 36 组合成夹具 = 538 项均为普通 Node 可复现"
+      "note": "CI test job 含 timing/G2/WorkBuddy 全部套件（含 g2-gap-only-replay.test.mjs、g2-robustness.test.mjs 与 g2-readcount-age-precheck.test.mjs）；除 engine-smoke 外的 476 项基础断言 + 26 项 WorkBuddy 断言 + 40 组合成夹具 = 542 项均为普通 Node 可复现；engine-smoke job 显式条件跳过（vars.DSH_NODE_EXECUTABLE/DSH_INSTALL_DIR 为空，runs-on self-hosted windows）"
     }
   },
   "experiments": {
@@ -537,15 +545,28 @@
       "corpus": "19 local WorkBuddy sessions / 2 holdout by sha256(sessionKey)[0] mod 5 == 0 / 109 compactions (17 holdout) / 13794 keyed shadowed nodes (2065 holdout)",
       "frozenStrata": "S-window primary: #tool/call in (planSeq, horizonEnd) bins [0,10) [10,25) [25,60) [60,150) [150,inf); S-node auxiliary (bin-boundary sensitivity only because callsAfter == horizonCalls for all shadowed nodes)",
       "overall": {
-        "needed": "recencyGap raw 0.822 -> stratified 0.838 (delta -0.016); readCount raw 0.439 -> 0.401",
-        "reuse": "recencyGap raw 0.789 -> stratified 0.812 (delta -0.023); readCount raw 0.451 -> 0.411"
+        "needed": "recencyGap raw 0.823 -> stratified 0.840 (delta -0.017); readCount raw 0.438 -> 0.398",
+        "reuse": "recencyGap raw 0.789 -> stratified 0.814 (delta -0.025); readCount raw 0.450 -> 0.408"
       },
       "holdout": {
         "needed": "recencyGap raw 0.827 -> stratified 0.821; readCount raw 0.489 -> 0.485",
         "reuse": "recencyGap raw 0.802 -> stratified 0.793; readCount raw 0.487 -> 0.483"
       },
-      "verdicts": "R1 session holdout true, R2 exposure stratified true, R3 readCount reverse robust true, R4 label consistency true; diagnostic only",
-      "interpretation": "Predictive power of recencyGap is not explained by same-session event leakage or post-plan tool-call exposure; exposure stratification slightly raises AUC. Does not alter P0 STOP on C1a/C1b/C3 or any gate integration.",
+      "verdicts": "R1 session holdout true (R1_holdoutPower=insufficient), R2 exposure stratified true, R3 readCount reverse robust true, R4 label consistency true; diagnostic only",
+      "smallSampleGuard": "Strata with n_pos < 10 marked uninterpretable (overall.reuse W0: n=237, n_pos=4, raw AUC 0.416 excluded from reading); aggregated stratified AUC is pair-weighted and remains valid",
+      "interpretation": "Predictive power of recencyGap is not explained by same-session event leakage or post-plan tool-call exposure; exposure stratification slightly raises AUC. Holdout (2 sessions / 17 compactions) is evidence of 'no reversal' only, NOT an independent replication. Does not alter P0 STOP on C1a/C1b/C3 or any gate integration.",
+      "noGate": true,
+      "modelCalls": 0,
+      "dshTokens": 0
+    },
+    "wbReadcountAgePrecheck": {
+      "source": "workbuddy/results/wb-g2-readcount-age-precheck-20270101.json",
+      "exploratory": true,
+      "preRegistered": false,
+      "status": "pre-P2 decision check; P2 not started",
+      "corpus": "19 sessions / 2 holdout / 109 compactions / 13794 keyed shadowed nodes",
+      "correlation": "overall Pearson 0.696, Spearman 0.730; train 0.702 / 0.728; holdout 0.813 / 0.794",
+      "decision": "Spearman >0.7 -> readCount is likely an age proxy; P2 age-conditioned test would mostly confirm the proxy hypothesis and does not change P0 STOP, so P2 is not started",
       "noGate": true,
       "modelCalls": 0,
       "dshTokens": 0
@@ -567,8 +588,10 @@
     "5d73f24 干净检出复核：429+47+26+21=523 项断言/夹具全过、语法扫描 0 失败、任务校验器全过、凭据扫描 0；engine-smoke 11 项仍需 Electron Node，本地未重跑；G2/gap-only STOP、三条 blocked-on-criterion 与 Phase-2 WIP 归属均不变",
     "WorkBuddy 侧 gap-only 预注册影子回放完成并 STOP：docs/WB-G2-GAP-ONLY-PREREG-20270101.md 运行前冻结（M-abstract tombstoneChars=64、GAP_PROTECT=16、factor=2、whole-reject、会话级留出）；108 批 / 13,529 有键 / 7,663 needed，C1a 34.0% FAIL、C1b 0.660 FAIL、C2a 2,597 PASS、C2b 42.9% PASS、C3 58.3% FAIL，留出同向；残余门拒绝占额外保留 75.4%，双宿主确认账目结构瓶颈，不微调判据不接门控",
     "合成回归夹具 workbuddy/test/g2-gap-only-replay.test.mjs（8 项）已接入 ci.yml；全套件 CI 等价本地复核 429+47+26+21+8=531 项断言/夹具全过；engine-smoke 11 项仍需 Electron Node，本地未重跑",
-    "P1 会话级留出与曝光匹配稳健性预注册并实测（docs/WB-G2-P1-ROBUSTNESS-20270101.md 运行前冻结）：19 会话 / 2 留出 / 109 批 / 13,794 有键节点；recencyGap needed AUC 0.822→分层 0.838、reuse 0.789→0.812，留出 0.827/0.802；readCount 0.439→0.401，留出 0.489→0.485；R1–R4 全成立，预测力非会话泄漏或窗口活跃度混杂所致，仅诊断判读、P0 STOP 不变",
-    "合成回归夹具 workbuddy/test/g2-robustness.test.mjs（7 项，含 Simpson 反转分层检验与归档契约）已接入 ci.yml；全套件 CI 等价本地复核 429+47+26+21+8+7=538 项断言/夹具全过；engine-smoke 11 项仍需 Electron Node，本地未重跑"
+    "P1 会话级留出与曝光匹配稳健性预注册并实测（docs/WB-G2-P1-ROBUSTNESS-20270101.md 运行前冻结）：19 会话 / 2 留出 / 109 批 / 13,794 有键节点；recencyGap needed AUC 0.823→分层 0.840、reuse 0.789→0.814，留出 0.827/0.802；readCount 0.438→0.398，留出 0.489→0.485；R1–R4 全成立，预测力非会话泄漏或窗口活跃度混杂所致，仅诊断判读、P0 STOP 不变",
+    "按评审补记 P1 判读边界：R1 成立但 holdout 仅 2 会话 / 17 批，不足以支撑独立功效，仅作「无反向」证据而非独立复现；W0 [0,10) reuse 层 n_pos=4（AUC 0.416）标记不可解读、不进入主表判读（分层明细新增 n_pos 列与 n_pos<10 标记）",
+    "readCount–age 探索性前置检查（workbuddy/tools/g2-readcount-age-precheck.mjs）：overall Pearson 0.696 / Spearman 0.730（train 0.728、holdout 0.794），readCount 大概率是 age 代理；P2 仅改善机制说明而不改变 P0 STOP，据此不启动 P2",
+    "合成回归夹具 workbuddy/test/g2-robustness.test.mjs（7 项）与 g2-readcount-age-precheck.test.mjs（4 项）已接入 ci.yml；全套件 CI 等价本地复核 429+47+26+21+8+7+4=542 项断言/夹具全过；.github/workflows/ci.yml 的 engine-smoke job 显式条件跳过（vars.DSH_NODE_EXECUTABLE/DSH_INSTALL_DIR 为空、self-hosted windows），11 项仍需 Electron Node，本地未重跑"
   ],
   "futureExpectations": {
     "direction": "JIT-Forget 时机判据优先，摊销门退居兜底与计量；先验证预测力，再接入门控，再做剂量梯",
@@ -586,7 +609,7 @@
         "goal": "为每条 forget 的每个 shadowed 节点标注遗忘后是否被再引用/recall/重读，检验 readCount 与 lastReferencedSeq 的预测力",
         "deliverables": "再引用分析脚本、报告、预注册判据、回归夹具",
         "acceptance": "给出各字段与 reReferenced 的 AUC/分箱错误遗忘率；只有在留出运行上同时满足召回与误忘约束的节点级阈值才允许进入门控实现",
-        "result": "DSH 侧 recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向；gap-only 预注册影子回放 C2a/C3 FAIL → STOP；D1/D2 事后诊断不改判；WorkBuddy 第二宿主复现同一方向，且其独立预注册 gap-only 回放 C1a/C1b/C3 FAIL → STOP，双宿主确认摊销账目结构瓶颈；P1 会话级留出与曝光匹配分层 R1–R4 全成立，预测力稳健仍不接门控"
+        "result": "DSH 侧 recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向；gap-only 预注册影子回放 C2a/C3 FAIL → STOP；D1/D2 事后诊断不改判；WorkBuddy 第二宿主复现同一方向，且其独立预注册 gap-only 回放 C1a/C1b/C3 FAIL → STOP，双宿主确认摊销账目结构瓶颈；P1 会话级留出与曝光匹配分层 R1–R4 全成立（holdout 仅作无反向证据、不作为独立复现），预测力稳健仍不接门控；readCount-age 高相关（Spearman 0.730）→ P2 不启动"
       },
       {
         "id": "G3",
@@ -636,6 +659,9 @@
     "docs/WB-G2-P1-ROBUSTNESS-20270101.md",
     "workbuddy/tools/g2-robustness.mjs",
     "workbuddy/test/g2-robustness.test.mjs",
-    "workbuddy/results/wb-g2-robustness-20270101.{json,md}"
+    "workbuddy/results/wb-g2-robustness-20270101.{json,md}",
+    "workbuddy/tools/g2-readcount-age-precheck.mjs",
+    "workbuddy/test/g2-readcount-age-precheck.test.mjs",
+    "workbuddy/results/wb-g2-readcount-age-precheck-20270101.{json,md}"
   ]
 }

@@ -23,6 +23,7 @@ export const WINDOW_LABELS = ['W0 [0,10)', 'W1 [10,25)', 'W2 [25,60)', 'W3 [60,1
 export const NODE_BINS = [[4, 10], [10, 25], [25, 60], [60, Infinity]];
 export const NODE_LABELS = ['N0 [4,10)', 'N1 [10,25)', 'N2 [25,60)', 'N3 [60,inf)'];
 export const NODE_MIN_CALLS = 4;
+export const MIN_STRATUM_POS = 10;
 export const SCOPES = ['overall', 'train', 'holdout'];
 export const LABELS = ['needed', 'reuse'];
 export const SIGNALS = ['recencyGap', 'readCount', 'recencyAge', 'prePlanReferenced'];
@@ -74,7 +75,7 @@ export function stratifiedAuc(rows, signal, label) {
     const pos = items.filter((x) => x.y === 1).length;
     const neg = items.length - pos;
     const a = auc(items.map((x) => x.s), items.map((x) => x.y));
-    return { bin, n: items.length, pos, neg, pairs: pos * neg, auc: r3(a) };
+    return { bin, n: items.length, pos, neg, pairs: pos * neg, auc: r3(a), interpretable: pos >= MIN_STRATUM_POS };
   });
   let wins = 0;
   let pairs = 0;
@@ -140,7 +141,7 @@ export function scopeReport(rows) {
 }
 
 /** Frozen verdict rules R1-R4 (diagnostic only; P0 STOP is unchanged). */
-export function verdicts(byScope) {
+export function verdicts(byScope, scope = null) {
   const get = (scope, label, signal, key) => byScope[scope]?.[label]?.signals?.[signal]?.[key] ?? null;
   const gt = (x) => x != null && x > 0.5;
   const le = (x) => x != null && x <= 0.5;
@@ -159,7 +160,8 @@ export function verdicts(byScope) {
     R3_readCountReverseRobust: R3,
     R4_labelConsistency: R4,
     robust: R1 && R2 && R3,
-    note: '仅作诊断稳健性判读：P0 STOP（C1a/C1b/C3 FAIL）保持冻结，任何信号均不接入门控、不微调阈值。',
+    R1_holdoutPower: 'insufficient',
+    note: `仅作诊断稳健性判读：R1 成立但 holdout 仅 ${scope ? `${scope.holdoutSessions} 个会话 / ${scope.holdoutCompactions} 个压缩事件` : '少数会话'}，样本量不足以支撑独立功效，holdout 结果仅作为「无反向」的证据，不作为独立复现；P0 STOP（C1a/C1b/C3 FAIL）保持冻结，任何信号均不接入门控、不微调阈值。`,
   };
 }
 
@@ -285,9 +287,13 @@ export function main() {
     frozenBins: { window: WINDOW_LABELS, node: NODE_LABELS, nodeMinCalls: NODE_MIN_CALLS },
     byScope: s.byScope,
     strata: s.strata,
-    verdicts: verdicts(s.byScope),
+    verdicts: verdicts(s.byScope, {
+      holdoutSessions: holdoutSessions.size,
+      holdoutCompactions,
+    }),
     honestBoundaries: [
-      'Session-level holdout prevents same-session event leakage but is not an independent user cohort; holdout size is reported verbatim.',
+      'Session-level holdout prevents same-session event leakage but is not an independent user cohort; R1 holds yet holdout power is insufficient (few sessions/batches), so holdout is evidence of "no reversal" only, NOT an independent replication.',
+      `Strata with n_pos < ${MIN_STRATUM_POS} are marked uninterpretable and excluded from reading (e.g. overall.reuse W0 has 4 positives); aggregated stratified AUC is dominated by high-count strata and remains valid.`,
       'Stratification controls observable tool-call exposure only; task semantics and model policy remain uncontrolled confounders.',
       'needed/reuse are resource-key string matches, not semantic reuse; high AUC does not imply deployability (P0 STOP on C1a/C1b/C3 remains frozen).',
       'S-node shares the same callsAfter=horizonCalls value as S-window for every shadowed node; it only tests alternative bin boundaries.',
@@ -342,18 +348,22 @@ function renderMd(r) {
     '',
     '| 规则 | 判读 |',
     '|---|---|',
-    `| R1 会话级留出：train 与 holdout 的 recencyGap AUC 均 >0.500 | **${v.R1_sessionHoldout ? '成立' : '不成立'}** |`,
+    `| R1 会话级留出：train 与 holdout 的 recencyGap AUC 均 >0.500 | **${v.R1_sessionHoldout ? '成立（功效不足，见下）' : '不成立'}** |`,
     `| R2 曝光分层：overall/train/holdout × 双标签分层 AUC 均 >0.500 | **${v.R2_exposureStratified ? '成立' : '不成立'}** |`,
     `| R3 readCount 反向稳健：留出与分层 AUC 均 ≤0.500 | **${v.R3_readCountReverseRobust ? '成立' : '不成立'}** |`,
     `| R4 双标签方向一致 | **${v.R4_labelConsistency ? '成立' : '不成立'}** |`,
     '',
-    `> **P0 STOP 不变**：${v.note}`,
+    `> **R1 功效边界**：holdout 仅 ${r.scope.holdoutSessions} 个会话 / ${r.scope.holdoutCompactions} 个压缩事件，有效可比对数远小于 train；R1 成立但样本量不足以支撑独立功效，holdout 结果仅作为「无反向」的证据，**不作为独立复现**。`,
+    '',
+    '> **P0 STOP 不变**：P0（C1a/C1b/C3 FAIL）保持冻结，任何信号均不接入门控、不微调阈值。',
     '',
     '## 3. recencyGap：未分层 vs 曝光匹配分层',
     '',
     '| scope | label | raw AUC | S-window 分层 AUC | Δ (raw−strat) | S-node 分层 AUC | 窗口有效可比对数 |',
     '|---|---|---:|---:|---:|---:|---:|',
     ...SCOPES.flatMap((s) => LABELS.map((l) => sigRow(s, l, 'recencyGap'))),
+    '',
+    '> 本表为按层内可比对数加权的聚合分层 AUC（只在同曝光层内配对），非单层 AUC 平均；单层阳性数过小者按不可解读处理，见 §6。',
     '',
     '## 4. readCount：留出与曝光分层下的方向',
     '',
@@ -370,14 +380,14 @@ function renderMd(r) {
       return `| ${s} | ${l} | ${sig} | ${a(d.raw)} | ${a(d.windowStratified)} |`;
     }))),
     '',
-    '## 6. recencyGap 分层明细（窗口曝光层）',
+    `## 6. recencyGap 分层明细（窗口曝光层，n_pos < ${MIN_STRATUM_POS} 标记为不可解读）`,
     '',
-    '| scope / label | 层 | n | pos | neg | AUC |',
-    '|---|---|---:|---:|---:|---:|',
+    '| scope / label | 层 | n | n_pos | n_neg | AUC |',
+    '|---|---|---:|---:|---:|---|',
     ...SCOPES.flatMap((s) => LABELS.flatMap((l) => r.strata[s][l].window.map((x) =>
-      `| ${s} · ${l} | ${x.label} | ${x.n} | ${x.pos} | ${x.neg} | ${a(x.auc)} |`))),
+      `| ${s} · ${l} | ${x.label} | ${x.n} | ${x.pos} | ${x.neg} | ${x.interpretable ? a(x.auc) : `不可解读（n_pos=${x.pos}<${MIN_STRATUM_POS}）`} |`))),
     '',
-    '> 分层明细中 `W0 [0,10)` 仅 ' + r.strata.overall.needed.window[0]?.n + ' 个节点、`reuse` 阳性个位数；会话级留出仅 ' + r.scope.holdoutSessions + ' 个会话 / ' + r.scope.holdoutCompactions + ' 个压缩事件。上述子层的 AUC 波动须按小样本解读，主判读以加权分层 AUC 与双标签方向为准。',
+    `> 小样本子层的 AUC 不进入解读（如 \`overall · reuse · W0\` 仅 ${r.strata.overall.reuse.window[0]?.pos} 个阳性）；主判读以 §3 的加权分层 AUC 与双标签方向为准，其权重为层内可比对数，小阳性层占比极低。`,
     '',
     '## 7. 诚实边界',
     '',

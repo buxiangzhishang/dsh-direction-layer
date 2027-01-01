@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   binOf, holdoutOf, scoreOf, rawAuc, stratifiedAuc, verdicts,
-  WINDOW_BINS, WINDOW_LABELS, NODE_BINS, NODE_LABELS, NODE_MIN_CALLS, PRE_REG,
+  WINDOW_BINS, WINDOW_LABELS, NODE_BINS, NODE_LABELS, NODE_MIN_CALLS, MIN_STRATUM_POS, PRE_REG,
 } from '../tools/g2-robustness.mjs';
 import { isHoldout } from '../tools/g2-gap-only-replay.mjs';
 import { auc } from '../lib/g2-rereference.mjs';
@@ -153,16 +153,22 @@ test('archived P1 JSON matches frozen pre-registration constants and verdict rec
   assert.equal(r.method.noGate, true);
   assert.equal(r.method.modelCalls, 0);
   assert.equal(r.method.dshTokens, 0);
-  assert.deepEqual(r.verdicts, verdicts(r.byScope));
+  assert.deepEqual(r.verdicts, verdicts(r.byScope, r.scope));
+  assert.equal(r.verdicts.R1_holdoutPower, 'insufficient');
+  assert.match(r.verdicts.note, /不作为独立复现/);
   for (const scope of ['overall', 'train', 'holdout']) {
     for (const label of ['needed', 'reuse']) {
       const d = r.byScope[scope][label].signals.recencyGap;
       const strata = r.strata[scope][label].window;
       const pairs = strata.reduce((a, x) => a + x.pairs, 0);
       assert.equal(d.windowPairs, pairs, `${scope}/${label} pair total`);
-      for (const x of strata) assert.equal(x.pairs, x.pos * x.neg);
+      for (const x of strata) {
+        assert.equal(x.pairs, x.pos * x.neg);
+        assert.equal(x.interpretable, x.pos >= MIN_STRATUM_POS);
+      }
     }
   }
+  assert.equal(r.strata.overall.reuse.window[0].interpretable, false, 'W0 reuse has n_pos<10');
 });
 
 console.log(`PASS all ${passed} P1 robustness fixtures`);

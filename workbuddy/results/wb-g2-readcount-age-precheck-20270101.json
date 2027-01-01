@@ -1,0 +1,69 @@
+{
+  "schema": "dsh-direction-layer/workbuddy-g2-readcount-age-precheck@1",
+  "generatedAt": "2027-01-01T13:11:01.172Z",
+  "exploratory": true,
+  "preRegistered": false,
+  "purpose": "Decide whether a P2 age-conditioned readCount test carries information; does not change P0 STOP or gate status",
+  "timingSource": "lib/forget-timing.js",
+  "scope": {
+    "rootLabel": "~/.workbuddy/projects",
+    "transcriptsScanned": 110,
+    "sessions": 19,
+    "holdoutSessions": 2,
+    "compactions": 109,
+    "keyedNodes": 13794,
+    "holdoutRule": "sha256(sessionKey)[0] mod 5 == 0"
+  },
+  "byScope": {
+    "overall": {
+      "n": 13794,
+      "pearson": 0.696,
+      "spearman": 0.73,
+      "ageMedian": 252,
+      "readCountMedian": 7,
+      "ageMean": 361.212,
+      "readCountMean": 29.889,
+      "decision": {
+        "band": "high (>0.7)",
+        "worthRunning": false,
+        "note": "readCount 大概率是 age 的代理；P2「控制 age 后条件效应消失」近乎预定，只为机制记录时才有价值"
+      }
+    },
+    "train": {
+      "n": 11729,
+      "pearson": 0.702,
+      "spearman": 0.728,
+      "ageMedian": 259,
+      "readCountMedian": 8,
+      "ageMean": 377.601,
+      "readCountMean": 33.96,
+      "decision": {
+        "band": "high (>0.7)",
+        "worthRunning": false,
+        "note": "readCount 大概率是 age 的代理；P2「控制 age 后条件效应消失」近乎预定，只为机制记录时才有价值"
+      }
+    },
+    "holdout": {
+      "n": 2065,
+      "pearson": 0.813,
+      "spearman": 0.794,
+      "ageMedian": 216,
+      "readCountMedian": 5,
+      "ageMean": 268.127,
+      "readCountMean": 6.768,
+      "decision": {
+        "band": "high (>0.7)",
+        "worthRunning": false,
+        "note": "readCount 大概率是 age 的代理；P2「控制 age 后条件效应消失」近乎预定，只为机制记录时才有价值"
+      }
+    }
+  },
+  "recommendation": {
+    "band": "high (>0.7)",
+    "worthRunning": false,
+    "note": "readCount 大概率是 age 的代理；P2「控制 age 后条件效应消失」近乎预定，只为机制记录时才有价值"
+  },
+  "noGate": true,
+  "modelCalls": 0,
+  "dshTokens": 0
+}
