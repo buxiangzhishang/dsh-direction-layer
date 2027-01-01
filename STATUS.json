@@ -1,6 +1,6 @@
 {
   "schema": "dsh-direction-layer/status@1",
-  "updatedAt": "2027-01-01T18:12:00+08:00",
+  "updatedAt": "2027-01-01T18:45:00+08:00",
   "repository": "buxiangzhishang/dsh-direction-layer",
   "branch": "main",
   "commit": "f60503438dbde2a97a04e5c821d7749088847de0",
@@ -331,6 +331,28 @@
       "noGate": true,
       "modelCalls": 0,
       "dshTokens": 0
+    },
+    "gapOnlyC2aRerun": {
+      "source": "experiments/ab/results/g2-gap-only-c2a-20270101.json",
+      "status": "post-hoc diagnostic sensitivity, not pre-registered; original STOP unchanged",
+      "modeD2": "execute gap<=16 node split on all 81 batches; amortizationGate(factor=2) measured but not blocking",
+      "c2aLiteral": 3079,
+      "c2aComparable": 3079,
+      "c2aHoldout": 2579,
+      "threshold": 3000,
+      "stillFail": true,
+      "extraContextCharsD0": 2833635,
+      "extraContextCharsD2": 1028361,
+      "falseForgetsFull": 379,
+      "falseForgetsSplitD0": 32,
+      "falseForgetsSplitD2": 45,
+      "reduction": 0.881,
+      "releaseSacrifice": 0.085,
+      "gateViolationBatches": 18,
+      "interpretation": "pure node-split C2a cost is 2.6% above threshold, but only by violating factor=2 on 18 batches; not a deployable policy",
+      "noGate": true,
+      "modelCalls": 0,
+      "dshTokens": 0
     }
   },
   "currentState": [
@@ -341,7 +363,8 @@
     "GitHub Actions 已在 f605034 上跑通 CI test job（run 53101804763，conclusion success；Forget timing signals 步骤 success），engine-smoke job 因未配置 self-hosted runner 被跳过",
     "G2 主宿主回算完成：recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向；gap<=16 总体/留出均 100% 精确率、88.1%/88.7% 召回率；联合预注册判据未全过，仍只观测不接门控",
     "gap-only 预注册影子回放 STOP：误忘降 91.6%，但单位成本 11,906 chars/needed、残余门通过 77.8%（C2a/C3 FAIL）；不进入 Phase-2 门控实现",
-    "C2a/C3 失败批节点级拆分诊断（事后敏感性）：18 批剔除 446 节点后仅 1 批执行 5 节点遗忘，误忘仍 32、额外保留仅降 4.7%、C2a 仍 FAIL，单节点独立过门 0/451；原 STOP 判定不变"
+    "C2a/C3 失败批节点级拆分诊断（事后敏感性）：18 批剔除 446 节点后仅 1 批执行 5 节点遗忘，误忘仍 32、额外保留仅降 4.7%、C2a 仍 FAIL，单节点独立过门 0/451；原 STOP 判定不变",
+    "C2a 按节点拆分口径重跑（D2 诊断）：3,079 chars/needed（留出 2,579，仅超门槛 2.6%），额外保留降 63.7%、误忘 32→45，但 18/81 批违反 factor=2；原 STOP 判定不变"
   ],
   "futureExpectations": {
     "direction": "JIT-Forget 时机判据优先，摊销门退居兜底与计量；先验证预测力，再接入门控，再做剂量梯",

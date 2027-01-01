@@ -1,0 +1,2673 @@
+{
+  "schema": "wb-g2-gap-only-c2a-rerun/1",
+  "generatedAt": "2027-01-01T10:43:16.155Z",
+  "status": "POST-HOC DIAGNOSTIC — C2a re-run under node-level split granularity; original pre-registered STOP unchanged",
+  "source": {
+    "runDir": "C:\\Users\\Administrator\\Desktop\\dsh-direction-layer\\experiments\\ab\\results\\raw",
+    "validRuns": 88,
+    "analyzedRuns": 38,
+    "skippedRuns": 0,
+    "forgets": 81,
+    "modelCalls": 0,
+    "dshTokens": 0
+  },
+  "thresholds": {
+    "c2aMaxCharsPerSaved": 3000,
+    "c1aReductionMin": 0.75,
+    "c1bRecallMin": 0.8,
+    "c2bSacrificeMax": 0.5,
+    "factor": 2
+  },
+  "modes": {
+    "D0": "whole-reject (pre-registered): residual gate failure rejects the whole batch",
+    "D1": "degrade-node (diagnostic): drop low-efficiency evictable nodes until residual gate passes",
+    "D2": "execute-split (diagnostic): execute gap<=16 node split on every batch; amortizationGate measured but NOT blocking"
+  },
+  "overall": {
+    "D0": {
+      "batches": 81,
+      "appliedBatches": 63,
+      "gateViolationBatches": 0,
+      "gatePassBatches": 63,
+      "evictableNodes": 1699,
+      "evictedNodes": 1248,
+      "protectedNodes": 238,
+      "degradedNodes": 0,
+      "tombstoneRuns": 356,
+      "falseForgetsFull": 379,
+      "falseForgetsSplit": 32,
+      "falseForgetReduction": 0.9155672823218998,
+      "protectedNeeded": 238,
+      "degradedNeeded": 0,
+      "savedNeeded": 347,
+      "neededRecall": 0.9155672823218998,
+      "extraContextChars": 2833635,
+      "extraProtectedChars": 334447,
+      "extraTombstoneChars": 231466,
+      "extraFallbackChars": 2267722,
+      "fullReleaseChars": 12108824,
+      "c2aLiteral": 11906.029411764706,
+      "c2aComparable": 8166.095100864553,
+      "releaseSacrifice": 0.23401405454402507
+    },
+    "D1": {
+      "batches": 81,
+      "appliedBatches": 64,
+      "gateViolationBatches": 0,
+      "gatePassBatches": 64,
+      "evictableNodes": 1699,
+      "evictedNodes": 1253,
+      "protectedNodes": 242,
+      "degradedNodes": 446,
+      "tombstoneRuns": 259,
+      "falseForgetsFull": 379,
+      "falseForgetsSplit": 32,
+      "falseForgetReduction": 0.9155672823218998,
+      "protectedNeeded": 242,
+      "degradedNeeded": 0,
+      "savedNeeded": 347,
+      "neededRecall": 0.9155672823218998,
+      "extraContextChars": 2701263,
+      "extraProtectedChars": 338202,
+      "extraTombstoneChars": 232614,
+      "extraFallbackChars": 2124737,
+      "fullReleaseChars": 12108824,
+      "c2aLiteral": 11162.243801652892,
+      "c2aComparable": 7784.619596541786,
+      "releaseSacrifice": 0.22308219196182882
+    },
+    "D2": {
+      "batches": 81,
+      "appliedBatches": 81,
+      "gateViolationBatches": 18,
+      "gatePassBatches": 63,
+      "evictableNodes": 1699,
+      "evictedNodes": 1699,
+      "protectedNodes": 334,
+      "degradedNodes": 0,
+      "tombstoneRuns": 356,
+      "falseForgetsFull": 379,
+      "falseForgetsSplit": 45,
+      "falseForgetReduction": 0.8812664907651715,
+      "protectedNeeded": 334,
+      "degradedNeeded": 0,
+      "savedNeeded": 334,
+      "neededRecall": 0.8812664907651715,
+      "extraContextChars": 1028361,
+      "extraProtectedChars": 701501,
+      "extraTombstoneChars": 326860,
+      "extraFallbackChars": 0,
+      "fullReleaseChars": 12108824,
+      "c2aLiteral": 3078.925149700599,
+      "c2aComparable": 3078.925149700599,
+      "releaseSacrifice": 0.0849265791624356
+    }
+  },
+  "holdout": {
+    "D0": {
+      "batches": 25,
+      "appliedBatches": 18,
+      "gateViolationBatches": 0,
+      "gatePassBatches": 18,
+      "evictableNodes": 553,
+      "evictedNodes": 395,
+      "protectedNodes": 78,
+      "degradedNodes": 0,
+      "tombstoneRuns": 113,
+      "falseForgetsFull": 115,
+      "falseForgetsSplit": 13,
+      "falseForgetReduction": 0.8869565217391304,
+      "protectedNeeded": 78,
+      "degradedNeeded": 0,
+      "savedNeeded": 102,
+      "neededRecall": 0.8869565217391304,
+      "extraContextChars": 1094709,
+      "extraProtectedChars": 127234,
+      "extraTombstoneChars": 80196,
+      "extraFallbackChars": 887279,
+      "fullReleaseChars": 3866461,
+      "c2aLiteral": 14034.73076923077,
+      "c2aComparable": 10732.441176470587,
+      "releaseSacrifice": 0.2831294561098638
+    },
+    "D1": {
+      "batches": 25,
+      "appliedBatches": 18,
+      "gateViolationBatches": 0,
+      "gatePassBatches": 18,
+      "evictableNodes": 553,
+      "evictedNodes": 395,
+      "protectedNodes": 78,
+      "degradedNodes": 158,
+      "tombstoneRuns": 84,
+      "falseForgetsFull": 115,
+      "falseForgetsSplit": 13,
+      "falseForgetReduction": 0.8869565217391304,
+      "protectedNeeded": 78,
+      "degradedNeeded": 0,
+      "savedNeeded": 102,
+      "neededRecall": 0.8869565217391304,
+      "extraContextChars": 1094709,
+      "extraProtectedChars": 127234,
+      "extraTombstoneChars": 80196,
+      "extraFallbackChars": 887279,
+      "fullReleaseChars": 3866461,
+      "c2aLiteral": 14034.73076923077,
+      "c2aComparable": 10732.441176470587,
+      "releaseSacrifice": 0.2831294561098638
+    },
+    "D2": {
+      "batches": 25,
+      "appliedBatches": 25,
+      "gateViolationBatches": 7,
+      "gatePassBatches": 18,
+      "evictableNodes": 553,
+      "evictedNodes": 553,
+      "protectedNodes": 102,
+      "degradedNodes": 0,
+      "tombstoneRuns": 113,
+      "falseForgetsFull": 115,
+      "falseForgetsSplit": 13,
+      "falseForgetReduction": 0.8869565217391304,
+      "protectedNeeded": 102,
+      "degradedNeeded": 0,
+      "savedNeeded": 102,
+      "neededRecall": 0.8869565217391304,
+      "extraContextChars": 263087,
+      "extraProtectedChars": 157548,
+      "extraTombstoneChars": 105539,
+      "extraFallbackChars": 0,
+      "fullReleaseChars": 3866461,
+      "c2aLiteral": 2579.2843137254904,
+      "c2aComparable": 2579.2843137254904,
+      "releaseSacrifice": 0.06804336058219648
+    }
+  },
+  "checks": {
+    "D0": {
+      "c1a": true,
+      "c1b": true,
+      "c2aLiteral": false,
+      "c2aComparable": false,
+      "c2b": true,
+      "gateCompliant": true
+    },
+    "D1": {
+      "c1a": true,
+      "c1b": true,
+      "c2aLiteral": false,
+      "c2aComparable": false,
+      "c2b": true,
+      "gateCompliant": true
+    },
+    "D2": {
+      "c1a": true,
+      "c1b": true,
+      "c2aLiteral": false,
+      "c2aComparable": false,
+      "c2b": true,
+      "gateCompliant": false
+    }
+  },
+  "failing18": {
+    "count": 18,
+    "D0": {
+      "batches": 18,
+      "appliedBatches": 0,
+      "gateViolationBatches": 0,
+      "gatePassBatches": 0,
+      "evictableNodes": 451,
+      "evictedNodes": 0,
+      "protectedNodes": 0,
+      "degradedNodes": 0,
+      "tombstoneRuns": 99,
+      "falseForgetsFull": 109,
+      "falseForgetsSplit": 0,
+      "falseForgetReduction": 1,
+      "protectedNeeded": 0,
+      "degradedNeeded": 0,
+      "savedNeeded": 109,
+      "neededRecall": 1,
+      "extraContextChars": 2267722,
+      "extraProtectedChars": 0,
+      "extraTombstoneChars": 0,
+      "extraFallbackChars": 2267722,
+      "fullReleaseChars": 2267722,
+      "c2aLiteral": null,
+      "c2aComparable": 20804.788990825688,
+      "releaseSacrifice": 1
+    },
+    "D2": {
+      "batches": 18,
+      "appliedBatches": 18,
+      "gateViolationBatches": 18,
+      "gatePassBatches": 0,
+      "evictableNodes": 451,
+      "evictedNodes": 451,
+      "protectedNodes": 96,
+      "degradedNodes": 0,
+      "tombstoneRuns": 99,
+      "falseForgetsFull": 109,
+      "falseForgetsSplit": 13,
+      "falseForgetReduction": 0.8807339449541285,
+      "protectedNeeded": 96,
+      "degradedNeeded": 0,
+      "savedNeeded": 96,
+      "neededRecall": 0.8807339449541285,
+      "extraContextChars": 462448,
+      "extraProtectedChars": 367054,
+      "extraTombstoneChars": 95394,
+      "extraFallbackChars": 0,
+      "fullReleaseChars": 2267722,
+      "c2aLiteral": 4817.166666666667,
+      "c2aComparable": 4817.166666666667,
+      "releaseSacrifice": 0.20392623081665212
+    }
+  },
+  "unaffected63": {
+    "count": 63,
+    "D0": {
+      "batches": 63,
+      "appliedBatches": 63,
+      "gateViolationBatches": 0,
+      "gatePassBatches": 63,
+      "evictableNodes": 1248,
+      "evictedNodes": 1248,
+      "protectedNodes": 238,
+      "degradedNodes": 0,
+      "tombstoneRuns": 257,
+      "falseForgetsFull": 270,
+      "falseForgetsSplit": 32,
+      "falseForgetReduction": 0.8814814814814815,
+      "protectedNeeded": 238,
+      "degradedNeeded": 0,
+      "savedNeeded": 238,
+      "neededRecall": 0.8814814814814815,
+      "extraContextChars": 565913,
+      "extraProtectedChars": 334447,
+      "extraTombstoneChars": 231466,
+      "extraFallbackChars": 0,
+      "fullReleaseChars": 9841102,
+      "c2aLiteral": 2377.785714285714,
+      "c2aComparable": 2377.785714285714,
+      "releaseSacrifice": 0.057505043642470124
+    },
+    "D2": {
+      "batches": 63,
+      "appliedBatches": 63,
+      "gateViolationBatches": 0,
+      "gatePassBatches": 63,
+      "evictableNodes": 1248,
+      "evictedNodes": 1248,
+      "protectedNodes": 238,
+      "degradedNodes": 0,
+      "tombstoneRuns": 257,
+      "falseForgetsFull": 270,
+      "falseForgetsSplit": 32,
+      "falseForgetReduction": 0.8814814814814815,
+      "protectedNeeded": 238,
+      "degradedNeeded": 0,
+      "savedNeeded": 238,
+      "neededRecall": 0.8814814814814815,
+      "extraContextChars": 565913,
+      "extraProtectedChars": 334447,
+      "extraTombstoneChars": 231466,
+      "extraFallbackChars": 0,
+      "fullReleaseChars": 9841102,
+      "c2aLiteral": 2377.785714285714,
+      "c2aComparable": 2377.785714285714,
+      "releaseSacrifice": 0.057505043642470124
+    }
+  },
+  "perBatch": [
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-F-01",
+      "task": "T-002",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 5,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 2894,
+        "falseForgetsSplit": 0,
+        "splitRatio": 16.751351351351353
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 2894,
+        "extraProtectedChars": 1813,
+        "extraTombstoneChars": 1081,
+        "falseForgetsSplit": 0,
+        "splitRatio": 16.751351351351353
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-F-01",
+      "task": "T-002",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 8,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 9485,
+        "falseForgetsSplit": 0,
+        "splitRatio": 6.462374760179066
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 9485,
+        "extraProtectedChars": 6137,
+        "extraTombstoneChars": 3348,
+        "falseForgetsSplit": 0,
+        "splitRatio": 6.462374760179066
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-F-02",
+      "task": "T-002",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 6,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 3309,
+        "falseForgetsSplit": 0,
+        "splitRatio": 2.088123400428858
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 3309,
+        "extraProtectedChars": 1093,
+        "extraTombstoneChars": 2216,
+        "falseForgetsSplit": 0,
+        "splitRatio": 2.088123400428858
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-F-02",
+      "task": "T-002",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 9,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 0,
+        "savedNeeded": 3,
+        "extraContextChars": 129123,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.8769923348339215
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 5710,
+        "extraProtectedChars": 2380,
+        "extraTombstoneChars": 3330,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.8769923348339215
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-PF-01",
+      "task": "T-002",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 9,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 8664,
+        "falseForgetsSplit": 1,
+        "splitRatio": 5.959689271467562
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 8664,
+        "extraProtectedChars": 5355,
+        "extraTombstoneChars": 3309,
+        "falseForgetsSplit": 1,
+        "splitRatio": 5.959689271467562
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-PF-02",
+      "task": "T-002",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 11,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 8729,
+        "falseForgetsSplit": 1,
+        "splitRatio": 7.122678396871946
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 8729,
+        "extraProtectedChars": 5384,
+        "extraTombstoneChars": 3345,
+        "falseForgetsSplit": 1,
+        "splitRatio": 7.122678396871946
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-PF-02",
+      "task": "T-002",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 19,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 5,
+        "savedNeeded": 5,
+        "extraContextChars": 11814,
+        "falseForgetsSplit": 0,
+        "splitRatio": 6.033318525099956
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 5,
+        "savedNeeded": 5,
+        "extraContextChars": 11814,
+        "extraProtectedChars": 7078,
+        "extraTombstoneChars": 4736,
+        "falseForgetsSplit": 0,
+        "splitRatio": 6.033318525099956
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-F-01",
+      "task": "T-003",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 7,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 4213,
+        "falseForgetsSplit": 3,
+        "splitRatio": 12.633934767522554
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 4213,
+        "extraProtectedChars": 1947,
+        "extraTombstoneChars": 2266,
+        "falseForgetsSplit": 3,
+        "splitRatio": 12.633934767522554
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-F-01",
+      "task": "T-003",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 12,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 7,
+        "protectedNeeded": 5,
+        "savedNeeded": 5,
+        "extraContextChars": 11646,
+        "falseForgetsSplit": 2,
+        "splitRatio": 3.480677879060213
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 7,
+        "protectedNeeded": 5,
+        "savedNeeded": 5,
+        "extraContextChars": 11646,
+        "extraProtectedChars": 8004,
+        "extraTombstoneChars": 3642,
+        "falseForgetsSplit": 2,
+        "splitRatio": 3.480677879060213
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-PF-01",
+      "task": "T-003",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 8,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 11,
+        "protectedNeeded": 0,
+        "savedNeeded": 11,
+        "extraContextChars": 122258,
+        "falseForgetsSplit": 0,
+        "splitRatio": 0.7013220844693657
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 11,
+        "protectedNeeded": 9,
+        "savedNeeded": 9,
+        "extraContextChars": 67726,
+        "extraProtectedChars": 60274,
+        "extraTombstoneChars": 7452,
+        "falseForgetsSplit": 2,
+        "splitRatio": 0.7013220844693657
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-PF-02",
+      "task": "T-003",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 11,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 9,
+        "protectedNeeded": 8,
+        "savedNeeded": 8,
+        "extraContextChars": 22215,
+        "falseForgetsSplit": 1,
+        "splitRatio": 3.047589463220676
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 9,
+        "protectedNeeded": 8,
+        "savedNeeded": 8,
+        "extraContextChars": 22215,
+        "extraProtectedChars": 14727,
+        "extraTombstoneChars": 7488,
+        "falseForgetsSplit": 1,
+        "splitRatio": 3.047589463220676
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-PF-02",
+      "task": "T-003",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 20,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 6,
+        "savedNeeded": 6,
+        "extraContextChars": 12325,
+        "falseForgetsSplit": 0,
+        "splitRatio": 4.867927895770123
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 6,
+        "savedNeeded": 6,
+        "extraContextChars": 12325,
+        "extraProtectedChars": 5555,
+        "extraTombstoneChars": 6770,
+        "falseForgetsSplit": 0,
+        "splitRatio": 4.867927895770123
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-01",
+      "task": "T-004",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 7,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 4271,
+        "falseForgetsSplit": 0,
+        "splitRatio": 8.437775330396477
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 4271,
+        "extraProtectedChars": 1981,
+        "extraTombstoneChars": 2290,
+        "falseForgetsSplit": 0,
+        "splitRatio": 8.437775330396477
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-01",
+      "task": "T-004",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 11,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 9065,
+        "falseForgetsSplit": 0,
+        "splitRatio": 8.307248557812892
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 9065,
+        "extraProtectedChars": 4477,
+        "extraTombstoneChars": 4588,
+        "falseForgetsSplit": 0,
+        "splitRatio": 8.307248557812892
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-01",
+      "task": "T-004",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 14,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 4734,
+        "falseForgetsSplit": 0,
+        "splitRatio": 3.244611365120836
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 4734,
+        "extraProtectedChars": 2280,
+        "extraTombstoneChars": 2454,
+        "falseForgetsSplit": 0,
+        "splitRatio": 3.244611365120836
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-02",
+      "task": "T-004",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 5,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 7363,
+        "falseForgetsSplit": 0,
+        "splitRatio": 5.987858552132342
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 7363,
+        "extraProtectedChars": 5239,
+        "extraTombstoneChars": 2124,
+        "falseForgetsSplit": 0,
+        "splitRatio": 5.987858552132342
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-02",
+      "task": "T-004",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 8,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 5358,
+        "falseForgetsSplit": 0,
+        "splitRatio": 15.187990580847723
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 5358,
+        "extraProtectedChars": 2064,
+        "extraTombstoneChars": 3294,
+        "falseForgetsSplit": 0,
+        "splitRatio": 15.187990580847723
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-02",
+      "task": "T-004",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 10,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 5555,
+        "falseForgetsSplit": 0,
+        "splitRatio": 9.278789311894064
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 5555,
+        "extraProtectedChars": 2258,
+        "extraTombstoneChars": 3297,
+        "falseForgetsSplit": 0,
+        "splitRatio": 9.278789311894064
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-PF-01",
+      "task": "T-004",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 8,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 11,
+        "protectedNeeded": 0,
+        "savedNeeded": 11,
+        "extraContextChars": 121092,
+        "falseForgetsSplit": 0,
+        "splitRatio": 0.6943174052462808
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 11,
+        "protectedNeeded": 9,
+        "savedNeeded": 9,
+        "extraContextChars": 68260,
+        "extraProtectedChars": 60105,
+        "extraTombstoneChars": 8155,
+        "falseForgetsSplit": 2,
+        "splitRatio": 0.6943174052462808
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-PF-02",
+      "task": "T-004",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 10,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 7848,
+        "falseForgetsSplit": 1,
+        "splitRatio": 7.286921929388364
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 7848,
+        "extraProtectedChars": 3288,
+        "extraTombstoneChars": 4560,
+        "falseForgetsSplit": 1,
+        "splitRatio": 7.286921929388364
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-PF-02",
+      "task": "T-004",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 19,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 12519,
+        "falseForgetsSplit": 0,
+        "splitRatio": 4.706184683912969
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 12519,
+        "extraProtectedChars": 7951,
+        "extraTombstoneChars": 4568,
+        "falseForgetsSplit": 0,
+        "splitRatio": 4.706184683912969
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-PF-02",
+      "task": "T-004",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 27,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 5595,
+        "falseForgetsSplit": 0,
+        "splitRatio": 7.4384654994850665
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 5595,
+        "extraProtectedChars": 2169,
+        "extraTombstoneChars": 3426,
+        "falseForgetsSplit": 0,
+        "splitRatio": 7.4384654994850665
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-F-02",
+      "task": "T-005",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 7,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 10235,
+        "falseForgetsSplit": 0,
+        "splitRatio": 7.437059779664078
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 10235,
+        "extraProtectedChars": 5547,
+        "extraTombstoneChars": 4688,
+        "falseForgetsSplit": 0,
+        "splitRatio": 7.437059779664078
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-F-02",
+      "task": "T-005",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 12,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 9404,
+        "falseForgetsSplit": 0,
+        "splitRatio": 5.986194995685936
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 9404,
+        "extraProtectedChars": 5765,
+        "extraTombstoneChars": 3639,
+        "falseForgetsSplit": 0,
+        "splitRatio": 5.986194995685936
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-PF-01",
+      "task": "T-005",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 11,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 6,
+        "savedNeeded": 6,
+        "extraContextChars": 16395,
+        "falseForgetsSplit": 0,
+        "splitRatio": 5.967157242447715
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 6,
+        "savedNeeded": 6,
+        "extraContextChars": 16395,
+        "extraProtectedChars": 11859,
+        "extraTombstoneChars": 4536,
+        "falseForgetsSplit": 0,
+        "splitRatio": 5.967157242447715
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-PF-01",
+      "task": "T-005",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 20,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 3806,
+        "falseForgetsSplit": 0,
+        "splitRatio": 11.176169590643275
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 3806,
+        "extraProtectedChars": 1330,
+        "extraTombstoneChars": 2476,
+        "falseForgetsSplit": 0,
+        "splitRatio": 11.176169590643275
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-PF-02",
+      "task": "T-005",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 9,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 0,
+        "savedNeeded": 5,
+        "extraContextChars": 138637,
+        "falseForgetsSplit": 0,
+        "splitRatio": 0.6736421670706312
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 5,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 59707,
+        "extraProtectedChars": 55147,
+        "extraTombstoneChars": 4560,
+        "falseForgetsSplit": 1,
+        "splitRatio": 0.6736421670706312
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-F-01",
+      "task": "T-006",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 5,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 3293,
+        "falseForgetsSplit": 0,
+        "splitRatio": 2.7805602168581385
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 3293,
+        "extraProtectedChars": 2181,
+        "extraTombstoneChars": 1112,
+        "falseForgetsSplit": 0,
+        "splitRatio": 2.7805602168581385
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-F-01",
+      "task": "T-006",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 8,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 6235,
+        "falseForgetsSplit": 0,
+        "splitRatio": 2.279728124587568
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 6235,
+        "extraProtectedChars": 2794,
+        "extraTombstoneChars": 3441,
+        "falseForgetsSplit": 0,
+        "splitRatio": 2.279728124587568
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-F-01",
+      "task": "T-006",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 10,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 0,
+        "savedNeeded": 4,
+        "extraContextChars": 142985,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.995004701457452
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 7199,
+        "extraProtectedChars": 3755,
+        "extraTombstoneChars": 3444,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.995004701457452
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-F-02",
+      "task": "T-006",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 6,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 4061,
+        "falseForgetsSplit": 0,
+        "splitRatio": 7.604631578947369
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 4061,
+        "extraProtectedChars": 1793,
+        "extraTombstoneChars": 2268,
+        "falseForgetsSplit": 0,
+        "splitRatio": 7.604631578947369
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-PF-01",
+      "task": "T-006",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 10,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 7,
+        "protectedNeeded": 5,
+        "savedNeeded": 5,
+        "extraContextChars": 10489,
+        "falseForgetsSplit": 2,
+        "splitRatio": 5.860997547015535
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 7,
+        "protectedNeeded": 5,
+        "savedNeeded": 5,
+        "extraContextChars": 10489,
+        "extraProtectedChars": 5977,
+        "extraTombstoneChars": 4512,
+        "falseForgetsSplit": 2,
+        "splitRatio": 5.860997547015535
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-PF-02",
+      "task": "T-006",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 14,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 0,
+        "protectedNeeded": 0,
+        "savedNeeded": 0,
+        "extraContextChars": 0,
+        "falseForgetsSplit": 0,
+        "splitRatio": 2.360140095642217
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 0,
+        "protectedNeeded": 0,
+        "savedNeeded": 0,
+        "extraContextChars": 0,
+        "extraProtectedChars": 0,
+        "extraTombstoneChars": 0,
+        "falseForgetsSplit": 0,
+        "splitRatio": 2.360140095642217
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-PF-02",
+      "task": "T-006",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 21,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 0,
+        "savedNeeded": 5,
+        "extraContextChars": 120526,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.6653992395437263
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 5,
+        "protectedNeeded": 5,
+        "savedNeeded": 5,
+        "extraContextChars": 8399,
+        "extraProtectedChars": 3823,
+        "extraTombstoneChars": 4576,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.6653992395437263
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-PF-02",
+      "task": "T-006",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 29,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 0,
+        "savedNeeded": 4,
+        "extraContextChars": 123832,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.7728704713437538
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 6782,
+        "extraProtectedChars": 3320,
+        "extraTombstoneChars": 3462,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.7728704713437538
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-01",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 6,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 11515,
+        "falseForgetsSplit": 1,
+        "splitRatio": 6.121585541178887
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 11515,
+        "extraProtectedChars": 8074,
+        "extraTombstoneChars": 3441,
+        "falseForgetsSplit": 1,
+        "splitRatio": 6.121585541178887
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-01",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 11,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 5,
+        "savedNeeded": 5,
+        "extraContextChars": 15453,
+        "falseForgetsSplit": 1,
+        "splitRatio": 5.273424190800681
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 5,
+        "savedNeeded": 5,
+        "extraContextChars": 15453,
+        "extraProtectedChars": 10721,
+        "extraTombstoneChars": 4732,
+        "falseForgetsSplit": 1,
+        "splitRatio": 5.273424190800681
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-01",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 14,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 5,
+        "savedNeeded": 5,
+        "extraContextChars": 14826,
+        "falseForgetsSplit": 0,
+        "splitRatio": 4.874915368991198
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 5,
+        "savedNeeded": 5,
+        "extraContextChars": 14826,
+        "extraProtectedChars": 11034,
+        "extraTombstoneChars": 3792,
+        "falseForgetsSplit": 0,
+        "splitRatio": 4.874915368991198
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-02",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 6,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 4464,
+        "falseForgetsSplit": 0,
+        "splitRatio": 10.193762278978388
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 4464,
+        "extraProtectedChars": 2144,
+        "extraTombstoneChars": 2320,
+        "falseForgetsSplit": 0,
+        "splitRatio": 10.193762278978388
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-02",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 10,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 6581,
+        "falseForgetsSplit": 0,
+        "splitRatio": 18.728419654714475
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 6581,
+        "extraProtectedChars": 3095,
+        "extraTombstoneChars": 3486,
+        "falseForgetsSplit": 0,
+        "splitRatio": 18.728419654714475
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-02",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 13,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 8323,
+        "falseForgetsSplit": 0,
+        "splitRatio": 12.486574210681617
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 8323,
+        "extraProtectedChars": 5997,
+        "extraTombstoneChars": 2326,
+        "falseForgetsSplit": 0,
+        "splitRatio": 12.486574210681617
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-PF-01",
+      "task": "T-007",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 12,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 11,
+        "protectedNeeded": 0,
+        "savedNeeded": 11,
+        "extraContextChars": 120518,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.0816221765913758
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 11,
+        "protectedNeeded": 10,
+        "savedNeeded": 10,
+        "extraContextChars": 27812,
+        "extraProtectedChars": 18220,
+        "extraTombstoneChars": 9592,
+        "falseForgetsSplit": 1,
+        "splitRatio": 1.0816221765913758
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-PF-02",
+      "task": "T-007",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 9,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 12,
+        "protectedNeeded": 0,
+        "savedNeeded": 12,
+        "extraContextChars": 119882,
+        "falseForgetsSplit": 0,
+        "splitRatio": 0.4108849976336962
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 12,
+        "protectedNeeded": 9,
+        "savedNeeded": 9,
+        "extraContextChars": 67791,
+        "extraProtectedChars": 57607,
+        "extraTombstoneChars": 10184,
+        "falseForgetsSplit": 3,
+        "splitRatio": 0.4108849976336962
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-F-01",
+      "task": "T-008",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 6,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 9,
+        "protectedNeeded": 0,
+        "savedNeeded": 9,
+        "extraContextChars": 120977,
+        "falseForgetsSplit": 0,
+        "splitRatio": 0.7590181430096051
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 9,
+        "protectedNeeded": 7,
+        "savedNeeded": 7,
+        "extraContextChars": 64084,
+        "extraProtectedChars": 57076,
+        "extraTombstoneChars": 7008,
+        "falseForgetsSplit": 2,
+        "splitRatio": 0.7590181430096051
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-F-02",
+      "task": "T-008",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 7,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 6,
+        "savedNeeded": 6,
+        "extraContextChars": 13555,
+        "falseForgetsSplit": 0,
+        "splitRatio": 3.1435144609991235
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 6,
+        "savedNeeded": 6,
+        "extraContextChars": 13555,
+        "extraProtectedChars": 7305,
+        "extraTombstoneChars": 6250,
+        "falseForgetsSplit": 0,
+        "splitRatio": 3.1435144609991235
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-F-02",
+      "task": "T-008",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 11,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 5,
+        "savedNeeded": 5,
+        "extraContextChars": 12135,
+        "falseForgetsSplit": 0,
+        "splitRatio": 5.686116354899605
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 5,
+        "savedNeeded": 5,
+        "extraContextChars": 12135,
+        "extraProtectedChars": 7139,
+        "extraTombstoneChars": 4996,
+        "falseForgetsSplit": 0,
+        "splitRatio": 5.686116354899605
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-F-02",
+      "task": "T-008",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 14,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 7520,
+        "falseForgetsSplit": 3,
+        "splitRatio": 7.055608591885441
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 7520,
+        "extraProtectedChars": 5022,
+        "extraTombstoneChars": 2498,
+        "falseForgetsSplit": 3,
+        "splitRatio": 7.055608591885441
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-F-02",
+      "task": "T-008",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 18,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 7,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 8560,
+        "falseForgetsSplit": 3,
+        "splitRatio": 5.865219019093972
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 7,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 8560,
+        "extraProtectedChars": 4315,
+        "extraTombstoneChars": 4245,
+        "falseForgetsSplit": 3,
+        "splitRatio": 5.865219019093972
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-PF-01",
+      "task": "T-008",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 8,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 1,
+        "protectedNeeded": 1,
+        "savedNeeded": 1,
+        "extraContextChars": 924,
+        "falseForgetsSplit": 0,
+        "splitRatio": 18.21213463241807
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 1,
+        "protectedNeeded": 1,
+        "savedNeeded": 1,
+        "extraContextChars": 924,
+        "extraProtectedChars": 924,
+        "extraTombstoneChars": 0,
+        "falseForgetsSplit": 0,
+        "splitRatio": 18.21213463241807
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-PF-01",
+      "task": "T-008",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 12,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 5970,
+        "falseForgetsSplit": 0,
+        "splitRatio": 7.555290373906126
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 5970,
+        "extraProtectedChars": 2394,
+        "extraTombstoneChars": 3576,
+        "falseForgetsSplit": 0,
+        "splitRatio": 7.555290373906126
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-PF-01",
+      "task": "T-008",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 23,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 8577,
+        "falseForgetsSplit": 0,
+        "splitRatio": 3.9547710194243586
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 8577,
+        "extraProtectedChars": 3409,
+        "extraTombstoneChars": 5168,
+        "falseForgetsSplit": 0,
+        "splitRatio": 3.9547710194243586
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-PF-02",
+      "task": "T-008",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 11,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 10,
+        "protectedNeeded": 0,
+        "savedNeeded": 10,
+        "extraContextChars": 120613,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.1851581152852897
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 10,
+        "protectedNeeded": 8,
+        "savedNeeded": 8,
+        "extraContextChars": 23321,
+        "extraProtectedChars": 15033,
+        "extraTombstoneChars": 8288,
+        "falseForgetsSplit": 2,
+        "splitRatio": 1.1851581152852897
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-F-01",
+      "task": "T-009",
+      "arm": "F",
+      "split": "holdout",
+      "auditSeq": 6,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 0,
+        "savedNeeded": 2,
+        "extraContextChars": 123472,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.8714884564850154
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 3827,
+        "extraProtectedChars": 1595,
+        "extraTombstoneChars": 2232,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.8714884564850154
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-F-01",
+      "task": "T-009",
+      "arm": "F",
+      "split": "holdout",
+      "auditSeq": 11,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 0,
+        "savedNeeded": 4,
+        "extraContextChars": 135267,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.9309009499606704
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 7619,
+        "extraProtectedChars": 3011,
+        "extraTombstoneChars": 4608,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.9309009499606704
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-F-01",
+      "task": "T-009",
+      "arm": "F",
+      "split": "holdout",
+      "auditSeq": 14,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 1,
+        "protectedNeeded": 1,
+        "savedNeeded": 1,
+        "extraContextChars": 1666,
+        "falseForgetsSplit": 0,
+        "splitRatio": 2.0101098604839254
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 1,
+        "protectedNeeded": 1,
+        "savedNeeded": 1,
+        "extraContextChars": 1666,
+        "extraProtectedChars": 513,
+        "extraTombstoneChars": 1153,
+        "falseForgetsSplit": 0,
+        "splitRatio": 2.0101098604839254
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-01",
+      "task": "T-009",
+      "arm": "PF",
+      "split": "holdout",
+      "auditSeq": 9,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 8066,
+        "falseForgetsSplit": 0,
+        "splitRatio": 6.7799952482775
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 8066,
+        "extraProtectedChars": 4757,
+        "extraTombstoneChars": 3309,
+        "falseForgetsSplit": 0,
+        "splitRatio": 6.7799952482775
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-01",
+      "task": "T-009",
+      "arm": "PF",
+      "split": "holdout",
+      "auditSeq": 19,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 4722,
+        "falseForgetsSplit": 0,
+        "splitRatio": 9.341862540910443
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 4722,
+        "extraProtectedChars": 2444,
+        "extraTombstoneChars": 2278,
+        "falseForgetsSplit": 0,
+        "splitRatio": 9.341862540910443
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-01",
+      "task": "T-009",
+      "arm": "PF",
+      "split": "holdout",
+      "auditSeq": 26,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 9206,
+        "falseForgetsSplit": 0,
+        "splitRatio": 7.194297539664291
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 9206,
+        "extraProtectedChars": 5798,
+        "extraTombstoneChars": 3408,
+        "falseForgetsSplit": 0,
+        "splitRatio": 7.194297539664291
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-02",
+      "task": "T-009",
+      "arm": "PF",
+      "split": "holdout",
+      "auditSeq": 9,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 0,
+        "savedNeeded": 4,
+        "extraContextChars": 121672,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.6822390572390573
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 9758,
+        "extraProtectedChars": 5266,
+        "extraTombstoneChars": 4492,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.6822390572390573
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-02",
+      "task": "T-009",
+      "arm": "PF",
+      "split": "holdout",
+      "auditSeq": 15,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 0,
+        "savedNeeded": 4,
+        "extraContextChars": 127802,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.8610084559974944
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 8960,
+        "extraProtectedChars": 5594,
+        "extraTombstoneChars": 3366,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.8610084559974944
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-02",
+      "task": "T-009",
+      "arm": "PF",
+      "split": "holdout",
+      "auditSeq": 18,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 0,
+        "savedNeeded": 4,
+        "extraContextChars": 126845,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.7154568846867333
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 12177,
+        "extraProtectedChars": 7685,
+        "extraTombstoneChars": 4492,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.7154568846867333
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-02",
+      "task": "T-009",
+      "arm": "PF",
+      "split": "holdout",
+      "auditSeq": 24,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 0,
+        "savedNeeded": 4,
+        "extraContextChars": 128965,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.7509645738337425
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 9158,
+        "extraProtectedChars": 5789,
+        "extraTombstoneChars": 3369,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.7509645738337425
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-F-01",
+      "task": "T-010",
+      "arm": "F",
+      "split": "holdout",
+      "auditSeq": 7,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 11949,
+        "falseForgetsSplit": 2,
+        "splitRatio": 9.334623217922607
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 11949,
+        "extraProtectedChars": 7233,
+        "extraTombstoneChars": 4716,
+        "falseForgetsSplit": 2,
+        "splitRatio": 9.334623217922607
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-F-01",
+      "task": "T-010",
+      "arm": "F",
+      "split": "holdout",
+      "auditSeq": 12,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 7,
+        "protectedNeeded": 6,
+        "savedNeeded": 6,
+        "extraContextChars": 22350,
+        "falseForgetsSplit": 1,
+        "splitRatio": 4.269299591002045
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 7,
+        "protectedNeeded": 6,
+        "savedNeeded": 6,
+        "extraContextChars": 22350,
+        "extraProtectedChars": 16320,
+        "extraTombstoneChars": 6030,
+        "falseForgetsSplit": 1,
+        "splitRatio": 4.269299591002045
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-F-02",
+      "task": "T-010",
+      "arm": "F",
+      "split": "holdout",
+      "auditSeq": 7,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 11,
+        "protectedNeeded": 10,
+        "savedNeeded": 10,
+        "extraContextChars": 23371,
+        "falseForgetsSplit": 1,
+        "splitRatio": 3.025292798405183
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 11,
+        "protectedNeeded": 10,
+        "savedNeeded": 10,
+        "extraContextChars": 23371,
+        "extraProtectedChars": 12697,
+        "extraTombstoneChars": 10674,
+        "falseForgetsSplit": 1,
+        "splitRatio": 3.025292798405183
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-F-02",
+      "task": "T-010",
+      "arm": "F",
+      "split": "holdout",
+      "auditSeq": 12,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 13,
+        "protectedNeeded": 9,
+        "savedNeeded": 9,
+        "extraContextChars": 23609,
+        "falseForgetsSplit": 4,
+        "splitRatio": 6.406607700312175
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 13,
+        "protectedNeeded": 9,
+        "savedNeeded": 9,
+        "extraContextChars": 23609,
+        "extraProtectedChars": 15447,
+        "extraTombstoneChars": 8162,
+        "falseForgetsSplit": 4,
+        "splitRatio": 6.406607700312175
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-PF-02",
+      "task": "T-010",
+      "arm": "PF",
+      "split": "holdout",
+      "auditSeq": 8,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 3844,
+        "falseForgetsSplit": 0,
+        "splitRatio": 7.540485312899106
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 3844,
+        "extraProtectedChars": 3844,
+        "extraTombstoneChars": 0,
+        "falseForgetsSplit": 0,
+        "splitRatio": 7.540485312899106
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-PF-02",
+      "task": "T-010",
+      "arm": "PF",
+      "split": "holdout",
+      "auditSeq": 14,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 3591,
+        "falseForgetsSplit": 3,
+        "splitRatio": 6.136782284930433
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 3591,
+        "extraProtectedChars": 1289,
+        "extraTombstoneChars": 2302,
+        "falseForgetsSplit": 3,
+        "splitRatio": 6.136782284930433
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-F-01",
+      "task": "T-011",
+      "arm": "F",
+      "split": "holdout",
+      "auditSeq": 6,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 10312,
+        "falseForgetsSplit": 1,
+        "splitRatio": 7.134735899731424
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 10312,
+        "extraProtectedChars": 6895,
+        "extraTombstoneChars": 3417,
+        "falseForgetsSplit": 1,
+        "splitRatio": 7.134735899731424
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-PF-01",
+      "task": "T-011",
+      "arm": "PF",
+      "split": "holdout",
+      "auditSeq": 12,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 6,
+        "savedNeeded": 6,
+        "extraContextChars": 19641,
+        "falseForgetsSplit": 0,
+        "splitRatio": 2.981114146573227
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 6,
+        "protectedNeeded": 6,
+        "savedNeeded": 6,
+        "extraContextChars": 19641,
+        "extraProtectedChars": 12916,
+        "extraTombstoneChars": 6725,
+        "falseForgetsSplit": 0,
+        "splitRatio": 2.981114146573227
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-PF-01",
+      "task": "T-011",
+      "arm": "PF",
+      "split": "holdout",
+      "auditSeq": 19,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 13605,
+        "falseForgetsSplit": 0,
+        "splitRatio": 4.720771253286591
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 13605,
+        "extraProtectedChars": 8085,
+        "extraTombstoneChars": 5520,
+        "falseForgetsSplit": 0,
+        "splitRatio": 4.720771253286591
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-PF-01",
+      "task": "T-011",
+      "arm": "PF",
+      "split": "holdout",
+      "auditSeq": 27,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 4777,
+        "falseForgetsSplit": 0,
+        "splitRatio": 8.949052500776638
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 4777,
+        "extraProtectedChars": 1995,
+        "extraTombstoneChars": 2782,
+        "falseForgetsSplit": 0,
+        "splitRatio": 8.949052500776638
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-PF-01",
+      "task": "T-011",
+      "arm": "PF",
+      "split": "holdout",
+      "auditSeq": 33,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 0,
+        "savedNeeded": 2,
+        "extraContextChars": 123256,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.768321653403017
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 4158,
+        "extraProtectedChars": 1374,
+        "extraTombstoneChars": 2784,
+        "falseForgetsSplit": 0,
+        "splitRatio": 1.768321653403017
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-002-multispan-ledger-F-01",
+      "task": "T-002",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 7,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 4033,
+        "falseForgetsSplit": 0,
+        "splitRatio": 24.99971590909091
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 4033,
+        "extraProtectedChars": 1825,
+        "extraTombstoneChars": 2208,
+        "falseForgetsSplit": 0,
+        "splitRatio": 24.99971590909091
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-007-semver-compare-F-01",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 5,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 3187,
+        "falseForgetsSplit": 0,
+        "splitRatio": 18.65945611866502
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 3187,
+        "extraProtectedChars": 2091,
+        "extraTombstoneChars": 1096,
+        "falseForgetsSplit": 0,
+        "splitRatio": 18.65945611866502
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-007-semver-compare-F-01",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 8,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 6690,
+        "falseForgetsSplit": 0,
+        "splitRatio": 19.343485617597292
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 6690,
+        "extraProtectedChars": 3294,
+        "extraTombstoneChars": 3396,
+        "falseForgetsSplit": 0,
+        "splitRatio": 19.343485617597292
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-007-semver-compare-F-01",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 10,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 4650,
+        "falseForgetsSplit": 0,
+        "splitRatio": 11.466027178257393
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 2,
+        "protectedNeeded": 2,
+        "savedNeeded": 2,
+        "extraContextChars": 4650,
+        "extraProtectedChars": 2384,
+        "extraTombstoneChars": 2266,
+        "falseForgetsSplit": 0,
+        "splitRatio": 11.466027178257393
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-011-cache-consistency-F-01",
+      "task": "T-011",
+      "arm": "F",
+      "split": "holdout",
+      "auditSeq": 6,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 5749,
+        "falseForgetsSplit": 0,
+        "splitRatio": 14.825227043390514
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 3,
+        "protectedNeeded": 3,
+        "savedNeeded": 3,
+        "extraContextChars": 5749,
+        "extraProtectedChars": 3465,
+        "extraTombstoneChars": 2284,
+        "falseForgetsSplit": 0,
+        "splitRatio": 14.825227043390514
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-011-cache-consistency-F-01",
+      "task": "T-011",
+      "arm": "F",
+      "split": "holdout",
+      "auditSeq": 11,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 12468,
+        "falseForgetsSplit": 1,
+        "splitRatio": 11.053365467378207
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 5,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 12468,
+        "extraProtectedChars": 7760,
+        "extraTombstoneChars": 4708,
+        "falseForgetsSplit": 1,
+        "splitRatio": 11.053365467378207
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-011-cache-consistency-PF-01",
+      "task": "T-011",
+      "arm": "PF",
+      "split": "holdout",
+      "auditSeq": 9,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 7,
+        "protectedNeeded": 7,
+        "savedNeeded": 7,
+        "extraContextChars": 17209,
+        "falseForgetsSplit": 0,
+        "splitRatio": 6.959708593517693
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 7,
+        "protectedNeeded": 7,
+        "savedNeeded": 7,
+        "extraContextChars": 17209,
+        "extraProtectedChars": 9529,
+        "extraTombstoneChars": 7680,
+        "falseForgetsSplit": 0,
+        "splitRatio": 6.959708593517693
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-011-cache-consistency-PF-01",
+      "task": "T-011",
+      "arm": "PF",
+      "split": "holdout",
+      "auditSeq": 19,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 11295,
+        "falseForgetsSplit": 0,
+        "splitRatio": 12.458197389885807
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "neededNodes": 4,
+        "protectedNeeded": 4,
+        "savedNeeded": 4,
+        "extraContextChars": 11295,
+        "extraProtectedChars": 6247,
+        "extraTombstoneChars": 5048,
+        "falseForgetsSplit": 0,
+        "splitRatio": 12.458197389885807
+      }
+    }
+  ]
+}

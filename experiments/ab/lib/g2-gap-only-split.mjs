@@ -24,6 +24,10 @@
  *       lib/amortization.js degradeToViableSubset) until the FULL residual
  *       accounting passes amortizationGate(factor=2); keep the surviving nodes
  *       forgotten. Diagnostic sensitivity only — NOT the pre-registered policy.
+ *     - EXECUTE_SPLIT: execute the gap<=16 node split on every batch with
+ *       evictable nodes, with amortizationGate measured but NOT blocking
+ *       (gateViolation records where factor=2 is breached). Diagnostic
+ *       sensitivity for isolating C2a's pure node-split cost, NOT a policy.
  *
  * Nothing here is wired into any runtime gate.
  */
@@ -34,6 +38,7 @@ export const TOKEN_CHARS = 4;
 export const FALLBACK_MODE = Object.freeze({
   WHOLE_REJECT: 'whole-reject',
   DEGRADE_NODE: 'degrade-node',
+  EXECUTE_SPLIT: 'execute-split',
 });
 
 export function charsToTokens(chars) {
@@ -144,7 +149,11 @@ export function splitForgetBatch(p) {
   let degradedNodes = 0;
   let applied = evictableSet.size > 0 && initialAcc.gate.allow;
 
-  if (!initialAcc.gate.allow && fallbackMode === FALLBACK_MODE.DEGRADE_NODE) {
+  if (fallbackMode === FALLBACK_MODE.EXECUTE_SPLIT) {
+    keepEvictable = new Set(evictableSet);
+    acc = initialAcc;
+    applied = evictableSet.size > 0;
+  } else if (!initialAcc.gate.allow && fallbackMode === FALLBACK_MODE.DEGRADE_NODE) {
     const deg = degradeEvictableToViable({ slice, c, protectedSeqs, evictableSet, tombstoneChars, tailChars, factor });
     keepEvictable = deg.keep;
     acc = deg.acc;
@@ -188,6 +197,7 @@ export function splitForgetBatch(p) {
     tombstoneRuns: acc.runs.length,
     executedRuns: applied ? acc.runs.length : 0,
     applied,
+    gateViolation: applied && !acc.gate.allow,
     fullReleaseChars, fullReleaseTokens, fullRewriteChars, fullRewriteTokens,
     fullGateAllow: fullGate.allow,
     fullRatio: fullGate.ratio,

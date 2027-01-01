@@ -125,4 +125,24 @@ assert.equal(degOk.extraContextChars, 4500);
 assert.equal(degOk.extraProtectedChars, 3000);
 assert.equal(degOk.extraTombstoneChars, 1000);
 
-console.log('g2-gap-only-split synthetic tests: 5 groups passed');
+// 6. execute-split mode: node split executes even when the gate fails,
+//    recording gateViolation instead of blocking (C2a diagnostic only).
+const execFail = splitForgetBatch({
+  slice, charsBySeq, labelNodes, tombstoneChars, tailChars: bigTail,
+  fallbackMode: 'execute-split',
+});
+assert.equal(execFail.fallbackMode, 'execute-split');
+assert.equal(execFail.applied, true);
+assert.equal(execFail.gateViolation, true);
+assert.equal(execFail.splitGateAllow, false);
+assert.equal(execFail.evictedNodes, 3);
+assert.equal(execFail.tombstoneRuns, 3);
+assert.equal(execFail.extraContextChars, 3000);
+assert.equal(execFail.falseForgetsSplit, 2);
+assert.equal(execFail.protectedNeeded, 1);
+assert.equal(execFail.savedNeeded, 1);
+assert.equal(execFail.extraFallbackChars, 0);
+assert.equal(rej.gateViolation, false);
+assert.equal(degReject.gateViolation, false);
+
+console.log('g2-gap-only-split synthetic tests: 6 groups passed');
