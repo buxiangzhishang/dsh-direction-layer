@@ -3,6 +3,8 @@
  * No real transcript content, no model calls, no executor changes.
  */
 import assert from 'node:assert/strict';
+import { homedir } from 'node:os';
+import { canonicalPath } from '../../lib/forget-timing.js';
 import {
   currentPathPointers,
   pointersByResultSeq,
@@ -13,6 +15,10 @@ import {
 } from '../lib/g2-path-index.mjs';
 import { tombstoneBatch } from '../lib/g2-tombstone.mjs';
 import { labelCompactionG2 } from '../lib/g2-rereference.mjs';
+import {
+  pointerForm, classifyLocation, classifyFileType, looksLikeExtractionNoise,
+  candidatePaths, checkPointerExists, aggregateDiskValidity,
+} from '../lib/g2-path-validity.mjs';
 
 const call = (seq, name, args, callId, cwd = null) => ({
   seq, type: 'tool/call', data: { name, callId, cwd, arguments: JSON.stringify(args) },
@@ -127,4 +133,41 @@ assert.equal(agg.pointerCallMatchRate, 0.667);
 assert.equal(agg.pointerRecallOfColdFresh, 0.667);
 assert.equal(agg.pointerRecallOfCovered, 1);
 
-console.log('g2-path-index synthetic tests: 4 groups passed');
+// 5. Point-in-time disk validity classification (synthetic filesystem, no real paths).
+assert.equal(pointerForm('c:/work/proj/audit.py'), 'absolute-drive');
+assert.equal(pointerForm('/tmp/wb-iso.log'), 'absolute-posix');
+assert.equal(pointerForm('check.py'), 'relative');
+assert.equal(classifyLocation('/tmp/wb-iso.log'), 'tmp');
+assert.equal(classifyLocation(`${canonicalPath(homedir())}/.workbuddy/projects/a.jsonl`), 'workbuddy-app');
+assert.equal(classifyFileType('c:/work/proj/audit.py'), 'code');
+assert.equal(classifyFileType('c:/work/proj/session.jsonl'), 'evolving');
+assert.equal(classifyFileType('c:/work/proj/config.yaml'), 'config');
+assert.equal(looksLikeExtractionNoise('lp=np.log'), true);
+assert.equal(looksLikeExtractionNoise('check.py'), false);
+assert.deepEqual(candidatePaths('check.py', ['c:/work/proj', 'c:/work/other']),
+  ['c:/work/proj/check.py', 'c:/work/other/check.py']);
+assert.equal(checkPointerExists('check.py', ['c:/work/proj'], {
+  exists: (p) => p === 'c:/work/proj/check.py',
+}).exists, true);
+assert.equal(checkPointerExists('missing.py', [], { exists: () => false }).undetermined, true);
+
+const disk = aggregateDiskValidity({
+  pointerList: ['c:/work/proj/audit.py', 'check.py', 'lp=np.log'],
+  pointerCwds: new Map([
+    ['c:/work/proj/audit.py', new Set()],
+    ['check.py', new Set(['c:/work/proj'])],
+    ['lp=np.log', new Set(['c:/work/proj'])],
+  ]),
+  entries: [
+    { seq: 2, keyKind: 'path', pointers: ['c:/work/proj/audit.py'] },
+    { seq: 6, keyKind: 'command', pointers: ['check.py', 'c:/work/proj/check.py'] },
+  ],
+  exists: (p) => p === 'c:/work/proj/audit.py' || p === 'c:/work/proj/check.py',
+});
+assert.equal(disk.absoluteExisting, 1);
+assert.equal(disk.relativeExisting, 1);
+assert.equal(disk.extractionNoise.noise.total, 1);
+assert.equal(disk.nodes.withExistingPointer, 2);
+assert.equal(disk.withinObservedProjectRoot.exists, 2);
+
+console.log('g2-path-index synthetic tests: 5 groups passed');

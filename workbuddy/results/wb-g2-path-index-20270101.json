@@ -1,6 +1,6 @@
 {
   "schema": "dsh-direction-layer/workbuddy-g2-path-index@1",
-  "generatedAt": "2027-01-01T09:09:31.434Z",
+  "generatedAt": "2027-01-01T09:18:22.360Z",
   "source": {
     "root": "C:\\Users\\Administrator\\AppData\\Local\\Temp\\wb-corpus-snapshot-20270101",
     "jsonlFiles": 114,
@@ -97,77 +97,123 @@
     "dotfile": 1
   },
   "diskValidity": {
-    "pointInTime": "2027-01-01T09:09:31.435Z",
+    "pointInTime": "2027-01-01T09:18:22.359Z",
     "distinctPointers": 504,
+    "form": {
+      "absolute-drive": {
+        "total": 329,
+        "exists": 154
+      },
+      "relative": {
+        "total": 171,
+        "exists": 14
+      },
+      "absolute-posix": {
+        "total": 4,
+        "exists": 1
+      }
+    },
+    "location": {
+      "desktop": {
+        "total": 320,
+        "exists": 119
+      },
+      "other-home": {
+        "total": 2,
+        "exists": 0
+      },
+      "other": {
+        "total": 3,
+        "exists": 0
+      },
+      "workbuddy-app": {
+        "total": 90,
+        "exists": 14
+      },
+      "system": {
+        "total": 2,
+        "exists": 2
+      },
+      "workbuddy-spaces": {
+        "total": 84,
+        "exists": 31
+      },
+      "tmp": {
+        "total": 3,
+        "exists": 3
+      }
+    },
+    "fileType": {
+      "code": {
+        "total": 231,
+        "exists": 85
+      },
+      "documentation": {
+        "total": 104,
+        "exists": 47
+      },
+      "config": {
+        "total": 79,
+        "exists": 19
+      },
+      "evolving": {
+        "total": 34,
+        "exists": 2
+      },
+      "data-asset": {
+        "total": 42,
+        "exists": 8
+      },
+      "other": {
+        "total": 7,
+        "exists": 5
+      },
+      "temporary": {
+        "total": 7,
+        "exists": 3
+      }
+    },
+    "extractionNoise": {
+      "noise": {
+        "total": 4,
+        "exists": 0
+      },
+      "normal": {
+        "total": 500,
+        "exists": 169
+      }
+    },
     "absolute": 333,
-    "absoluteExisting": 154,
+    "absoluteExisting": 155,
     "relative": 171,
-    "topExtensions": [
-      [
-        ".py",
-        202
-      ],
-      [
-        ".md",
-        98
-      ],
-      [
-        ".json",
-        49
-      ],
-      [
-        ".csv",
-        31
-      ],
-      [
-        ".yaml",
-        25
-      ],
-      [
-        ".log",
-        22
-      ],
-      [
-        ".mjs",
-        17
-      ],
-      [
-        ".jsonl",
-        13
-      ],
-      [
-        ".js",
-        11
-      ],
-      [
-        ".txt",
-        11
-      ],
-      [
-        ".xlsx",
-        4
-      ],
-      [
-        ".yml",
-        4
-      ]
-    ],
-    "prefixAll": {
-      "c:/desktop": 210,
-      "c:/home-other": 5,
-      "posix-other": 3,
-      "c:/.workbuddy": 6,
-      "c:/workbuddy": 108,
-      "posix-/tmp": 1
+    "relativeExisting": 14,
+    "undetermined": 0,
+    "determinate": 504,
+    "determinateExisting": 169,
+    "withinObservedProjectRoot": {
+      "total": 441,
+      "exists": 116
     },
-    "prefixMissing": {
-      "c:/desktop": 104,
-      "c:/home-other": 1,
-      "posix-other": 3,
-      "c:/workbuddy": 70,
-      "posix-/tmp": 1
+    "nodes": {
+      "total": 350,
+      "withPointer": 334,
+      "withExistingPointer": 218,
+      "byKind": {
+        "path": {
+          "total": 175,
+          "withPointer": 175,
+          "usable": 170
+        },
+        "command": {
+          "total": 175,
+          "withPointer": 159,
+          "usable": 48
+        }
+      }
     },
-    "caveat": "Point-in-time local filesystem check on canonical normalized paths; relative pointers depend on call cwd and are not checked; deletion or rename after the transcript was recorded yields a false negative."
+    "usablePointerCoverage": 0.6228571428571429,
+    "usablePointerCoverageOfCovered": 0.6526946107784432,
+    "caveat": "Point-in-time local filesystem check on canonical normalized paths. Relative pointers are resolved against every cwd recorded on the cold entries that emitted them; Git Bash /tmp paths are mapped to the host temp dir. Deletion or rename after the transcript was recorded yields a false negative, and cd-chained shell commands can make the recorded cwd differ from the effective shell cwd, so existence is a lower bound at recording time, not a compression-time measurement."
   },
   "batchSummary": [
     {

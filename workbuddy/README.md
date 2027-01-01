@@ -14,7 +14,7 @@
 | 摊销门在线判决 | hook 入参无 token 用量；transcript 只有 `usage`（`cache_read_input_tokens` 是子集） | 不可在线；仅可离线估算 |
 | G1 时机信号回算 | transcript JSONL（`~/.workbuddy/projects/**/*.jsonl`）离线读取 | 可行 → 层 B |
 
-部署事实（2026-12 文档 + 本机实测）：桌面端 agent 运行 CodeBuddy Code，hook 配置在 `~/.workbuddy/settings.json` 的 `hooks` 键（项目级 `.workbuddy/settings.json`）；入参含 `session_id` / `transcript_path` / `cwd` / `hook_event_name`，**不含 token 用量**；hook 命令在 Windows 经 Git Bash 执行，插件内可用 `${CODEBUDDY_PLUGIN_ROOT}`。本机 `~/.workbuddy/settings.json` 当前**没有** `hooks` 键，本轮也**没有**改动它。
+部署事实（2026-12 文档 + 本机实测）：桌面端 agent 运行 CodeBuddy Code，hook 配置在 `~/.workbuddy/settings.json` 的 `hooks` 键（项目级 `.workbuddy/settings.json`）；入参含 `session_id` / `transcript_path` / `cwd` / `hook_event_name`，**不含 token 用量**；hook 命令在 Windows 经 Git Bash 执行，插件内可用 `${CODEBUDDY_PLUGIN_ROOT}`。本机 `~/.workbuddy/settings.json` 已于 2027-01-01 写入 `hooks` 键（install-hooks，备份 `settings.json.bak-20270101074743`），其余配置键保持不变。
 
 ## 1. 层 B：离线回算（已完成并产出真实数据）
 
@@ -74,7 +74,7 @@ node workbuddy/tools/recompute-wb-timing.mjs \
 - `workbuddy/test/adapter.test.mjs`：8 项（解析/归一/摘要识别/两处压缩的期望值/窗口等价/无文本泄露/容错）；夹具 `workbuddy/test/fixtures/synth-session.jsonl` 由 `workbuddy/tools/make-synth-transcript.mjs` 生成，**不含任何真实会话内容**。
 - 产物：`workbuddy/results/wb-timing-20270101.json`（48 KB，含 100 条压缩事件聚合行）与 `.md`。
 
-## 2. 层 A：WorkBuddy hooks 插件（已实现并测试，未写入本机设置）
+## 2. 层 A：WorkBuddy hooks 插件（已实现、测试，并已写入本机设置）
 
 插件包：`workbuddy/plugin/`（`.codebuddy-plugin/plugin.json` + `hooks/hooks.json` + `hooks/*.mjs`）。**按项目 opt-in**：只有 `<project>/.workbuddy/direction-layer/state.json` 存在且含方向或约束时 hook 才生效，否则四个 hook 都是 `{continue:true}` 空操作，不建目录、不写审计。
 
@@ -102,7 +102,7 @@ node workbuddy/tools/direction-state.mjs pin add "第二条" --dir=<project>
 node workbuddy/tools/direction-state.mjs show --dir=<project>      # 渲染结果预览
 ```
 
-### 2.3 接入 WorkBuddy（二选一，均未在本机执行）
+### 2.3 接入 WorkBuddy（已执行方式 2；方式 1 保留为备选）
 
 1. **本地插件**：把 `workbuddy/plugin/` 作为本地插件目录加入 WorkBuddy 插件市场/安装（插件只含 hooks，无 skill、无 MCP、无脚本依赖）。
 2. **写入 hooks 配置**：
@@ -222,6 +222,8 @@ node workbuddy/tools/g2-rereference.mjs \
 
 ### 4.7 冷层当前路径指针索引（针对 350 条 cold fresh needed，离线影子评估）
 
+**数字口径对齐**：目标集 **350 条 = §4.3 / §4.6 全体冷层 fresh needed（path 175 + command 175）**；§4.5 逐条审计的 **54 条**是「旧键口径下 248 条命令型冷 needed 经键语义修复后仍冷且 needed」的残留子集，不是与 350 冲突的另一个总数（干净口径下命令型冷 needed 共 175 条，其中还包含键修复后新暴露的冷节点）。
+
 在 §4.6 判定全 span 内容墓碑不成立后，只针对冷层 350 条「未过期且后续被需要」的节点建立**当前路径指针索引**：只保存指向当前文件状态的规范路径，不保存被遮蔽的旧输出，消费者仍须按指针重新读取/执行命令。路径唯一从 plan 前调用参数经 `lib/forget-timing.js`（`resourceKeysOfCall` / `commandPathsOf` / `canonicalPath` / `keyAliases`）抽取，预算常数取 `lib/memory.js`（`TOMBSTONE_REF_CAP=20`、`TOMBSTONE_REF_MAX_CHARS=400`）；只观测、不接门控、不改执行器。
 
 | 指标 | 实测 | 判读 |
@@ -232,10 +234,20 @@ node workbuddy/tools/g2-rereference.mjs \
 | 全局去重指针 / 字符数 | 658 条 / 37,020 字符（最长单条 194） | 对比对应冷层被遮蔽输出 1,125,655 字符，节省 96.7% |
 | 后续需求事件命中指针 | 1,829 / 1,859 = 98.4%；334 个节点命中 ≥1 次 | 占可覆盖节点 100%——因指针是原键别名子集，属**可服务性**而非独立预测力 |
 | 未覆盖 16 条形态 | python-module 8、git-status 4、glob-ls 2、network 1、dotfile 1 | 工作目录/命令级状态，非文件级资源 |
-| 绝对路径时间点存在率 | 154 / 333 = 46.2%（相对路径 171 条未判定） | 缺失集中在桌面与 WorkBuddy spaces 的临时/演进文件；使用时必须做存在性检查 |
+| 去重指针时间点存在率 | 绝对路径 155 / 333 = 46.5%；相对路径（按调用 `cwd` 解析）14 / 171 = 8.2%；合计 169 / 504 = 33.5%，未判定 0 条 | 相对路径补判后确认大头失效；绝对路径较前次 154/333 多 1 条，因 Git Bash `/tmp` 正确映射到本机 temp |
+| 节点级可用指针覆盖率 | **218 / 350 = 62.3%**（path 170/175、command 48/175；占可生成指针的 334 条为 65.3%） | 350 条中至少 1 条指针当前存在；这是「实际可用覆盖率」，非 key 覆盖率 95.4% |
 
-**判定**：当前路径指针索引与 20 条恢复指针预算兼容（cold-only 97/103 批达标 vs 全量键仅 7/103），字符成本仅为被遮蔽输出的 3.3%，可作为 §4.6 中「全 span 内容墓碑」否定后的低成本替代方向；但 (1) 它只解决「知道该看哪个当前文件」，不能省掉重读；(2) 16 条命令级状态无法覆盖；(3) 绝对路径在录制后约 53.8% 已不存在（时间点检查，非压缩时刻），故不得把指针视为保证有效的缓存。产物：`workbuddy/lib/g2-path-index.mjs`、`workbuddy/tools/g2-path-index-eval.mjs`、`workbuddy/results/wb-g2-path-index-20270101.{json,md}`。
+存在性按类型分解（全局去重指针 504 条，时间点 `2027-01-01`）：
+
+| 维度 | 分组（总数 / 存在率） |
+|---|---|
+| 指针形式 | absolute-drive 329 / 46.8%；absolute-posix 4 / 25.0%；relative 171 / 8.2% |
+| 路径类型 | tmp 3 / 100.0%；system 2 / 100.0%；desktop 320 / 37.2%；workbuddy-spaces 84 / 36.9%；workbuddy-app 90 / 15.6%；other-home 2 / 0.0%；other 3 / 0.0% |
+| 文件类型 | code 231 / 36.8%；documentation 104 / 45.2%；config 79 / 24.1%；evolving 34 / 5.9%；data-asset 42 / 19.0%；temporary 7 / 42.9%；other 7 / 71.4% |
+| 交叉口径 | 落在 transcript 实际 cwd 项目根内 441 / 26.3%；命令文本误抽的疑似噪声相对路径 4 / 0.0%，其余 500 / 33.8% |
+
+**判定（决策点，不再加观测）**：当前路径指针索引与 20 条恢复指针预算兼容（cold-only 97/103 批达标 vs 全量键仅 7/103），字符成本仅为被遮蔽输出的 3.3%；但 **样本量 ≥10 的所有路径类型与文件类型存在率均 <50%**（desktop 37.2%、workbuddy-spaces 36.9%、code 36.8%、documentation 45.2%、实际 cwd 项目根内 26.3%、相对路径 8.2%），不满足「项目内存在率 >70% 可作为 `contextForget` 后默认恢复提示」的门槛。因此**判定为观测性结论、不接入行为、不再投入指针索引算法优化**：缺失源于录制时刻与评估时刻之间的文件删除/改名/搬移，属磁盘状态问题而非索引算法问题；且指针只解决「知道看哪个当前文件」，不省重读、不恢复旧输出，不得包装为 tombstone 的替代方案。使用时必须先做存在性检查，时间点存在率应视作录制时刻下界（`cd` 串联命令可使记录 cwd 与 shell 实际 cwd 不一致）。产物：`workbuddy/lib/g2-path-index.mjs`、`workbuddy/lib/g2-path-validity.mjs`、`workbuddy/tools/g2-path-index-eval.mjs`、`workbuddy/results/wb-g2-path-index-20270101.{json,md}`。
 
 **结论边界**：这是独立于 DSH 的第二个宿主样本，支持「节点级 `lastReferencedSeq`/gap 具备预测力、`readCount` 单独不足、span 级判据失效」；但 `reread`/`research` 只是资源键字符串级下界，`error`/`correction` 是失败弱代理，不能据此断言「因遗忘导致任务失败」，且 WorkBuddy 自动压缩与方向层主动 forget 并非同一决策。阈值、规则、tombstone 与指针索引评估均仅观测，不接入门控、不改执行器行为。
 
-测试：`workbuddy/test/g2-rereference.test.mjs` 5 项、`g2-cold-rules.test.mjs` 3 项、`g2-tombstone.test.mjs` 4 组（过期判据与冷热结构、重引用事件与升级阈值、批次聚合、常量对齐 `lib/memory.js`）、`g2-path-index.test.mjs` 4 组（指针抽取与 cwd 解析、冷层索引构造与命中、预算对齐、跨批次聚合）；全部合成夹具，无真实会话内容，已加入 CI。
+测试：`workbuddy/test/g2-rereference.test.mjs` 5 项、`g2-cold-rules.test.mjs` 3 项、`g2-tombstone.test.mjs` 4 组（过期判据与冷热结构、重引用事件与升级阈值、批次聚合、常量对齐 `lib/memory.js`）、`g2-path-index.test.mjs` 5 组（指针抽取与 cwd 解析、冷层索引构造与命中、预算对齐、跨批次聚合、时间点存在性分类与 cwd 解析）；全部合成夹具，无真实会话内容，已加入 CI。

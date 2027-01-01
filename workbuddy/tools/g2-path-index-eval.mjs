@@ -17,6 +17,7 @@ import { parseTranscriptJsonl, buildEvents, extractCompactions, shortHash } from
 import { labelCompactionG2 } from '../lib/g2-rereference.mjs';
 import { tombstoneBatch } from '../lib/g2-tombstone.mjs';
 import { buildColdPointerIndex, aggregateColdPointerIndex, pointersByResultSeq, INDEX_KIND, POINTER_SEMANTICS, TOMBSTONE_REF_CAP, TOMBSTONE_REF_MAX_CHARS } from '../lib/g2-path-index.mjs';
+import { aggregateDiskValidity, LOCATION_CATEGORIES, FILE_TYPES, POINTER_FORMS } from '../lib/g2-path-validity.mjs';
 
 function parseArgs(argv) {
   const out = { quiet: false, disk: true };
@@ -59,17 +60,6 @@ function shapeOfUncovered(argsRaw) {
   return 'directory-other';
 }
 
-/** Coarse prefix category of a canonical pointer (no raw path emitted). */
-function prefixCategory(p) {
-  if (p.startsWith('/tmp/')) return 'posix-/tmp';
-  if (p.startsWith('/')) return 'posix-other';
-  if (p.startsWith('c:/users/administrator/desktop/')) return 'c:/desktop';
-  if (p.startsWith('c:/users/administrator/.workbuddy/')) return 'c:/.workbuddy';
-  if (p.startsWith('c:/users/administrator/workbuddy/')) return 'c:/workbuddy';
-  if (p.startsWith('c:/users/administrator/')) return 'c:/home-other';
-  return 'c:/other';
-}
-
 function main() {
   const args = parseArgs(process.argv.slice(2));
   const root = resolve(args.root || join(homedir(), '.workbuddy', 'projects'));
@@ -80,6 +70,7 @@ function main() {
   const files = walkJsonl(root);
   const indexes = [];
   const uncoveredShapes = {};
+  const pointerCwds = new Map();
   let scanned = 0;
   let withCompaction = 0;
   let badLinesTotal = 0;
@@ -133,6 +124,12 @@ function main() {
       });
       indexes.push(idx);
       for (const e of idx.entries) {
+        for (const p of e.pointers) {
+          const set = pointerCwds.get(p) ?? new Set();
+          const cwd = ptrByResultSeq.get(e.seq)?.cwd;
+          if (cwd) set.add(cwd);
+          pointerCwds.set(p, set);
+        }
         if (e.pointers.length) continue;
         const shape = shapeOfUncovered(argsByResultSeq.get(e.seq));
         uncoveredShapes[shape] = (uncoveredShapes[shape] ?? 0) + 1;
@@ -151,27 +148,24 @@ function main() {
     if (e.hits > 0) byOrigTool[k].recalled += 1;
   }
 
-  // Point-in-time disk validity of distinct pointers (aggregate only).
+  // Point-in-time disk validity of distinct pointers, with cwd-resolved
+  // relative pointers, decomposed by form / location / file type.
   const uniquePointers = new Set(indexes.flatMap((i) => i.pointerList));
-  let absCount = 0, relCount = 0, absExists = 0;
-  const extCounts = {};
-  const prefixAll = {}, prefixMissing = {};
+  let diskValidity = null;
   if (args.disk) {
-    for (const p of uniquePointers) {
-      const base = p.split('/').pop() ?? '';
-      const m = base.match(/\.([a-z0-9]{1,8})$/);
-      const ext = m ? `.${m[1]}` : '(none)';
-      extCounts[ext] = (extCounts[ext] ?? 0) + 1;
-      if (/^(?:[a-z]:\/|\/)/.test(p)) {
-        absCount += 1;
-        const cat = prefixCategory(p);
-        prefixAll[cat] = (prefixAll[cat] ?? 0) + 1;
-        let ok = false;
-        try { ok = existsSync(p); } catch { /* skip unreadable */ }
-        if (ok) absExists += 1;
-        else prefixMissing[cat] = (prefixMissing[cat] ?? 0) + 1;
-      } else relCount += 1;
-    }
+    const raw = aggregateDiskValidity({
+      pointerList: [...uniquePointers],
+      pointerCwds,
+      entries: allEntries,
+    });
+    const { _byPointer, ...publicDisk } = raw;
+    diskValidity = {
+      ...publicDisk,
+      usablePointerCoverage: raw.nodes.total ? raw.nodes.withExistingPointer / raw.nodes.total : 0,
+      usablePointerCoverageOfCovered: raw.nodes.withPointer
+        ? raw.nodes.withExistingPointer / raw.nodes.withPointer : 0,
+      caveat: 'Point-in-time local filesystem check on canonical normalized paths. Relative pointers are resolved against every cwd recorded on the cold entries that emitted them; Git Bash /tmp paths are mapped to the host temp dir. Deletion or rename after the transcript was recorded yields a false negative, and cd-chained shell commands can make the recorded cwd differ from the effective shell cwd, so existence is a lower bound at recording time, not a compression-time measurement.',
+    };
   }
 
   const batchSummary = indexes.map((i) => ({
@@ -211,17 +205,7 @@ function main() {
     aggregate: agg,
     byOrigTool,
     uncoveredShapes,
-    diskValidity: args.disk ? {
-      pointInTime: new Date().toISOString(),
-      distinctPointers: uniquePointers.size,
-      absolute: absCount,
-      absoluteExisting: absExists,
-      relative: relCount,
-      topExtensions: Object.entries(extCounts).sort((a, b) => b[1] - a[1]).slice(0, 12),
-      prefixAll,
-      prefixMissing,
-      caveat: 'Point-in-time local filesystem check on canonical normalized paths; relative pointers depend on call cwd and are not checked; deletion or rename after the transcript was recorded yields a false negative.',
-    } : null,
+    diskValidity,
     batchSummary,
   };
 
@@ -282,21 +266,57 @@ function main() {
       `未覆盖的 ${num(agg.nodesWithoutPointer)} 条按命令形态：${Object.entries(uncoveredShapes).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join('、')}。`,
       '',
       ...(report.diskValidity ? [
-        '## 4. 当前磁盘有效性（时间点抽检，聚合统计）',
+        '## 4. 当前磁盘有效性（时间点检查，按类型分解）',
         '',
-        `在 ${report.diskValidity.pointInTime.slice(0, 10)} 对全局去重指针 ${num(report.diskValidity.distinctPointers)} 条做本地文件系统检查：绝对路径 ${num(report.diskValidity.absolute)}，其中存在 ${num(report.diskValidity.absoluteExisting)}（${pct(report.diskValidity.absoluteExisting / (report.diskValidity.absolute || 1))}）；相对路径 ${num(report.diskValidity.relative)}（依赖调用 cwd，未判定）。`,
-        '',
-        `绝对路径按前缀分布（总数 / 缺失）：${Object.entries(report.diskValidity.prefixAll).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v} / ${report.diskValidity.prefixMissing[k] ?? 0}`).join('、')}。缺失集中在桌面工作目录与 WorkBuddy spaces 下的临时/演进文件，说明指针在录制后被删除或改名，使用时应做存在性检查而非假定有效。`,
-        '',
-        `扩展名分布（前 12）：${report.diskValidity.topExtensions.map(([k, v]) => `${k} ${v}`).join('、')}。`,
-        '',
-        '这是时间点检查，不是压缩时刻检查；文件在录制后被删除或改名会产生假阴性，不能据此断言压缩当时指针失效。',
-        '',
+        (() => {
+          const d = report.diskValidity;
+          const rows = (cats, obj) => cats
+            .filter((k) => obj[k])
+            .map((k) => `| ${k} | ${num(obj[k].total)} | ${num(obj[k].exists)} | ${pct(obj[k].exists / obj[k].total)} |`)
+            .join('\n');
+          return [
+            `在 ${d.pointInTime.slice(0, 10)} 对全局去重指针 ${num(d.distinctPointers)} 条逐个做本地文件系统存在性检查（相对路径用该指针对应冷节点的调用 \`cwd\` 解析，未判定 ${num(d.undetermined)} 条）：绝对路径 ${num(d.absolute)} 中存在 ${num(d.absoluteExisting)}（${pct(d.absoluteExisting / (d.absolute || 1))}），相对路径 ${num(d.relative)} 中存在 ${num(d.relativeExisting)}（${pct(d.relativeExisting / (d.relative || 1))}），全部已判定指针存在率 ${num(d.determinateExisting)} / ${num(d.determinate)} = ${pct(d.determinateExisting / (d.determinate || 1))}。`,
+            '',
+            '**节点级可用指针覆盖率**（350 条冷层 fresh needed 中至少有 1 条指针当前存在）：'
+              + `${num(d.nodes.withExistingPointer)} / ${num(d.nodes.total)} = ${pct(d.usablePointerCoverage)}`
+              + `（占可生成指针节点 ${num(d.nodes.withPointer)} 条的 ${pct(d.usablePointerCoverageOfCovered)}）。`
+              + `按类型：path ${num(d.nodes.byKind.path?.usable ?? 0)}/${num(d.nodes.byKind.path?.total ?? 0)}，`
+              + `command ${num(d.nodes.byKind.command?.usable ?? 0)}/${num(d.nodes.byKind.command?.total ?? 0)}。`,
+            '',
+            '按指针形式：',
+            '',
+            '| 形式 | 总数 | 存在 | 存在率 |',
+            '|---|---:|---:|---:|',
+            rows(POINTER_FORMS, d.form),
+            '',
+            '按路径类型（相对路径按解析后的落点归类）：',
+            '',
+            '| 路径类型 | 总数 | 存在 | 存在率 |',
+            '|---|---:|---:|---:|',
+            rows(LOCATION_CATEGORIES, d.location),
+            '',
+            '按文件类型：',
+            '',
+            '| 文件类型 | 总数 | 存在 | 存在率 |',
+            '|---|---:|---:|---:|',
+            rows(FILE_TYPES, d.fileType),
+            '',
+            `交叉口径：落在 transcript 中实际出现过的项目根（cwd 根）内的指针 ${num(d.withinObservedProjectRoot.exists)} / ${num(d.withinObservedProjectRoot.total)} = ${pct(d.withinObservedProjectRoot.exists / (d.withinObservedProjectRoot.total || 1))}；`
+              + `由命令文本代码/分隔符误抽出的疑似噪声相对路径 ${num(d.extractionNoise.noise.exists)} / ${num(d.extractionNoise.noise.total)}，`
+              + `其余正常指针 ${num(d.extractionNoise.normal.exists)} / ${num(d.extractionNoise.normal.total)} = ${pct(d.extractionNoise.normal.exists / (d.extractionNoise.normal.total || 1))}。`,
+            '',
+            '这是时间点检查，不是压缩时刻检查；文件在录制后被删除或改名会产生假阴性，且 `cd` 串联命令会使记录的 cwd 与 shell 实际工作目录不同，因此上述存在率应视为录制时刻的下界，不能据此断言压缩当时指针失效。',
+            '',
+          ].join('\n');
+        })(),
       ] : []),
       '## 5. 判定与边界',
       '',
       `- **冷层路径指针索引与 20 条恢复指针预算兼容**：${num(agg.batchesWithinRefCap)} / ${num(agg.batches)} 个批次的冷层去重指针 ≤${agg.refCap} 条，${num(agg.batchesWithinMaxChars)} / ${num(agg.batches)} 个批次单条 ≤${agg.refMaxChars} 字符；而 tombstone 评估中全量键 p50=65、needed 键 p50=35，20 条装不下。这解释了为什么指针索引应只作用于冷层，而非全 span 内容墓碑。`,
       `- **覆盖缺口明确**：${num(agg.nodesWithoutPointer)} 条冷层 fresh needed 没有可绑定路径（${Object.entries(uncoveredShapes).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join('、')}），主要是工作目录/命令级状态而非文件级资源；路径指针索引无法覆盖，需要不同恢复手段或接受不可恢复。`,
+      ...(report.diskValidity ? [
+        `- **存在性决定形态**：${num(report.diskValidity.nodes.withExistingPointer)} / ${num(report.diskValidity.nodes.total)} = ${pct(report.diskValidity.usablePointerCoverage)} 的冷层节点当前有至少一条存在指针；虽与预算兼容，但低于「默认恢复提示」所需的稳定性，当前只作观测性结论、不接入行为，使用时必须先做存在性检查。`,
+      ] : []),
       `- **过期判据边界**：只把 \`Edit\`/\`Write\` 视为改写；shell 改写（\`sed -i\`、重定向、脚本内部写文件）未计入，因此「冷层未过期」是结构性上界；复合命令键按任一路径改写即判过期，偏保守。`,
       '- **不是行为变更**：本索引为离线影子评估，未写入执行器、未接入门控、未消耗任何模型或 DSH token；`needed` 仍是资源键字符串级下界，`error`/`correction` 仅为失败弱代理。',
       '',
