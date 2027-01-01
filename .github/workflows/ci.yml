@@ -42,6 +42,7 @@ jobs:
         run: |
           node test/g2-dsh-rereference.test.mjs
           node test/g2-gap-only-split.test.mjs
+          node test/g2-gap-only-c2b.test.mjs
       - name: WorkBuddy port tests (transcript adapter + hooks + G2)
         run: |
           node workbuddy/test/adapter.test.mjs

@@ -1,0 +1,3715 @@
+{
+  "schema": "wb-g2-gap-only-c2b-rerun/1",
+  "generatedAt": "2027-01-01T10:57:50.139Z",
+  "status": "POST-HOC DIAGNOSTIC — C2b re-run under D2 node-level split granularity; original pre-registered STOP unchanged",
+  "source": {
+    "runDir": "C:\\Users\\Administrator\\Desktop\\dsh-direction-layer\\experiments\\ab\\results\\raw",
+    "validRuns": 88,
+    "analyzedRuns": 38,
+    "skippedRuns": 0,
+    "forgets": 81,
+    "modelCalls": 0,
+    "dshTokens": 0
+  },
+  "criterion": {
+    "name": "C2b",
+    "threshold": 0.5,
+    "formula": "extraContextChars / fullReleaseChars <= 0.50",
+    "sensitivityViews": [
+      "tokenProxySacrifice = sum(ceil(extra/4)) / sum(ceil(fullRelease/4))",
+      "netBenefitSacrifice = 1 - (actualRelease - actualRewrite) / (fullRelease - fullRewrite)"
+    ],
+    "factor": 2
+  },
+  "modes": {
+    "D0": "whole-reject (pre-registered): residual gate failure rejects the whole batch",
+    "D1": "degrade-node (diagnostic): drop low-efficiency evictable nodes until residual gate passes",
+    "D2": "execute-split (diagnostic): execute gap<=16 node split on every batch; amortizationGate measured but NOT blocking"
+  },
+  "overall": {
+    "D0": {
+      "batches": 81,
+      "appliedBatches": 63,
+      "rejectedBatches": 18,
+      "gateViolationBatches": 0,
+      "fullReleaseChars": 12108824,
+      "fullRewriteChars": 1804201,
+      "extraContextChars": 2833635,
+      "extraProtectedChars": 334447,
+      "extraTombstoneChars": 231466,
+      "extraFallbackChars": 2267722,
+      "actualReleaseChars": 9275189,
+      "releaseLostChars": 2833635,
+      "actualRewriteChars": 1461812,
+      "rewriteDeltaChars": -342389,
+      "fullNetBenefitChars": 10304623,
+      "actualNetBenefitChars": 7813377,
+      "netBenefitSacrifice": 0.24176003333649376,
+      "releaseSacrifice": 0.23401405454402507,
+      "tokenProxySacrifice": 0.23402297210294404,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 81,
+        "min": 0,
+        "p50": 0.0708955223880597,
+        "p75": 0.1636313649693415,
+        "p90": 1,
+        "max": 1,
+        "overMax": 18,
+        "over10": 29
+      },
+      "pass": true
+    },
+    "D1": {
+      "batches": 81,
+      "appliedBatches": 64,
+      "rejectedBatches": 17,
+      "gateViolationBatches": 0,
+      "fullReleaseChars": 12108824,
+      "fullRewriteChars": 1804201,
+      "extraContextChars": 2701263,
+      "extraProtectedChars": 338202,
+      "extraTombstoneChars": 232614,
+      "extraFallbackChars": 2124737,
+      "actualReleaseChars": 9407561,
+      "releaseLostChars": 2701263,
+      "actualRewriteChars": 1527577,
+      "rewriteDeltaChars": -276624,
+      "fullNetBenefitChars": 10304623,
+      "actualNetBenefitChars": 7879984,
+      "netBenefitSacrifice": 0.23529623548576206,
+      "releaseSacrifice": 0.22308219196182882,
+      "tokenProxySacrifice": 0.22309122146696805,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 81,
+        "min": 0,
+        "p50": 0.0708955223880597,
+        "p75": 0.1433041381875072,
+        "p90": 1,
+        "max": 1,
+        "overMax": 17,
+        "over10": 28
+      },
+      "pass": true
+    },
+    "D2": {
+      "batches": 81,
+      "appliedBatches": 81,
+      "rejectedBatches": 0,
+      "gateViolationBatches": 18,
+      "fullReleaseChars": 12108824,
+      "fullRewriteChars": 1804201,
+      "extraContextChars": 1028361,
+      "extraProtectedChars": 701501,
+      "extraTombstoneChars": 326860,
+      "extraFallbackChars": 0,
+      "actualReleaseChars": 11080463,
+      "releaseLostChars": 1028361,
+      "actualRewriteChars": 2832562,
+      "rewriteDeltaChars": 1028361,
+      "fullNetBenefitChars": 10304623,
+      "actualNetBenefitChars": 8247901,
+      "netBenefitSacrifice": 0.19959216363373988,
+      "releaseSacrifice": 0.0849265791624356,
+      "tokenProxySacrifice": 0.08493652792959389,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 81,
+        "min": 0,
+        "p50": 0.06274484721533763,
+        "p75": 0.0961781010764673,
+        "p90": 0.18462804285132517,
+        "max": 0.5654810563720992,
+        "overMax": 4,
+        "over10": 18
+      },
+      "pass": true
+    }
+  },
+  "holdout": {
+    "D0": {
+      "batches": 25,
+      "appliedBatches": 18,
+      "rejectedBatches": 7,
+      "gateViolationBatches": 0,
+      "fullReleaseChars": 3866461,
+      "fullRewriteChars": 633626,
+      "extraContextChars": 1094709,
+      "extraProtectedChars": 127234,
+      "extraTombstoneChars": 80196,
+      "extraFallbackChars": 887279,
+      "actualReleaseChars": 2771752,
+      "releaseLostChars": 1094709,
+      "actualRewriteChars": 433674,
+      "rewriteDeltaChars": -199952,
+      "fullNetBenefitChars": 3232835,
+      "actualNetBenefitChars": 2338078,
+      "netBenefitSacrifice": 0.2767716261423797,
+      "releaseSacrifice": 0.2831294561098638,
+      "tokenProxySacrifice": 0.2831380143675307,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 25,
+        "min": 0.013773034283777416,
+        "p50": 0.08417216923453168,
+        "p75": 1,
+        "p90": 1,
+        "max": 1,
+        "overMax": 7,
+        "over10": 12
+      },
+      "pass": true
+    },
+    "D1": {
+      "batches": 25,
+      "appliedBatches": 18,
+      "rejectedBatches": 7,
+      "gateViolationBatches": 0,
+      "fullReleaseChars": 3866461,
+      "fullRewriteChars": 633626,
+      "extraContextChars": 1094709,
+      "extraProtectedChars": 127234,
+      "extraTombstoneChars": 80196,
+      "extraFallbackChars": 887279,
+      "actualReleaseChars": 2771752,
+      "releaseLostChars": 1094709,
+      "actualRewriteChars": 433674,
+      "rewriteDeltaChars": -199952,
+      "fullNetBenefitChars": 3232835,
+      "actualNetBenefitChars": 2338078,
+      "netBenefitSacrifice": 0.2767716261423797,
+      "releaseSacrifice": 0.2831294561098638,
+      "tokenProxySacrifice": 0.2831380143675307,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 25,
+        "min": 0.013773034283777416,
+        "p50": 0.08417216923453168,
+        "p75": 1,
+        "p90": 1,
+        "max": 1,
+        "overMax": 7,
+        "over10": 12
+      },
+      "pass": true
+    },
+    "D2": {
+      "batches": 25,
+      "appliedBatches": 25,
+      "rejectedBatches": 0,
+      "gateViolationBatches": 7,
+      "fullReleaseChars": 3866461,
+      "fullRewriteChars": 633626,
+      "extraContextChars": 263087,
+      "extraProtectedChars": 157548,
+      "extraTombstoneChars": 105539,
+      "extraFallbackChars": 0,
+      "actualReleaseChars": 3603374,
+      "releaseLostChars": 263087,
+      "actualRewriteChars": 896713,
+      "rewriteDeltaChars": 263087,
+      "fullNetBenefitChars": 3232835,
+      "actualNetBenefitChars": 2706661,
+      "netBenefitSacrifice": 0.16275931187332482,
+      "releaseSacrifice": 0.06804336058219648,
+      "tokenProxySacrifice": 0.06805438309001224,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 25,
+        "min": 0.013773034283777416,
+        "p50": 0.0660000654600203,
+        "p75": 0.08417216923453168,
+        "p90": 0.1308353634861465,
+        "max": 0.1939598652215048,
+        "overMax": 0,
+        "over10": 5
+      },
+      "pass": true
+    }
+  },
+  "check": {
+    "c2bOverall": true,
+    "c2bHoldout": true,
+    "identityExact": true,
+    "c2aFromPriorReplayStillFail": true,
+    "gateCompliant": false
+  },
+  "byGroupD2": {
+    "train": {
+      "batches": 56,
+      "appliedBatches": 56,
+      "rejectedBatches": 0,
+      "gateViolationBatches": 11,
+      "fullReleaseChars": 8242363,
+      "fullRewriteChars": 1170575,
+      "extraContextChars": 765274,
+      "extraProtectedChars": 543953,
+      "extraTombstoneChars": 221321,
+      "extraFallbackChars": 0,
+      "actualReleaseChars": 7477089,
+      "releaseLostChars": 765274,
+      "actualRewriteChars": 1935849,
+      "rewriteDeltaChars": 765274,
+      "fullNetBenefitChars": 7071788,
+      "actualNetBenefitChars": 5541240,
+      "netBenefitSacrifice": 0.2164301305412436,
+      "releaseSacrifice": 0.09284643250970626,
+      "tokenProxySacrifice": 0.09285586376481174,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 56,
+        "min": 0,
+        "p50": 0.06126826522331642,
+        "p75": 0.09725105558190027,
+        "p90": 0.21206222877382397,
+        "max": 0.5654810563720992,
+        "overMax": 4,
+        "over10": 13
+      },
+      "pass": true
+    },
+    "holdout": {
+      "batches": 25,
+      "appliedBatches": 25,
+      "rejectedBatches": 0,
+      "gateViolationBatches": 7,
+      "fullReleaseChars": 3866461,
+      "fullRewriteChars": 633626,
+      "extraContextChars": 263087,
+      "extraProtectedChars": 157548,
+      "extraTombstoneChars": 105539,
+      "extraFallbackChars": 0,
+      "actualReleaseChars": 3603374,
+      "releaseLostChars": 263087,
+      "actualRewriteChars": 896713,
+      "rewriteDeltaChars": 263087,
+      "fullNetBenefitChars": 3232835,
+      "actualNetBenefitChars": 2706661,
+      "netBenefitSacrifice": 0.16275931187332482,
+      "releaseSacrifice": 0.06804336058219648,
+      "tokenProxySacrifice": 0.06805438309001224,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 25,
+        "min": 0.013773034283777416,
+        "p50": 0.0660000654600203,
+        "p75": 0.08417216923453168,
+        "p90": 0.1308353634861465,
+        "max": 0.1939598652215048,
+        "overMax": 0,
+        "over10": 5
+      },
+      "pass": true
+    },
+    "F": {
+      "batches": 43,
+      "appliedBatches": 43,
+      "rejectedBatches": 0,
+      "gateViolationBatches": 5,
+      "fullReleaseChars": 7088000,
+      "fullRewriteChars": 847450,
+      "extraContextChars": 422526,
+      "extraProtectedChars": 267960,
+      "extraTombstoneChars": 154566,
+      "extraFallbackChars": 0,
+      "actualReleaseChars": 6665474,
+      "releaseLostChars": 422526,
+      "actualRewriteChars": 1269976,
+      "rewriteDeltaChars": 422526,
+      "fullNetBenefitChars": 6240550,
+      "actualNetBenefitChars": 5395498,
+      "netBenefitSacrifice": 0.13541306455360502,
+      "releaseSacrifice": 0.05961145598194131,
+      "tokenProxySacrifice": 0.05962075984598342,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 43,
+        "min": 0.011327728920958686,
+        "p50": 0.046297121468674804,
+        "p75": 0.07646108160972262,
+        "p90": 0.1101663585358555,
+        "max": 0.5297205253891235,
+        "overMax": 1,
+        "over10": 7
+      },
+      "pass": true
+    },
+    "PF": {
+      "batches": 38,
+      "appliedBatches": 38,
+      "rejectedBatches": 0,
+      "gateViolationBatches": 13,
+      "fullReleaseChars": 5020824,
+      "fullRewriteChars": 956751,
+      "extraContextChars": 605835,
+      "extraProtectedChars": 433541,
+      "extraTombstoneChars": 172294,
+      "extraFallbackChars": 0,
+      "actualReleaseChars": 4414989,
+      "releaseLostChars": 605835,
+      "actualRewriteChars": 1562586,
+      "rewriteDeltaChars": 605835,
+      "fullNetBenefitChars": 4064073,
+      "actualNetBenefitChars": 2852403,
+      "netBenefitSacrifice": 0.298141790268039,
+      "releaseSacrifice": 0.12066445667085722,
+      "tokenProxySacrifice": 0.12067526011376492,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 38,
+        "min": 0,
+        "p50": 0.0709535185700621,
+        "p75": 0.10208823007191034,
+        "p90": 0.2907407948481751,
+        "max": 0.5654810563720992,
+        "overMax": 3,
+        "over10": 11
+      },
+      "pass": true
+    },
+    "120k": {
+      "batches": 73,
+      "appliedBatches": 73,
+      "rejectedBatches": 0,
+      "gateViolationBatches": 18,
+      "fullReleaseChars": 10009591,
+      "fullRewriteChars": 1721060,
+      "extraContextChars": 963080,
+      "extraProtectedChars": 664906,
+      "extraTombstoneChars": 298174,
+      "extraFallbackChars": 0,
+      "actualReleaseChars": 9046511,
+      "releaseLostChars": 963080,
+      "actualRewriteChars": 2684140,
+      "rewriteDeltaChars": 963080,
+      "fullNetBenefitChars": 8288531,
+      "actualNetBenefitChars": 6362371,
+      "netBenefitSacrifice": 0.23238858610771918,
+      "releaseSacrifice": 0.09621571950342427,
+      "tokenProxySacrifice": 0.0962262220740993,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 73,
+        "min": 0,
+        "p50": 0.0660000654600203,
+        "p75": 0.09807242117846292,
+        "p90": 0.19160876876029426,
+        "max": 0.5654810563720992,
+        "overMax": 4,
+        "over10": 18
+      },
+      "pass": true
+    },
+    "200k": {
+      "batches": 8,
+      "appliedBatches": 8,
+      "rejectedBatches": 0,
+      "gateViolationBatches": 0,
+      "fullReleaseChars": 2099233,
+      "fullRewriteChars": 83141,
+      "extraContextChars": 65281,
+      "extraProtectedChars": 36595,
+      "extraTombstoneChars": 28686,
+      "extraFallbackChars": 0,
+      "actualReleaseChars": 2033952,
+      "releaseLostChars": 65281,
+      "actualRewriteChars": 148422,
+      "rewriteDeltaChars": 65281,
+      "fullNetBenefitChars": 2016092,
+      "actualNetBenefitChars": 1885530,
+      "netBenefitSacrifice": 0.06475994151060571,
+      "releaseSacrifice": 0.03109754848556592,
+      "tokenProxySacrifice": 0.031104530964480546,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 8,
+        "min": 0.011327728920958686,
+        "p50": 0.024143711095019112,
+        "p75": 0.04470729350108142,
+        "p90": 0.05765963579843186,
+        "max": 0.08417216923453168,
+        "overMax": 0,
+        "over10": 0
+      },
+      "pass": true
+    },
+    "gateCompliant63": {
+      "batches": 63,
+      "appliedBatches": 63,
+      "rejectedBatches": 0,
+      "gateViolationBatches": 0,
+      "fullReleaseChars": 9841102,
+      "fullRewriteChars": 895899,
+      "extraContextChars": 565913,
+      "extraProtectedChars": 334447,
+      "extraTombstoneChars": 231466,
+      "extraFallbackChars": 0,
+      "actualReleaseChars": 9275189,
+      "releaseLostChars": 565913,
+      "actualRewriteChars": 1461812,
+      "rewriteDeltaChars": 565913,
+      "fullNetBenefitChars": 8945203,
+      "actualNetBenefitChars": 7813377,
+      "netBenefitSacrifice": 0.1265288222078359,
+      "releaseSacrifice": 0.057505043642470124,
+      "tokenProxySacrifice": 0.05751536703465717,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 63,
+        "min": 0,
+        "p50": 0.05850309806342456,
+        "p75": 0.08402810198164122,
+        "p90": 0.1101663585358555,
+        "max": 0.1939598652215048,
+        "overMax": 0,
+        "over10": 11
+      },
+      "pass": true
+    },
+    "gateViolating18": {
+      "batches": 18,
+      "appliedBatches": 18,
+      "rejectedBatches": 0,
+      "gateViolationBatches": 18,
+      "fullReleaseChars": 2267722,
+      "fullRewriteChars": 908302,
+      "extraContextChars": 462448,
+      "extraProtectedChars": 367054,
+      "extraTombstoneChars": 95394,
+      "extraFallbackChars": 0,
+      "actualReleaseChars": 1805274,
+      "releaseLostChars": 462448,
+      "actualRewriteChars": 1370750,
+      "rewriteDeltaChars": 462448,
+      "fullNetBenefitChars": 1359420,
+      "actualNetBenefitChars": 434524,
+      "netBenefitSacrifice": 0.6803607420811817,
+      "releaseSacrifice": 0.20392623081665212,
+      "tokenProxySacrifice": 0.20393411625257082,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 18,
+        "min": 0.03099488143060775,
+        "p50": 0.07560536944783186,
+        "p75": 0.38069622615526866,
+        "p90": 0.5568828504464175,
+        "max": 0.5654810563720992,
+        "overMax": 4,
+        "over10": 7
+      },
+      "pass": true
+    }
+  },
+  "failing18": {
+    "count": 18,
+    "D0": {
+      "batches": 18,
+      "appliedBatches": 0,
+      "rejectedBatches": 18,
+      "gateViolationBatches": 0,
+      "fullReleaseChars": 2267722,
+      "fullRewriteChars": 908302,
+      "extraContextChars": 2267722,
+      "extraProtectedChars": 0,
+      "extraTombstoneChars": 0,
+      "extraFallbackChars": 2267722,
+      "actualReleaseChars": 0,
+      "releaseLostChars": 2267722,
+      "actualRewriteChars": 0,
+      "rewriteDeltaChars": -908302,
+      "fullNetBenefitChars": 1359420,
+      "actualNetBenefitChars": 0,
+      "netBenefitSacrifice": 1,
+      "releaseSacrifice": 1,
+      "tokenProxySacrifice": 1,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 18,
+        "min": 1,
+        "p50": 1,
+        "p75": 1,
+        "p90": 1,
+        "max": 1,
+        "overMax": 18,
+        "over10": 18
+      },
+      "pass": false
+    },
+    "D2": {
+      "batches": 18,
+      "appliedBatches": 18,
+      "rejectedBatches": 0,
+      "gateViolationBatches": 18,
+      "fullReleaseChars": 2267722,
+      "fullRewriteChars": 908302,
+      "extraContextChars": 462448,
+      "extraProtectedChars": 367054,
+      "extraTombstoneChars": 95394,
+      "extraFallbackChars": 0,
+      "actualReleaseChars": 1805274,
+      "releaseLostChars": 462448,
+      "actualRewriteChars": 1370750,
+      "rewriteDeltaChars": 462448,
+      "fullNetBenefitChars": 1359420,
+      "actualNetBenefitChars": 434524,
+      "netBenefitSacrifice": 0.6803607420811817,
+      "releaseSacrifice": 0.20392623081665212,
+      "tokenProxySacrifice": 0.20393411625257082,
+      "identityMismatchBatches": 0,
+      "identityMaxDiff": 0,
+      "perBatch": {
+        "n": 18,
+        "min": 0.03099488143060775,
+        "p50": 0.07560536944783186,
+        "p75": 0.38069622615526866,
+        "p90": 0.5568828504464175,
+        "max": 0.5654810563720992,
+        "overMax": 4,
+        "over10": 7
+      },
+      "pass": true
+    }
+  },
+  "perBatchOverMax": [
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-PF-02",
+      "task": "T-007",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 9,
+      "extraContextChars": 67791,
+      "fullReleaseChars": 119882,
+      "releaseSacrifice": 0.5654810563720992,
+      "gateViolation": true
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-PF-01",
+      "task": "T-004",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 8,
+      "extraContextChars": 68260,
+      "fullReleaseChars": 121092,
+      "releaseSacrifice": 0.5637036302976249,
+      "gateViolation": true
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-PF-01",
+      "task": "T-003",
+      "arm": "PF",
+      "split": "train",
+      "auditSeq": 8,
+      "extraContextChars": 67726,
+      "fullReleaseChars": 122258,
+      "releaseSacrifice": 0.5539596590816143,
+      "gateViolation": true
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-F-01",
+      "task": "T-008",
+      "arm": "F",
+      "split": "train",
+      "auditSeq": 6,
+      "extraContextChars": 64084,
+      "fullReleaseChars": 120977,
+      "releaseSacrifice": 0.5297205253891235,
+      "gateViolation": true
+    }
+  ],
+  "perBatch": [
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-F-01",
+      "task": "T-002",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 5,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 2894,
+        "fullReleaseChars": 164042,
+        "splitReleaseChars": 161148,
+        "releaseSacrifice": 0.01764182343546165,
+        "identity": {
+          "actualReleaseChars": 161148,
+          "actualRewriteChars": 9619,
+          "releaseLostChars": 2894,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 2894,
+        "fullReleaseChars": 164042,
+        "splitReleaseChars": 161148,
+        "releaseSacrifice": 0.01764182343546165,
+        "identity": {
+          "actualReleaseChars": 161148,
+          "actualRewriteChars": 9619,
+          "releaseLostChars": 2894,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-F-01",
+      "task": "T-002",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 8,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 9485,
+        "fullReleaseChars": 130744,
+        "splitReleaseChars": 121259,
+        "releaseSacrifice": 0.07254635011931714,
+        "identity": {
+          "actualReleaseChars": 121259,
+          "actualRewriteChars": 18764,
+          "releaseLostChars": 9485,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 9485,
+        "fullReleaseChars": 130744,
+        "splitReleaseChars": 121259,
+        "releaseSacrifice": 0.07254635011931714,
+        "identity": {
+          "actualReleaseChars": 121259,
+          "actualRewriteChars": 18764,
+          "releaseLostChars": 9485,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-F-02",
+      "task": "T-002",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 6,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 3309,
+        "fullReleaseChars": 124060,
+        "splitReleaseChars": 120751,
+        "releaseSacrifice": 0.02667257778494277,
+        "identity": {
+          "actualReleaseChars": 120751,
+          "actualRewriteChars": 57827,
+          "releaseLostChars": 3309,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 3309,
+        "fullReleaseChars": 124060,
+        "splitReleaseChars": 120751,
+        "releaseSacrifice": 0.02667257778494277,
+        "identity": {
+          "actualReleaseChars": 120751,
+          "actualRewriteChars": 57827,
+          "releaseLostChars": 3309,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-F-02",
+      "task": "T-002",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 9,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 129123,
+        "fullReleaseChars": 129123,
+        "splitReleaseChars": 123413,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 129123,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 5710,
+        "fullReleaseChars": 129123,
+        "splitReleaseChars": 123413,
+        "releaseSacrifice": 0.0442214012995361,
+        "identity": {
+          "actualReleaseChars": 123413,
+          "actualRewriteChars": 65749,
+          "releaseLostChars": 5710,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-PF-01",
+      "task": "T-002",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 9,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 8664,
+        "fullReleaseChars": 122208,
+        "splitReleaseChars": 113544,
+        "releaseSacrifice": 0.0708955223880597,
+        "identity": {
+          "actualReleaseChars": 113544,
+          "actualRewriteChars": 19049,
+          "releaseLostChars": 8664,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 8664,
+        "fullReleaseChars": 122208,
+        "splitReleaseChars": 113544,
+        "releaseSacrifice": 0.0708955223880597,
+        "identity": {
+          "actualReleaseChars": 113544,
+          "actualRewriteChars": 19049,
+          "releaseLostChars": 8664,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-PF-02",
+      "task": "T-002",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 11,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 8729,
+        "fullReleaseChars": 125313,
+        "splitReleaseChars": 116584,
+        "releaseSacrifice": 0.06965757742612498,
+        "identity": {
+          "actualReleaseChars": 116584,
+          "actualRewriteChars": 16367,
+          "releaseLostChars": 8729,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 8729,
+        "fullReleaseChars": 125313,
+        "splitReleaseChars": 116584,
+        "releaseSacrifice": 0.06965757742612498,
+        "identity": {
+          "actualReleaseChars": 116584,
+          "actualRewriteChars": 16367,
+          "releaseLostChars": 8729,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-PF-02",
+      "task": "T-002",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 19,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 11814,
+        "fullReleaseChars": 120462,
+        "splitReleaseChars": 108648,
+        "releaseSacrifice": 0.09807242117846292,
+        "identity": {
+          "actualReleaseChars": 108648,
+          "actualRewriteChars": 18007,
+          "releaseLostChars": 11814,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 11814,
+        "fullReleaseChars": 120462,
+        "splitReleaseChars": 108648,
+        "releaseSacrifice": 0.09807242117846292,
+        "identity": {
+          "actualReleaseChars": 108648,
+          "actualRewriteChars": 18007,
+          "releaseLostChars": 11814,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-F-01",
+      "task": "T-003",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 7,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4213,
+        "fullReleaseChars": 149857,
+        "splitReleaseChars": 145644,
+        "releaseSacrifice": 0.028113468172991585,
+        "identity": {
+          "actualReleaseChars": 145644,
+          "actualRewriteChars": 11528,
+          "releaseLostChars": 4213,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4213,
+        "fullReleaseChars": 149857,
+        "splitReleaseChars": 145644,
+        "releaseSacrifice": 0.028113468172991585,
+        "identity": {
+          "actualReleaseChars": 145644,
+          "actualRewriteChars": 11528,
+          "releaseLostChars": 4213,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-F-01",
+      "task": "T-003",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 12,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 11646,
+        "fullReleaseChars": 120090,
+        "splitReleaseChars": 108444,
+        "releaseSacrifice": 0.09697726704971271,
+        "identity": {
+          "actualReleaseChars": 108444,
+          "actualRewriteChars": 31155,
+          "releaseLostChars": 11646,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 11646,
+        "fullReleaseChars": 120090,
+        "splitReleaseChars": 108444,
+        "releaseSacrifice": 0.09697726704971271,
+        "identity": {
+          "actualReleaseChars": 108444,
+          "actualRewriteChars": 31155,
+          "releaseLostChars": 11646,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-PF-01",
+      "task": "T-003",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 8,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 122258,
+        "fullReleaseChars": 122258,
+        "splitReleaseChars": 54532,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 122258,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 67726,
+        "fullReleaseChars": 122258,
+        "splitReleaseChars": 54532,
+        "releaseSacrifice": 0.5539596590816143,
+        "identity": {
+          "actualReleaseChars": 54532,
+          "actualRewriteChars": 77756,
+          "releaseLostChars": 67726,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-PF-02",
+      "task": "T-003",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 11,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 22215,
+        "fullReleaseChars": 120323,
+        "splitReleaseChars": 98108,
+        "releaseSacrifice": 0.18462804285132517,
+        "identity": {
+          "actualReleaseChars": 98108,
+          "actualRewriteChars": 32189,
+          "releaseLostChars": 22215,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 22215,
+        "fullReleaseChars": 120323,
+        "splitReleaseChars": 98108,
+        "releaseSacrifice": 0.18462804285132517,
+        "identity": {
+          "actualReleaseChars": 98108,
+          "actualRewriteChars": 32189,
+          "releaseLostChars": 22215,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-PF-02",
+      "task": "T-003",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 20,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 12325,
+        "fullReleaseChars": 121423,
+        "splitReleaseChars": 109098,
+        "releaseSacrifice": 0.10150465727251015,
+        "identity": {
+          "actualReleaseChars": 109098,
+          "actualRewriteChars": 22409,
+          "releaseLostChars": 12325,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 12325,
+        "fullReleaseChars": 121423,
+        "splitReleaseChars": 109098,
+        "releaseSacrifice": 0.10150465727251015,
+        "identity": {
+          "actualReleaseChars": 109098,
+          "actualRewriteChars": 22409,
+          "releaseLostChars": 12325,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-01",
+      "task": "T-004",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 7,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4271,
+        "fullReleaseChars": 126852,
+        "splitReleaseChars": 122581,
+        "releaseSacrifice": 0.03366915775864787,
+        "identity": {
+          "actualReleaseChars": 122581,
+          "actualRewriteChars": 14528,
+          "releaseLostChars": 4271,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4271,
+        "fullReleaseChars": 126852,
+        "splitReleaseChars": 122581,
+        "releaseSacrifice": 0.03366915775864787,
+        "identity": {
+          "actualReleaseChars": 122581,
+          "actualRewriteChars": 14528,
+          "releaseLostChars": 4271,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-01",
+      "task": "T-004",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 11,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 9065,
+        "fullReleaseChars": 141549,
+        "splitReleaseChars": 132484,
+        "releaseSacrifice": 0.0640414273502462,
+        "identity": {
+          "actualReleaseChars": 132484,
+          "actualRewriteChars": 15948,
+          "releaseLostChars": 9065,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 9065,
+        "fullReleaseChars": 141549,
+        "splitReleaseChars": 132484,
+        "releaseSacrifice": 0.0640414273502462,
+        "identity": {
+          "actualReleaseChars": 132484,
+          "actualRewriteChars": 15948,
+          "releaseLostChars": 9065,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-01",
+      "task": "T-004",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 14,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4734,
+        "fullReleaseChars": 123953,
+        "splitReleaseChars": 119219,
+        "releaseSacrifice": 0.03819189531515978,
+        "identity": {
+          "actualReleaseChars": 119219,
+          "actualRewriteChars": 36744,
+          "releaseLostChars": 4734,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4734,
+        "fullReleaseChars": 123953,
+        "splitReleaseChars": 119219,
+        "releaseSacrifice": 0.03819189531515978,
+        "identity": {
+          "actualReleaseChars": 119219,
+          "actualRewriteChars": 36744,
+          "releaseLostChars": 4734,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-02",
+      "task": "T-004",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 5,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 7363,
+        "fullReleaseChars": 165177,
+        "splitReleaseChars": 157814,
+        "releaseSacrifice": 0.044576424078412856,
+        "identity": {
+          "actualReleaseChars": 157814,
+          "actualRewriteChars": 26356,
+          "releaseLostChars": 7363,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 7363,
+        "fullReleaseChars": 165177,
+        "splitReleaseChars": 157814,
+        "releaseSacrifice": 0.044576424078412856,
+        "identity": {
+          "actualReleaseChars": 157814,
+          "actualRewriteChars": 26356,
+          "releaseLostChars": 7363,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-02",
+      "task": "T-004",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 8,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 5358,
+        "fullReleaseChars": 160152,
+        "splitReleaseChars": 154794,
+        "releaseSacrifice": 0.033455717068784654,
+        "identity": {
+          "actualReleaseChars": 154794,
+          "actualRewriteChars": 10190,
+          "releaseLostChars": 5358,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 5358,
+        "fullReleaseChars": 160152,
+        "splitReleaseChars": 154794,
+        "releaseSacrifice": 0.033455717068784654,
+        "identity": {
+          "actualReleaseChars": 154794,
+          "actualRewriteChars": 10190,
+          "releaseLostChars": 5358,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-02",
+      "task": "T-004",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 10,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 5555,
+        "fullReleaseChars": 162513,
+        "splitReleaseChars": 156958,
+        "releaseSacrifice": 0.03418188083414865,
+        "identity": {
+          "actualReleaseChars": 156958,
+          "actualRewriteChars": 16915,
+          "releaseLostChars": 5555,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 5555,
+        "fullReleaseChars": 162513,
+        "splitReleaseChars": 156958,
+        "releaseSacrifice": 0.03418188083414865,
+        "identity": {
+          "actualReleaseChars": 156958,
+          "actualRewriteChars": 16915,
+          "releaseLostChars": 5555,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-PF-01",
+      "task": "T-004",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 8,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 121092,
+        "fullReleaseChars": 121092,
+        "splitReleaseChars": 52832,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 121092,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 68260,
+        "fullReleaseChars": 121092,
+        "splitReleaseChars": 52832,
+        "releaseSacrifice": 0.5637036302976249,
+        "identity": {
+          "actualReleaseChars": 52832,
+          "actualRewriteChars": 76090,
+          "releaseLostChars": 68260,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-PF-02",
+      "task": "T-004",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 10,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 7848,
+        "fullReleaseChars": 125078,
+        "splitReleaseChars": 117230,
+        "releaseSacrifice": 0.06274484721533763,
+        "identity": {
+          "actualReleaseChars": 117230,
+          "actualRewriteChars": 16088,
+          "releaseLostChars": 7848,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 7848,
+        "fullReleaseChars": 125078,
+        "splitReleaseChars": 117230,
+        "releaseSacrifice": 0.06274484721533763,
+        "identity": {
+          "actualReleaseChars": 117230,
+          "actualRewriteChars": 16088,
+          "releaseLostChars": 7848,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-PF-02",
+      "task": "T-004",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 19,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 12519,
+        "fullReleaseChars": 122396,
+        "splitReleaseChars": 109877,
+        "releaseSacrifice": 0.10228275433837707,
+        "identity": {
+          "actualReleaseChars": 109877,
+          "actualRewriteChars": 23346,
+          "releaseLostChars": 12519,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 12519,
+        "fullReleaseChars": 122396,
+        "splitReleaseChars": 109877,
+        "releaseSacrifice": 0.10228275433837707,
+        "identity": {
+          "actualReleaseChars": 109877,
+          "actualRewriteChars": 23346,
+          "releaseLostChars": 12519,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-PF-02",
+      "task": "T-004",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 27,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 5595,
+        "fullReleaseChars": 121159,
+        "splitReleaseChars": 115564,
+        "releaseSacrifice": 0.04617898794146535,
+        "identity": {
+          "actualReleaseChars": 115564,
+          "actualRewriteChars": 15533,
+          "releaseLostChars": 5595,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 5595,
+        "fullReleaseChars": 121159,
+        "splitReleaseChars": 115564,
+        "releaseSacrifice": 0.04617898794146535,
+        "identity": {
+          "actualReleaseChars": 115564,
+          "actualRewriteChars": 15533,
+          "releaseLostChars": 5595,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-F-02",
+      "task": "T-005",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 7,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 10235,
+        "fullReleaseChars": 174948,
+        "splitReleaseChars": 164713,
+        "releaseSacrifice": 0.05850309806342456,
+        "identity": {
+          "actualReleaseChars": 164713,
+          "actualRewriteChars": 22148,
+          "releaseLostChars": 10235,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 10235,
+        "fullReleaseChars": 174948,
+        "splitReleaseChars": 164713,
+        "releaseSacrifice": 0.05850309806342456,
+        "identity": {
+          "actualReleaseChars": 164713,
+          "actualRewriteChars": 22148,
+          "releaseLostChars": 10235,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-F-02",
+      "task": "T-005",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 12,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 9404,
+        "fullReleaseChars": 120409,
+        "splitReleaseChars": 111005,
+        "releaseSacrifice": 0.07810047421704358,
+        "identity": {
+          "actualReleaseChars": 111005,
+          "actualRewriteChars": 18542,
+          "releaseLostChars": 9404,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 9404,
+        "fullReleaseChars": 120409,
+        "splitReleaseChars": 111005,
+        "releaseSacrifice": 0.07810047421704358,
+        "identity": {
+          "actualReleaseChars": 111005,
+          "actualRewriteChars": 18542,
+          "releaseLostChars": 9404,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-PF-01",
+      "task": "T-005",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 11,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 16395,
+        "fullReleaseChars": 170465,
+        "splitReleaseChars": 154070,
+        "releaseSacrifice": 0.0961781010764673,
+        "identity": {
+          "actualReleaseChars": 154070,
+          "actualRewriteChars": 25817,
+          "releaseLostChars": 16395,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 16395,
+        "fullReleaseChars": 170465,
+        "splitReleaseChars": 154070,
+        "releaseSacrifice": 0.0961781010764673,
+        "identity": {
+          "actualReleaseChars": 154070,
+          "actualRewriteChars": 25817,
+          "releaseLostChars": 16395,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-PF-01",
+      "task": "T-005",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 20,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 3806,
+        "fullReleaseChars": 126115,
+        "splitReleaseChars": 122309,
+        "releaseSacrifice": 0.030178805058874835,
+        "identity": {
+          "actualReleaseChars": 122309,
+          "actualRewriteChars": 10943,
+          "releaseLostChars": 3806,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 3806,
+        "fullReleaseChars": 126115,
+        "splitReleaseChars": 122309,
+        "releaseSacrifice": 0.030178805058874835,
+        "identity": {
+          "actualReleaseChars": 122309,
+          "actualRewriteChars": 10943,
+          "releaseLostChars": 3806,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-PF-02",
+      "task": "T-005",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 9,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 138637,
+        "fullReleaseChars": 138637,
+        "splitReleaseChars": 78930,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 138637,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 59707,
+        "fullReleaseChars": 138637,
+        "splitReleaseChars": 78930,
+        "releaseSacrifice": 0.43067146577032106,
+        "identity": {
+          "actualReleaseChars": 78930,
+          "actualRewriteChars": 117169,
+          "releaseLostChars": 59707,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-F-01",
+      "task": "T-006",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 5,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 3293,
+        "fullReleaseChars": 175618,
+        "splitReleaseChars": 172325,
+        "releaseSacrifice": 0.01875092530378435,
+        "identity": {
+          "actualReleaseChars": 172325,
+          "actualRewriteChars": 61973,
+          "releaseLostChars": 3293,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 3293,
+        "fullReleaseChars": 175618,
+        "splitReleaseChars": 172325,
+        "releaseSacrifice": 0.01875092530378435,
+        "identity": {
+          "actualReleaseChars": 172325,
+          "actualRewriteChars": 61973,
+          "releaseLostChars": 3293,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-F-01",
+      "task": "T-006",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 8,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 6235,
+        "fullReleaseChars": 144421,
+        "splitReleaseChars": 138186,
+        "releaseSacrifice": 0.04317239182667341,
+        "identity": {
+          "actualReleaseChars": 138186,
+          "actualRewriteChars": 60614,
+          "releaseLostChars": 6235,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 6235,
+        "fullReleaseChars": 144421,
+        "splitReleaseChars": 138186,
+        "releaseSacrifice": 0.04317239182667341,
+        "identity": {
+          "actualReleaseChars": 138186,
+          "actualRewriteChars": 60614,
+          "releaseLostChars": 6235,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-F-01",
+      "task": "T-006",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 10,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 142985,
+        "fullReleaseChars": 142985,
+        "splitReleaseChars": 135786,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 142985,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 7199,
+        "fullReleaseChars": 142985,
+        "splitReleaseChars": 135786,
+        "releaseSacrifice": 0.050347938594957516,
+        "identity": {
+          "actualReleaseChars": 135786,
+          "actualRewriteChars": 68061,
+          "releaseLostChars": 7199,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-F-02",
+      "task": "T-006",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 6,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4061,
+        "fullReleaseChars": 148546,
+        "splitReleaseChars": 144485,
+        "releaseSacrifice": 0.02733833290697831,
+        "identity": {
+          "actualReleaseChars": 144485,
+          "actualRewriteChars": 18999,
+          "releaseLostChars": 4061,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4061,
+        "fullReleaseChars": 148546,
+        "splitReleaseChars": 144485,
+        "releaseSacrifice": 0.02733833290697831,
+        "identity": {
+          "actualReleaseChars": 144485,
+          "actualRewriteChars": 18999,
+          "releaseLostChars": 4061,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-PF-01",
+      "task": "T-006",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 10,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 10489,
+        "fullReleaseChars": 125176,
+        "splitReleaseChars": 114687,
+        "releaseSacrifice": 0.08379401802262415,
+        "identity": {
+          "actualReleaseChars": 114687,
+          "actualRewriteChars": 19566,
+          "releaseLostChars": 10489,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 10489,
+        "fullReleaseChars": 125176,
+        "splitReleaseChars": 114687,
+        "releaseSacrifice": 0.08379401802262415,
+        "identity": {
+          "actualReleaseChars": 114687,
+          "actualRewriteChars": 19566,
+          "releaseLostChars": 10489,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-PF-02",
+      "task": "T-006",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 14,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 0,
+        "fullReleaseChars": 140161,
+        "splitReleaseChars": 140161,
+        "releaseSacrifice": 0,
+        "identity": {
+          "actualReleaseChars": 140161,
+          "actualRewriteChars": 59385,
+          "releaseLostChars": 0,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 0,
+        "fullReleaseChars": 140161,
+        "splitReleaseChars": 140161,
+        "releaseSacrifice": 0,
+        "identity": {
+          "actualReleaseChars": 140161,
+          "actualRewriteChars": 59385,
+          "releaseLostChars": 0,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-PF-02",
+      "task": "T-006",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 21,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 120526,
+        "fullReleaseChars": 120526,
+        "splitReleaseChars": 112127,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 120526,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 8399,
+        "fullReleaseChars": 120526,
+        "splitReleaseChars": 112127,
+        "releaseSacrifice": 0.06968620878482651,
+        "identity": {
+          "actualReleaseChars": 112127,
+          "actualRewriteChars": 67326,
+          "releaseLostChars": 8399,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-PF-02",
+      "task": "T-006",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 29,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 123832,
+        "fullReleaseChars": 123832,
+        "splitReleaseChars": 117050,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 123832,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 6782,
+        "fullReleaseChars": 123832,
+        "splitReleaseChars": 117050,
+        "releaseSacrifice": 0.05476774985464177,
+        "identity": {
+          "actualReleaseChars": 117050,
+          "actualRewriteChars": 66021,
+          "releaseLostChars": 6782,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-01",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 6,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 11515,
+        "fullReleaseChars": 130736,
+        "splitReleaseChars": 119221,
+        "releaseSacrifice": 0.0880782645942969,
+        "identity": {
+          "actualReleaseChars": 119221,
+          "actualRewriteChars": 19473,
+          "releaseLostChars": 11515,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 11515,
+        "fullReleaseChars": 130736,
+        "splitReleaseChars": 119221,
+        "releaseSacrifice": 0.0880782645942969,
+        "identity": {
+          "actualReleaseChars": 119221,
+          "actualRewriteChars": 19473,
+          "releaseLostChars": 11515,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-01",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 11,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 15453,
+        "fullReleaseChars": 139272,
+        "splitReleaseChars": 123819,
+        "releaseSacrifice": 0.11095554023780803,
+        "identity": {
+          "actualReleaseChars": 123819,
+          "actualRewriteChars": 23479,
+          "releaseLostChars": 15453,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 15453,
+        "fullReleaseChars": 139272,
+        "splitReleaseChars": 123819,
+        "releaseSacrifice": 0.11095554023780803,
+        "identity": {
+          "actualReleaseChars": 123819,
+          "actualRewriteChars": 23479,
+          "releaseLostChars": 15453,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-01",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 14,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 14826,
+        "fullReleaseChars": 130027,
+        "splitReleaseChars": 115201,
+        "releaseSacrifice": 0.11402247225576226,
+        "identity": {
+          "actualReleaseChars": 115201,
+          "actualRewriteChars": 23630,
+          "releaseLostChars": 14826,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 14826,
+        "fullReleaseChars": 130027,
+        "splitReleaseChars": 115201,
+        "releaseSacrifice": 0.11402247225576226,
+        "identity": {
+          "actualReleaseChars": 115201,
+          "actualRewriteChars": 23630,
+          "releaseLostChars": 14826,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-02",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 6,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4464,
+        "fullReleaseChars": 170498,
+        "splitReleaseChars": 166034,
+        "releaseSacrifice": 0.02618212530352262,
+        "identity": {
+          "actualReleaseChars": 166034,
+          "actualRewriteChars": 16285,
+          "releaseLostChars": 4464,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4464,
+        "fullReleaseChars": 170498,
+        "splitReleaseChars": 166034,
+        "releaseSacrifice": 0.02618212530352262,
+        "identity": {
+          "actualReleaseChars": 166034,
+          "actualRewriteChars": 16285,
+          "releaseLostChars": 4464,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-02",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 10,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 6581,
+        "fullReleaseChars": 232220,
+        "splitReleaseChars": 225639,
+        "releaseSacrifice": 0.028339505641202307,
+        "identity": {
+          "actualReleaseChars": 225639,
+          "actualRewriteChars": 12046,
+          "releaseLostChars": 6581,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 6581,
+        "fullReleaseChars": 232220,
+        "splitReleaseChars": 225639,
+        "releaseSacrifice": 0.028339505641202307,
+        "identity": {
+          "actualReleaseChars": 225639,
+          "actualRewriteChars": 12046,
+          "releaseLostChars": 6581,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-02",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 13,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 8323,
+        "fullReleaseChars": 177590,
+        "splitReleaseChars": 169267,
+        "releaseSacrifice": 0.04686637761135199,
+        "identity": {
+          "actualReleaseChars": 169267,
+          "actualRewriteChars": 13553,
+          "releaseLostChars": 8323,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 8323,
+        "fullReleaseChars": 177590,
+        "splitReleaseChars": 169267,
+        "releaseSacrifice": 0.04686637761135199,
+        "identity": {
+          "actualReleaseChars": 169267,
+          "actualRewriteChars": 13553,
+          "releaseLostChars": 8323,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-PF-01",
+      "task": "T-007",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 12,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 120518,
+        "fullReleaseChars": 120518,
+        "splitReleaseChars": 92706,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 120518,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 27812,
+        "fullReleaseChars": 120518,
+        "splitReleaseChars": 92706,
+        "releaseSacrifice": 0.23077050731011134,
+        "identity": {
+          "actualReleaseChars": 92706,
+          "actualRewriteChars": 85712,
+          "releaseLostChars": 27812,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-PF-02",
+      "task": "T-007",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 9,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 119882,
+        "fullReleaseChars": 119882,
+        "splitReleaseChars": 52091,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 119882,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 67791,
+        "fullReleaseChars": 119882,
+        "splitReleaseChars": 52091,
+        "releaseSacrifice": 0.5654810563720992,
+        "identity": {
+          "actualReleaseChars": 52091,
+          "actualRewriteChars": 126779,
+          "releaseLostChars": 67791,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-F-01",
+      "task": "T-008",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 6,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 120977,
+        "fullReleaseChars": 120977,
+        "splitReleaseChars": 56893,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 120977,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 64084,
+        "fullReleaseChars": 120977,
+        "splitReleaseChars": 56893,
+        "releaseSacrifice": 0.5297205253891235,
+        "identity": {
+          "actualReleaseChars": 56893,
+          "actualRewriteChars": 74958,
+          "releaseLostChars": 64084,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-F-02",
+      "task": "T-008",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 7,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 13555,
+        "fullReleaseChars": 128329,
+        "splitReleaseChars": 114774,
+        "releaseSacrifice": 0.10562694324743432,
+        "identity": {
+          "actualReleaseChars": 114774,
+          "actualRewriteChars": 36512,
+          "releaseLostChars": 13555,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 13555,
+        "fullReleaseChars": 128329,
+        "splitReleaseChars": 114774,
+        "releaseSacrifice": 0.10562694324743432,
+        "identity": {
+          "actualReleaseChars": 114774,
+          "actualRewriteChars": 36512,
+          "releaseLostChars": 13555,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-F-02",
+      "task": "T-008",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 11,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 12135,
+        "fullReleaseChars": 144664,
+        "splitReleaseChars": 132529,
+        "releaseSacrifice": 0.08388403472875076,
+        "identity": {
+          "actualReleaseChars": 132529,
+          "actualRewriteChars": 23306,
+          "releaseLostChars": 12135,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 12135,
+        "fullReleaseChars": 144664,
+        "splitReleaseChars": 132529,
+        "releaseSacrifice": 0.08388403472875076,
+        "identity": {
+          "actualReleaseChars": 132529,
+          "actualRewriteChars": 23306,
+          "releaseLostChars": 12135,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-F-02",
+      "task": "T-008",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 14,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 7520,
+        "fullReleaseChars": 125770,
+        "splitReleaseChars": 118250,
+        "releaseSacrifice": 0.059791683231295224,
+        "identity": {
+          "actualReleaseChars": 118250,
+          "actualRewriteChars": 16757,
+          "releaseLostChars": 7520,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 7520,
+        "fullReleaseChars": 125770,
+        "splitReleaseChars": 118250,
+        "releaseSacrifice": 0.059791683231295224,
+        "identity": {
+          "actualReleaseChars": 118250,
+          "actualRewriteChars": 16757,
+          "releaseLostChars": 7520,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-F-02",
+      "task": "T-008",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 18,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 8560,
+        "fullReleaseChars": 133887,
+        "splitReleaseChars": 125327,
+        "releaseSacrifice": 0.06393451193917259,
+        "identity": {
+          "actualReleaseChars": 125327,
+          "actualRewriteChars": 21368,
+          "releaseLostChars": 8560,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 8560,
+        "fullReleaseChars": 133887,
+        "splitReleaseChars": 125327,
+        "releaseSacrifice": 0.06393451193917259,
+        "identity": {
+          "actualReleaseChars": 125327,
+          "actualRewriteChars": 21368,
+          "releaseLostChars": 8560,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-PF-01",
+      "task": "T-008",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 8,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 924,
+        "fullReleaseChars": 165415,
+        "splitReleaseChars": 164491,
+        "releaseSacrifice": 0.005585950488166127,
+        "identity": {
+          "actualReleaseChars": 164491,
+          "actualRewriteChars": 9031,
+          "releaseLostChars": 924,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 924,
+        "fullReleaseChars": 165415,
+        "splitReleaseChars": 164491,
+        "releaseSacrifice": 0.005585950488166127,
+        "identity": {
+          "actualReleaseChars": 164491,
+          "actualRewriteChars": 9031,
+          "releaseLostChars": 924,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-PF-01",
+      "task": "T-008",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 12,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 5970,
+        "fullReleaseChars": 119934,
+        "splitReleaseChars": 113964,
+        "releaseSacrifice": 0.04977737755765671,
+        "identity": {
+          "actualReleaseChars": 113964,
+          "actualRewriteChars": 15082,
+          "releaseLostChars": 5970,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 5970,
+        "fullReleaseChars": 119934,
+        "splitReleaseChars": 113964,
+        "releaseSacrifice": 0.04977737755765671,
+        "identity": {
+          "actualReleaseChars": 113964,
+          "actualRewriteChars": 15082,
+          "releaseLostChars": 5970,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-PF-01",
+      "task": "T-008",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 23,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 8577,
+        "fullReleaseChars": 120147,
+        "splitReleaseChars": 111570,
+        "releaseSacrifice": 0.0713875502509426,
+        "identity": {
+          "actualReleaseChars": 111570,
+          "actualRewriteChars": 28211,
+          "releaseLostChars": 8577,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 8577,
+        "fullReleaseChars": 120147,
+        "splitReleaseChars": 111570,
+        "releaseSacrifice": 0.0713875502509426,
+        "identity": {
+          "actualReleaseChars": 111570,
+          "actualRewriteChars": 28211,
+          "releaseLostChars": 8577,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-PF-02",
+      "task": "T-008",
+      "arm": "PF",
+      "split": "train",
+      "splitRegime": "120k",
+      "auditSeq": 11,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 120613,
+        "fullReleaseChars": 120613,
+        "splitReleaseChars": 97292,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 120613,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 23321,
+        "fullReleaseChars": 120613,
+        "splitReleaseChars": 97292,
+        "releaseSacrifice": 0.19335395023753657,
+        "identity": {
+          "actualReleaseChars": 97292,
+          "actualRewriteChars": 82090,
+          "releaseLostChars": 23321,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-F-01",
+      "task": "T-009",
+      "arm": "F",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 6,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 123472,
+        "fullReleaseChars": 123472,
+        "splitReleaseChars": 119645,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 123472,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 3827,
+        "fullReleaseChars": 123472,
+        "splitReleaseChars": 119645,
+        "releaseSacrifice": 0.03099488143060775,
+        "identity": {
+          "actualReleaseChars": 119645,
+          "actualRewriteChars": 63932,
+          "releaseLostChars": 3827,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-F-01",
+      "task": "T-009",
+      "arm": "F",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 11,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 135267,
+        "fullReleaseChars": 135267,
+        "splitReleaseChars": 127648,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 135267,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 7619,
+        "fullReleaseChars": 135267,
+        "splitReleaseChars": 127648,
+        "releaseSacrifice": 0.056325637442983134,
+        "identity": {
+          "actualReleaseChars": 127648,
+          "actualRewriteChars": 66105,
+          "releaseLostChars": 7619,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-F-01",
+      "task": "T-009",
+      "arm": "F",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 14,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 1666,
+        "fullReleaseChars": 120961,
+        "splitReleaseChars": 119295,
+        "releaseSacrifice": 0.013773034283777416,
+        "identity": {
+          "actualReleaseChars": 119295,
+          "actualRewriteChars": 59348,
+          "releaseLostChars": 1666,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 1666,
+        "fullReleaseChars": 120961,
+        "splitReleaseChars": 119295,
+        "releaseSacrifice": 0.013773034283777416,
+        "identity": {
+          "actualReleaseChars": 119295,
+          "actualRewriteChars": 59348,
+          "releaseLostChars": 1666,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-01",
+      "task": "T-009",
+      "arm": "PF",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 9,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 8066,
+        "fullReleaseChars": 122212,
+        "splitReleaseChars": 114146,
+        "releaseSacrifice": 0.0660000654600203,
+        "identity": {
+          "actualReleaseChars": 114146,
+          "actualRewriteChars": 16833,
+          "releaseLostChars": 8066,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 8066,
+        "fullReleaseChars": 122212,
+        "splitReleaseChars": 114146,
+        "releaseSacrifice": 0.0660000654600203,
+        "identity": {
+          "actualReleaseChars": 114146,
+          "actualRewriteChars": 16833,
+          "releaseLostChars": 8066,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-01",
+      "task": "T-009",
+      "arm": "PF",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 19,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4722,
+        "fullReleaseChars": 130311,
+        "splitReleaseChars": 125589,
+        "releaseSacrifice": 0.03623638833252757,
+        "identity": {
+          "actualReleaseChars": 125589,
+          "actualRewriteChars": 13444,
+          "releaseLostChars": 4722,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4722,
+        "fullReleaseChars": 130311,
+        "splitReleaseChars": 125589,
+        "releaseSacrifice": 0.03623638833252757,
+        "identity": {
+          "actualReleaseChars": 125589,
+          "actualRewriteChars": 13444,
+          "releaseLostChars": 4722,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-01",
+      "task": "T-009",
+      "arm": "PF",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 26,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 9206,
+        "fullReleaseChars": 134357,
+        "splitReleaseChars": 125151,
+        "releaseSacrifice": 0.0685189457936691,
+        "identity": {
+          "actualReleaseChars": 125151,
+          "actualRewriteChars": 17395,
+          "releaseLostChars": 9206,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 9206,
+        "fullReleaseChars": 134357,
+        "splitReleaseChars": 125151,
+        "releaseSacrifice": 0.0685189457936691,
+        "identity": {
+          "actualReleaseChars": 125151,
+          "actualRewriteChars": 17395,
+          "releaseLostChars": 9206,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-02",
+      "task": "T-009",
+      "arm": "PF",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 9,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 121672,
+        "fullReleaseChars": 121672,
+        "splitReleaseChars": 111914,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 121672,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 9758,
+        "fullReleaseChars": 121672,
+        "splitReleaseChars": 111914,
+        "releaseSacrifice": 0.08019922414359919,
+        "identity": {
+          "actualReleaseChars": 111914,
+          "actualRewriteChars": 66527,
+          "releaseLostChars": 9758,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-02",
+      "task": "T-009",
+      "arm": "PF",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 15,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 127802,
+        "fullReleaseChars": 127802,
+        "splitReleaseChars": 118842,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 127802,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 8960,
+        "fullReleaseChars": 127802,
+        "splitReleaseChars": 118842,
+        "releaseSacrifice": 0.07010844900705779,
+        "identity": {
+          "actualReleaseChars": 118842,
+          "actualRewriteChars": 63859,
+          "releaseLostChars": 8960,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-02",
+      "task": "T-009",
+      "arm": "PF",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 18,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 126845,
+        "fullReleaseChars": 126845,
+        "splitReleaseChars": 114668,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 126845,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 12177,
+        "fullReleaseChars": 126845,
+        "splitReleaseChars": 114668,
+        "releaseSacrifice": 0.09599905396349875,
+        "identity": {
+          "actualReleaseChars": 114668,
+          "actualRewriteChars": 66843,
+          "releaseLostChars": 12177,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-02",
+      "task": "T-009",
+      "arm": "PF",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 24,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 128965,
+        "fullReleaseChars": 128965,
+        "splitReleaseChars": 119807,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 128965,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 9158,
+        "fullReleaseChars": 128965,
+        "splitReleaseChars": 119807,
+        "releaseSacrifice": 0.07101151475206452,
+        "identity": {
+          "actualReleaseChars": 119807,
+          "actualRewriteChars": 68423,
+          "releaseLostChars": 9158,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-F-01",
+      "task": "T-010",
+      "arm": "F",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 7,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 11949,
+        "fullReleaseChars": 195280,
+        "splitReleaseChars": 183331,
+        "releaseSacrifice": 0.061189061859893486,
+        "identity": {
+          "actualReleaseChars": 183331,
+          "actualRewriteChars": 19637,
+          "releaseLostChars": 11949,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 11949,
+        "fullReleaseChars": 195280,
+        "splitReleaseChars": 183331,
+        "releaseSacrifice": 0.061189061859893486,
+        "identity": {
+          "actualReleaseChars": 183331,
+          "actualRewriteChars": 19637,
+          "releaseLostChars": 11949,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-F-01",
+      "task": "T-010",
+      "arm": "F",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 12,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 22350,
+        "fullReleaseChars": 155962,
+        "splitReleaseChars": 133612,
+        "releaseSacrifice": 0.1433041381875072,
+        "identity": {
+          "actualReleaseChars": 133612,
+          "actualRewriteChars": 31295,
+          "releaseLostChars": 22350,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 22350,
+        "fullReleaseChars": 155962,
+        "splitReleaseChars": 133612,
+        "releaseSacrifice": 0.1433041381875072,
+        "identity": {
+          "actualReleaseChars": 133612,
+          "actualRewriteChars": 31295,
+          "releaseLostChars": 22350,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-F-02",
+      "task": "T-010",
+      "arm": "F",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 7,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 23371,
+        "fullReleaseChars": 120494,
+        "splitReleaseChars": 97123,
+        "releaseSacrifice": 0.1939598652215048,
+        "identity": {
+          "actualReleaseChars": 97123,
+          "actualRewriteChars": 32103,
+          "releaseLostChars": 23371,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 23371,
+        "fullReleaseChars": 120494,
+        "splitReleaseChars": 97123,
+        "releaseSacrifice": 0.1939598652215048,
+        "identity": {
+          "actualReleaseChars": 97123,
+          "actualRewriteChars": 32103,
+          "releaseLostChars": 23371,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-F-02",
+      "task": "T-010",
+      "arm": "F",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 12,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 23609,
+        "fullReleaseChars": 220625,
+        "splitReleaseChars": 197016,
+        "releaseSacrifice": 0.10700963172804533,
+        "identity": {
+          "actualReleaseChars": 197016,
+          "actualRewriteChars": 30751,
+          "releaseLostChars": 23609,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 23609,
+        "fullReleaseChars": 220625,
+        "splitReleaseChars": 197016,
+        "releaseSacrifice": 0.10700963172804533,
+        "identity": {
+          "actualReleaseChars": 197016,
+          "actualRewriteChars": 30751,
+          "releaseLostChars": 23609,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-PF-02",
+      "task": "T-010",
+      "arm": "PF",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 8,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 3844,
+        "fullReleaseChars": 121927,
+        "splitReleaseChars": 118083,
+        "releaseSacrifice": 0.03152706127436909,
+        "identity": {
+          "actualReleaseChars": 118083,
+          "actualRewriteChars": 15659,
+          "releaseLostChars": 3844,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 3844,
+        "fullReleaseChars": 121927,
+        "splitReleaseChars": 118083,
+        "releaseSacrifice": 0.03152706127436909,
+        "identity": {
+          "actualReleaseChars": 118083,
+          "actualRewriteChars": 15659,
+          "releaseLostChars": 3844,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-PF-02",
+      "task": "T-010",
+      "arm": "PF",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 14,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 3591,
+        "fullReleaseChars": 128854,
+        "splitReleaseChars": 125263,
+        "releaseSacrifice": 0.027868750679063126,
+        "identity": {
+          "actualReleaseChars": 125263,
+          "actualRewriteChars": 20409,
+          "releaseLostChars": 3591,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 3591,
+        "fullReleaseChars": 128854,
+        "splitReleaseChars": 125263,
+        "releaseSacrifice": 0.027868750679063126,
+        "identity": {
+          "actualReleaseChars": 125263,
+          "actualRewriteChars": 20409,
+          "releaseLostChars": 3591,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-F-01",
+      "task": "T-011",
+      "arm": "F",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 6,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 10312,
+        "fullReleaseChars": 137821,
+        "splitReleaseChars": 127509,
+        "releaseSacrifice": 0.07482168900240167,
+        "identity": {
+          "actualReleaseChars": 127509,
+          "actualRewriteChars": 17871,
+          "releaseLostChars": 10312,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 10312,
+        "fullReleaseChars": 137821,
+        "splitReleaseChars": 127509,
+        "releaseSacrifice": 0.07482168900240167,
+        "identity": {
+          "actualReleaseChars": 127509,
+          "actualRewriteChars": 17871,
+          "releaseLostChars": 10312,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-PF-01",
+      "task": "T-011",
+      "arm": "PF",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 12,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 19641,
+        "fullReleaseChars": 120032,
+        "splitReleaseChars": 100391,
+        "releaseSacrifice": 0.1636313649693415,
+        "identity": {
+          "actualReleaseChars": 100391,
+          "actualRewriteChars": 33673,
+          "releaseLostChars": 19641,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 19641,
+        "fullReleaseChars": 120032,
+        "splitReleaseChars": 100391,
+        "releaseSacrifice": 0.1636313649693415,
+        "identity": {
+          "actualReleaseChars": 100391,
+          "actualRewriteChars": 33673,
+          "releaseLostChars": 19641,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-PF-01",
+      "task": "T-011",
+      "arm": "PF",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 19,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 13605,
+        "fullReleaseChars": 121330,
+        "splitReleaseChars": 107725,
+        "releaseSacrifice": 0.11213220143410534,
+        "identity": {
+          "actualReleaseChars": 107725,
+          "actualRewriteChars": 22817,
+          "releaseLostChars": 13605,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 13605,
+        "fullReleaseChars": 121330,
+        "splitReleaseChars": 107725,
+        "releaseSacrifice": 0.11213220143410534,
+        "identity": {
+          "actualReleaseChars": 107725,
+          "actualRewriteChars": 22817,
+          "releaseLostChars": 13605,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-PF-01",
+      "task": "T-011",
+      "arm": "PF",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 27,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4777,
+        "fullReleaseChars": 120004,
+        "splitReleaseChars": 115227,
+        "releaseSacrifice": 0.039807006433118894,
+        "identity": {
+          "actualReleaseChars": 115227,
+          "actualRewriteChars": 12873,
+          "releaseLostChars": 4777,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4777,
+        "fullReleaseChars": 120004,
+        "splitReleaseChars": 115227,
+        "releaseSacrifice": 0.039807006433118894,
+        "identity": {
+          "actualReleaseChars": 115227,
+          "actualRewriteChars": 12873,
+          "releaseLostChars": 4777,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-PF-01",
+      "task": "T-011",
+      "arm": "PF",
+      "split": "holdout",
+      "splitRegime": "120k",
+      "auditSeq": 33,
+      "D0": {
+        "applied": false,
+        "gateViolation": false,
+        "extraContextChars": 123256,
+        "fullReleaseChars": 123256,
+        "splitReleaseChars": 119098,
+        "releaseSacrifice": 1,
+        "identity": {
+          "actualReleaseChars": 0,
+          "actualRewriteChars": 0,
+          "releaseLostChars": 123256,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": true,
+        "extraContextChars": 4158,
+        "fullReleaseChars": 123256,
+        "splitReleaseChars": 119098,
+        "releaseSacrifice": 0.033734666060881414,
+        "identity": {
+          "actualReleaseChars": 119098,
+          "actualRewriteChars": 67350,
+          "releaseLostChars": 4158,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-002-multispan-ledger-F-01",
+      "task": "T-002",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "200k",
+      "auditSeq": 7,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4033,
+        "fullReleaseChars": 356029,
+        "splitReleaseChars": 351996,
+        "releaseSacrifice": 0.011327728920958686,
+        "identity": {
+          "actualReleaseChars": 351996,
+          "actualRewriteChars": 14079,
+          "releaseLostChars": 4033,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4033,
+        "fullReleaseChars": 356029,
+        "splitReleaseChars": 351996,
+        "releaseSacrifice": 0.011327728920958686,
+        "identity": {
+          "actualReleaseChars": 351996,
+          "actualRewriteChars": 14079,
+          "releaseLostChars": 4033,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-007-semver-compare-F-01",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "200k",
+      "auditSeq": 5,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 3187,
+        "fullReleaseChars": 244713,
+        "splitReleaseChars": 241526,
+        "releaseSacrifice": 0.013023419270737559,
+        "identity": {
+          "actualReleaseChars": 241526,
+          "actualRewriteChars": 12944,
+          "releaseLostChars": 3187,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 3187,
+        "fullReleaseChars": 244713,
+        "splitReleaseChars": 241526,
+        "releaseSacrifice": 0.013023419270737559,
+        "identity": {
+          "actualReleaseChars": 241526,
+          "actualRewriteChars": 12944,
+          "releaseLostChars": 3187,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-007-semver-compare-F-01",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "200k",
+      "auditSeq": 8,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 6690,
+        "fullReleaseChars": 235327,
+        "splitReleaseChars": 228637,
+        "releaseSacrifice": 0.028428527113335912,
+        "identity": {
+          "actualReleaseChars": 228637,
+          "actualRewriteChars": 11817,
+          "releaseLostChars": 6690,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 6690,
+        "fullReleaseChars": 235327,
+        "splitReleaseChars": 228637,
+        "releaseSacrifice": 0.028428527113335912,
+        "identity": {
+          "actualReleaseChars": 228637,
+          "actualRewriteChars": 11817,
+          "releaseLostChars": 6690,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-007-semver-compare-F-01",
+      "task": "T-007",
+      "arm": "F",
+      "split": "train",
+      "splitRegime": "200k",
+      "auditSeq": 10,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4650,
+        "fullReleaseChars": 234152,
+        "splitReleaseChars": 229502,
+        "releaseSacrifice": 0.019858895076702313,
+        "identity": {
+          "actualReleaseChars": 229502,
+          "actualRewriteChars": 20016,
+          "releaseLostChars": 4650,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 4650,
+        "fullReleaseChars": 234152,
+        "splitReleaseChars": 229502,
+        "releaseSacrifice": 0.019858895076702313,
+        "identity": {
+          "actualReleaseChars": 229502,
+          "actualRewriteChars": 20016,
+          "releaseLostChars": 4650,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-011-cache-consistency-F-01",
+      "task": "T-011",
+      "arm": "F",
+      "split": "holdout",
+      "splitRegime": "200k",
+      "auditSeq": 6,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 5749,
+        "fullReleaseChars": 299584,
+        "splitReleaseChars": 293835,
+        "releaseSacrifice": 0.01918994338816492,
+        "identity": {
+          "actualReleaseChars": 293835,
+          "actualRewriteChars": 19817,
+          "releaseLostChars": 5749,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 5749,
+        "fullReleaseChars": 299584,
+        "splitReleaseChars": 293835,
+        "releaseSacrifice": 0.01918994338816492,
+        "identity": {
+          "actualReleaseChars": 293835,
+          "actualRewriteChars": 19817,
+          "releaseLostChars": 5749,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-011-cache-consistency-F-01",
+      "task": "T-011",
+      "arm": "F",
+      "split": "holdout",
+      "splitRegime": "200k",
+      "auditSeq": 11,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 12468,
+        "fullReleaseChars": 269304,
+        "splitReleaseChars": 256836,
+        "releaseSacrifice": 0.046297121468674804,
+        "identity": {
+          "actualReleaseChars": 256836,
+          "actualRewriteChars": 23234,
+          "releaseLostChars": 12468,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 12468,
+        "fullReleaseChars": 269304,
+        "splitReleaseChars": 256836,
+        "releaseSacrifice": 0.046297121468674804,
+        "identity": {
+          "actualReleaseChars": 256836,
+          "actualRewriteChars": 23234,
+          "releaseLostChars": 12468,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-011-cache-consistency-PF-01",
+      "task": "T-011",
+      "arm": "PF",
+      "split": "holdout",
+      "splitRegime": "200k",
+      "auditSeq": 9,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 17209,
+        "fullReleaseChars": 204450,
+        "splitReleaseChars": 187241,
+        "releaseSacrifice": 0.08417216923453168,
+        "identity": {
+          "actualReleaseChars": 187241,
+          "actualRewriteChars": 26901,
+          "releaseLostChars": 17209,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 17209,
+        "fullReleaseChars": 204450,
+        "splitReleaseChars": 187241,
+        "releaseSacrifice": 0.08417216923453168,
+        "identity": {
+          "actualReleaseChars": 187241,
+          "actualRewriteChars": 26901,
+          "releaseLostChars": 17209,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-011-cache-consistency-PF-01",
+      "task": "T-011",
+      "arm": "PF",
+      "split": "holdout",
+      "splitRegime": "200k",
+      "auditSeq": 19,
+      "D0": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 11295,
+        "fullReleaseChars": 255674,
+        "splitReleaseChars": 244379,
+        "releaseSacrifice": 0.044177350845216956,
+        "identity": {
+          "actualReleaseChars": 244379,
+          "actualRewriteChars": 19614,
+          "releaseLostChars": 11295,
+          "diff": 0,
+          "holds": true
+        }
+      },
+      "D2": {
+        "applied": true,
+        "gateViolation": false,
+        "extraContextChars": 11295,
+        "fullReleaseChars": 255674,
+        "splitReleaseChars": 244379,
+        "releaseSacrifice": 0.044177350845216956,
+        "identity": {
+          "actualReleaseChars": 244379,
+          "actualRewriteChars": 19614,
+          "releaseLostChars": 11295,
+          "diff": 0,
+          "holds": true
+        }
+      }
+    }
+  ]
+}
