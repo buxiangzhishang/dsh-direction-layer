@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T14:33:02.944Z",
+  "generatedAt": "2027-01-01T00:30:43.392Z",
   "mode": "h1-3arm-120k-t005",
   "provider": "deepseek-account",
   "model": "deepseek-flash",
@@ -9,24 +9,45 @@
   "arms": {
     "P": {
       "label": "prune-only",
-      "runs": 1,
-      "success": 1,
+      "runs": 2,
+      "success": 2,
       "successRate": 1,
-      "medianDurationMs": 221668,
-      "meanDurationMs": 221668,
-      "medianInputTokens": 24930,
-      "medianOutputTokens": 49267,
-      "medianCacheReadTokens": 1090560,
-      "medianTotalTokens": 1164757,
-      "meanTotalTokens": 1164757,
-      "medianSteps": 27,
-      "medianAttempts": 27,
-      "medianTools": 35,
+      "medianDurationMs": 172141.5,
+      "meanDurationMs": 172141.5,
+      "medianInputTokens": 184089,
+      "medianOutputTokens": 37921,
+      "medianCacheReadTokens": 2134784,
+      "medianTotalTokens": 2356794,
+      "meanTotalTokens": 2356794,
+      "medianSteps": 32,
+      "medianAttempts": 32,
+      "medianTools": 40.5,
       "medianExternalCalls": 0,
       "medianExternalTokens": 0,
-      "completedDirection": 1,
+      "completedDirection": 2,
+      "bypassedDirection": 2,
+      "directionUpdates": 1
+    },
+    "F": {
+      "label": "forget-only",
+      "runs": 2,
+      "success": 2,
+      "successRate": 1,
+      "medianDurationMs": 136445,
+      "meanDurationMs": 136445,
+      "medianInputTokens": 715237,
+      "medianOutputTokens": 24046.5,
+      "medianCacheReadTokens": 10901184,
+      "medianTotalTokens": 11640467.5,
+      "meanTotalTokens": 11640467.5,
+      "medianSteps": 46,
+      "medianAttempts": 46,
+      "medianTools": 52,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 2,
       "bypassedDirection": 1,
-      "directionUpdates": 2
+      "directionUpdates": 1
     },
     "PF": {
       "label": "prune+forget",
@@ -48,11 +69,276 @@
       "completedDirection": 2,
       "bypassedDirection": 1,
       "directionUpdates": 2
+    },
+    "B": {
+      "label": "baseline-both-off",
+      "runs": 2,
+      "success": 2,
+      "successRate": 1,
+      "medianDurationMs": 119969,
+      "meanDurationMs": 119969,
+      "medianInputTokens": 410063,
+      "medianOutputTokens": 19244,
+      "medianCacheReadTokens": 9472320,
+      "medianTotalTokens": 9901627,
+      "meanTotalTokens": 9901627,
+      "medianSteps": 44.5,
+      "medianAttempts": 44.5,
+      "medianTools": 53,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 2,
+      "bypassedDirection": 1,
+      "directionUpdates": 1
     }
   },
   "paired": [],
   "blocked": [],
   "runs": [
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-B-01",
+      "task": "T-005-inventory-cursor",
+      "arm": "B",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 157009,
+      "observer": {
+        "steps": 67,
+        "attempts": 67,
+        "retries": 0,
+        "tools": 72,
+        "toolFailures": 2,
+        "repeatedTools": 5,
+        "totalUsage": {
+          "inputTokens": 804686,
+          "outputTokens": 23890,
+          "reasoningTokens": null,
+          "cacheReadTokens": 18426880,
+          "cacheWriteTokens": 0,
+          "totalTokens": 19255456
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 2,
+        "modelUpdates": 2,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completion-bypassed": 1,
+          "direction/update": 2,
+          "completion/rejected": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 8,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-B-02",
+      "task": "T-005-inventory-cursor",
+      "arm": "B",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 82929,
+      "observer": {
+        "steps": 22,
+        "attempts": 22,
+        "retries": 0,
+        "tools": 34,
+        "toolFailures": 0,
+        "repeatedTools": 6,
+        "totalUsage": {
+          "inputTokens": 15440,
+          "outputTokens": 14598,
+          "reasoningTokens": null,
+          "cacheReadTokens": 517760,
+          "cacheWriteTokens": 0,
+          "totalTokens": 547798
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-F-01",
+      "task": "T-005-inventory-cursor",
+      "arm": "F",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 75009,
+      "observer": {
+        "steps": 21,
+        "attempts": 21,
+        "retries": 0,
+        "tools": 30,
+        "toolFailures": 0,
+        "repeatedTools": 2,
+        "totalUsage": {
+          "inputTokens": 70812,
+          "outputTokens": 13669,
+          "reasoningTokens": null,
+          "cacheReadTokens": 1015424,
+          "cacheWriteTokens": 0,
+          "totalTokens": 1099905
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 4,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/forget-decision": 4,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 9,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-F-02",
+      "task": "T-005-inventory-cursor",
+      "arm": "F",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 197881,
+      "observer": {
+        "steps": 71,
+        "attempts": 71,
+        "retries": 0,
+        "tools": 74,
+        "toolFailures": 1,
+        "repeatedTools": 7,
+        "totalUsage": {
+          "inputTokens": 1359662,
+          "outputTokens": 34424,
+          "reasoningTokens": null,
+          "cacheReadTokens": 20786944,
+          "cacheWriteTokens": 0,
+          "totalTokens": 22181030
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 2,
+        "modelUpdates": 2,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/forget-decision": 4,
+          "direction/completion-bypassed": 2,
+          "direction/update": 2,
+          "context/forget": 2,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 8,
+      "error": null
+    },
     {
       "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-P-01",
       "task": "T-005-inventory-cursor",
@@ -113,6 +399,68 @@
       },
       "finishReason": "completed",
       "approvals": 11,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-P-02",
+      "task": "T-005-inventory-cursor",
+      "arm": "P",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 122615,
+      "observer": {
+        "steps": 37,
+        "attempts": 37,
+        "retries": 0,
+        "tools": 46,
+        "toolFailures": 0,
+        "repeatedTools": 3,
+        "totalUsage": {
+          "inputTokens": 343248,
+          "outputTokens": 26575,
+          "reasoningTokens": null,
+          "cacheReadTokens": 3179008,
+          "cacheWriteTokens": 0,
+          "totalTokens": 3548831
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/prune-skipped": 5,
+          "context/prune": 1,
+          "direction/completion-bypassed": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 5,
       "error": null
     },
     {

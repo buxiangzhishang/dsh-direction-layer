@@ -233,6 +233,33 @@ function buildPatch(runDir, arm, externalCredentialPresent) {
     `    default: ${defaultPreset}`,
     '',
   ].join('\n');
+  // Optional Alibaba Bailian (DashScope) route via the generic pi-ai adapter.
+  // Only mounted when the caller selects --provider=bailian, so existing
+  // deepseek-account / deepseek-official runs keep their exact profile.
+  if (provider === 'bailian') {
+    text += [
+      '',
+      '- insert:',
+      '    - id: llm-pi-ai-bailian',
+      "      name: '@deepseek-ai/dsh-llm-pi-ai/provider'",
+      '      config:',
+      '        provider: bailian',
+      '        displayName: Bailian (DashScope)',
+      '        apiKeyEnv: DEEPSEEK_API_KEY',
+      '        api: openai-completions',
+      '        baseURL: https://dashscope.aliyuncs.com/compatible-mode/v1',
+      '        compat:',
+      '          thinkingFormat: deepseek',
+      '        models:',
+      '          - id: deepseek-v4.1-flash',
+      '            name: DeepSeek-V4.1-Flash',
+      '            contextWindow: 1000000',
+      '            reasoningEfforts:',
+      "              'off': null",
+      '              high: high',
+      '',
+    ].join('\n');
+  }
   return text;
 }
 

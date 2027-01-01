@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T14:17:05.211Z",
+  "generatedAt": "2027-01-01T01:21:57.545Z",
   "mode": "h1-3arm-200k-dep",
   "provider": "deepseek-official",
   "model": "deepseek-flash",
@@ -9,45 +9,45 @@
   "arms": {
     "F": {
       "label": "forget-only",
-      "runs": 1,
-      "success": 1,
+      "runs": 4,
+      "success": 4,
       "successRate": 1,
-      "medianDurationMs": 135166,
-      "meanDurationMs": 135166,
-      "medianInputTokens": 495576,
-      "medianOutputTokens": 24929,
-      "medianCacheReadTokens": 6147072,
-      "medianTotalTokens": 6667577,
-      "meanTotalTokens": 6667577,
-      "medianSteps": 40,
-      "medianAttempts": 40,
-      "medianTools": 54,
+      "medianDurationMs": 151408.5,
+      "meanDurationMs": 163125,
+      "medianInputTokens": 688311,
+      "medianOutputTokens": 26495.5,
+      "medianCacheReadTokens": 10615360,
+      "medianTotalTokens": 11330166.5,
+      "meanTotalTokens": 10843707.75,
+      "medianSteps": 50.5,
+      "medianAttempts": 50.5,
+      "medianTools": 61,
       "medianExternalCalls": 0,
       "medianExternalTokens": 0,
-      "completedDirection": 1,
-      "bypassedDirection": 1,
-      "directionUpdates": 2
+      "completedDirection": 4,
+      "bypassedDirection": 3,
+      "directionUpdates": 1.5
     },
     "PF": {
       "label": "prune+forget",
-      "runs": 1,
-      "success": 1,
+      "runs": 4,
+      "success": 4,
       "successRate": 1,
-      "medianDurationMs": 142940,
-      "meanDurationMs": 142940,
-      "medianInputTokens": 518490,
-      "medianOutputTokens": 25565,
-      "medianCacheReadTokens": 3535104,
-      "medianTotalTokens": 4079159,
-      "meanTotalTokens": 4079159,
-      "medianSteps": 47,
-      "medianAttempts": 47,
-      "medianTools": 54,
+      "medianDurationMs": 225418,
+      "meanDurationMs": 217438.75,
+      "medianInputTokens": 1010313,
+      "medianOutputTokens": 42024,
+      "medianCacheReadTokens": 7780480,
+      "medianTotalTokens": 8843861.5,
+      "meanTotalTokens": 8653307.25,
+      "medianSteps": 75.5,
+      "medianAttempts": 75.5,
+      "medianTools": 96,
       "medianExternalCalls": 0,
       "medianExternalTokens": 0,
-      "completedDirection": 1,
-      "bypassedDirection": 0,
-      "directionUpdates": 0
+      "completedDirection": 4,
+      "bypassedDirection": 2,
+      "directionUpdates": 2.75
     }
   },
   "paired": [],
@@ -176,6 +176,383 @@
       },
       "finishReason": "completed",
       "approvals": 9,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-007-semver-compare-F-01",
+      "task": "T-007-semver-compare",
+      "arm": "F",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 167651,
+      "observer": {
+        "steps": 64,
+        "attempts": 64,
+        "retries": 0,
+        "tools": 68,
+        "toolFailures": 0,
+        "repeatedTools": 2,
+        "totalUsage": {
+          "inputTokens": 881046,
+          "outputTokens": 28062,
+          "reasoningTokens": null,
+          "cacheReadTokens": 15083648,
+          "cacheWriteTokens": null,
+          "totalTokens": 15992756
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "architecture_review",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/forget-decision": 5,
+          "context/forget": 3,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 9,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-007-semver-compare-PF-01",
+      "task": "T-007-semver-compare",
+      "arm": "PF",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 226216,
+      "observer": {
+        "steps": 83,
+        "attempts": 83,
+        "retries": 0,
+        "tools": 89,
+        "toolFailures": 1,
+        "repeatedTools": 6,
+        "totalUsage": {
+          "inputTokens": 806623,
+          "outputTokens": 44599,
+          "reasoningTokens": null,
+          "cacheReadTokens": 8403264,
+          "cacheWriteTokens": null,
+          "totalTokens": 9254486
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "architecture_review",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 3,
+        "modelUpdates": 3,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 4,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/prune-skipped": 9,
+          "context/forget-decision": 5,
+          "context/prune": 4,
+          "direction/completion-bypassed": 3,
+          "direction/update": 3,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 20,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-009-token-bucket-F-01",
+      "task": "T-009-token-bucket",
+      "arm": "F",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 98060,
+      "observer": {
+        "steps": 31,
+        "attempts": 31,
+        "retries": 0,
+        "tools": 33,
+        "toolFailures": 0,
+        "repeatedTools": 0,
+        "totalUsage": {
+          "inputTokens": 42682,
+          "outputTokens": 16891,
+          "reasoningTokens": null,
+          "cacheReadTokens": 1313792,
+          "cacheWriteTokens": null,
+          "totalTokens": 1373365
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/forget-decision": 6,
+          "direction/completion-bypassed": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 14,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-009-token-bucket-PF-01",
+      "task": "T-009-token-bucket",
+      "arm": "PF",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 224620,
+      "observer": {
+        "steps": 95,
+        "attempts": 95,
+        "retries": 0,
+        "tools": 103,
+        "toolFailures": 1,
+        "repeatedTools": 5,
+        "totalUsage": {
+          "inputTokens": 1242930,
+          "outputTokens": 39449,
+          "reasoningTokens": null,
+          "cacheReadTokens": 11563968,
+          "cacheWriteTokens": null,
+          "totalTokens": 12846347
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 4,
+        "modelUpdates": 4,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 4,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/prune-skipped": 11,
+          "context/forget-decision": 6,
+          "context/prune": 10,
+          "direction/update": 4,
+          "direction/completion-bypassed": 3,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 13,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-011-cache-consistency-F-01",
+      "task": "T-011-cache-consistency",
+      "arm": "F",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 251623,
+      "observer": {
+        "steps": 61,
+        "attempts": 61,
+        "retries": 0,
+        "tools": 97,
+        "toolFailures": 1,
+        "repeatedTools": 7,
+        "totalUsage": {
+          "inputTokens": 1244199,
+          "outputTokens": 49190,
+          "reasoningTokens": null,
+          "cacheReadTokens": 18047744,
+          "cacheWriteTokens": null,
+          "totalTokens": 19341133
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "architecture_review",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 4,
+        "modelUpdates": 4,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/forget-decision": 7,
+          "direction/update": 4,
+          "context/forget": 2,
+          "direction/completion-bypassed": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 12,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-011-cache-consistency-PF-01",
+      "task": "T-011-cache-consistency",
+      "arm": "PF",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 275979,
+      "observer": {
+        "steps": 68,
+        "attempts": 68,
+        "retries": 0,
+        "tools": 110,
+        "toolFailures": 2,
+        "repeatedTools": 6,
+        "totalUsage": {
+          "inputTokens": 1214003,
+          "outputTokens": 61538,
+          "reasoningTokens": null,
+          "cacheReadTokens": 7157696,
+          "cacheWriteTokens": null,
+          "totalTokens": 8433237
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "architecture_review",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 4,
+        "modelUpdates": 4,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/prune-skipped": 7,
+          "context/forget-decision": 9,
+          "context/prune": 4,
+          "direction/update": 4,
+          "context/forget": 2,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 13,
       "error": null
     }
   ]

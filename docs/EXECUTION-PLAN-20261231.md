@@ -523,3 +523,12 @@ Scoping 验收：B / P / F PASS；**PF 的 forget=0**（naive 预期 >0 的 FAIL
 - 有效部署对照（2/8）：T-002 F-01（6.67M tok）、T-002 PF-01（4.08M tok）。**T-002 PF@200k**：prune 3 次、**forget 0 次**、`context/forget-decision`×4 全部 below_threshold（候选峰值 160,827 < required 200,704）→ 与 pilot 一致，部署口径下 PF 的 forget 被抑制（方向性确认）。
 - 新任务激活观察（单 run）：T-003 P prune 3 / PF prune 0、forget 1；T-004 PF prune 0、forget 1；T-005 PF prune 3、forget 2；T-006 PF prune 1、forget 1；T-008 PF prune 3、forget 3；T-010 PF 均未触发（候选 115,946 < 120,832）。多数有效 PF run 出现 `compaction/summary` ×1–3（引擎溢出摘要路径），与 replace 共存的兼容路径在新任务上也出现。
 - **未完成 41 run**（35 扩充 + 6 部署对照）；充值后按原命令续跑（`--mode=h1-3arm-120k-tXXX --arms=B,P,F,PF --reps=2`；`--mode=h1-3arm-200k-dep --tasks=T-007,T-009,T-011 --arms=F,PF --reps=1`）。续跑会用 attempt 编号继续，不影响分析。
+
+### 20. 阶段 2 补跑完成（2027-01-01，88 个有效 run，全部 4/4）
+
+- 补跑方式：先串行（t003/t004/t005/t006/t008 补完、t010 补至 6/8），中途因用户指令改为并行；t010 与 200k 对照收尾使用阿里云百炼 API Key 路由（见下）。两次用户中断期间留下的 3 个半成品目录（t005 P-02、t010 B-02、t010 P-02）已移入 `results/quarantine-interrupted-20270101/`；9 个 401 失败目录已移入 `results/quarantine-auth-20270101/`，均不参与分析。
+- 路由变更：主账户（`deepseek-account`）配额再次耗尽后，按用户要求改用 `--provider=bailian --model=deepseek-v4.1-flash`（阿里云百炼 DashScope 兼容模式，`run.mjs` 在 `provider === 'bailian'` 时追加 `@deepseek-ai/dsh-llm-pi-ai/provider` 路由条目，apiKeyEnv 复用 `DEEPSEEK_API_KEY`，compat.thinkingFormat=deepseek）。受影响的 8 个 run：t010 B-02/P-02 与 200k 对照 T-007/T-009/T-011 × F/PF。其余 80 个 run 均为 `deepseek-account/deepseek-flash`。**同一实验存在跨 provider 混合，token 可比性列为口径限制**。
+- 120k 扩容 6 任务（T-003/T-004/T-005/T-006/T-008/T-010，48 run，全部 4/4）按臂均值/中位：B 10.32M/7.33M，P 5.67M/4.25M（均值 −45%、中位 −42%），F 13.88M/12.83M（+34%，单开更贵），PF 5.86M/3.25M（均值 −43%、中位 −56%）；C1（PF forget 触发）11/12=91.7%，C2（overlap 释放占 PF 总释放）3.0%，PF prune 激活 8/12，F forget 激活 10/12。
+- 120k 全量 10 任务 × 4 臂 × 2 reps（80 run，644.5M tokens，全部 4/4）：B 9.33M/6.66M，P 5.14M/4.02M（均值 −45%、中位 −40%，9/10 任务低于 B），F 12.38M/11.46M（+33%），PF 5.38M/3.72M（均值 −42%、中位 −44%，8/10 任务低于 B）；PF 对 P 均值 +5%、中位 −7%（无叠加收益）；C1 18/20=90%，C2 3.5%，PF prune 激活 14/20、forget 激活 18/20；F 单开 forget 激活 16/20。B 臂 6 次原生摘要、F 臂 37 次、PF 36 次。
+- 200k 部署对照（T-002/T-007/T-009/T-011 的 F/PF × 1 rep = 8 run，78.0M tokens，全部 4/4）：F 均值 10.84M/中位 11.33M（forget 激活 3/4，6 次）；PF 均值 8.65M/中位 8.84M，prune 4/4 任务触发（21 次）、forget 仅 1/4 触发（T-011 2 次）→ 相对 120k 的 90% 触发率，**默认 200k 阈值下 forget 基本被抑制**，部署价值约等于仅 prune。200k 未跑 B/P 臂，不能分离单纯 prune 的效应（按原口径仅作部署方向性对照）。
+- 全家族 88 run 累计 722.5M tokens（cacheRead 92.0%）。结论仍为方向性：2 reps、跨路由混合、激活率受 agent 策略（子代理/过滤读取绕过大 dump）影响，不能下统计结论；Phase-2 共享门控（docs/PHASE2-SHARED-AMORTIZATION-GATE.md）尚未接入代码。

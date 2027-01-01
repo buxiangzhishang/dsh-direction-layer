@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T14:26:13.129Z",
+  "generatedAt": "2026-12-31T14:53:53.458Z",
   "mode": "h1-3arm-120k-t003",
   "provider": "deepseek-account",
   "model": "deepseek-flash",
@@ -9,24 +9,45 @@
   "arms": {
     "P": {
       "label": "prune-only",
-      "runs": 1,
-      "success": 1,
+      "runs": 2,
+      "success": 2,
       "successRate": 1,
-      "medianDurationMs": 145438,
-      "meanDurationMs": 145438,
-      "medianInputTokens": 699378,
-      "medianOutputTokens": 25320,
-      "medianCacheReadTokens": 5312384,
-      "medianTotalTokens": 6037082,
-      "meanTotalTokens": 6037082,
-      "medianSteps": 50,
-      "medianAttempts": 50,
-      "medianTools": 56,
+      "medianDurationMs": 131769.5,
+      "meanDurationMs": 131769.5,
+      "medianInputTokens": 686474,
+      "medianOutputTokens": 23594,
+      "medianCacheReadTokens": 4586240,
+      "medianTotalTokens": 5296308,
+      "meanTotalTokens": 5296308,
+      "medianSteps": 48,
+      "medianAttempts": 48,
+      "medianTools": 59.5,
       "medianExternalCalls": 0,
       "medianExternalTokens": 0,
-      "completedDirection": 1,
-      "bypassedDirection": 1,
+      "completedDirection": 2,
+      "bypassedDirection": 2,
       "directionUpdates": 2
+    },
+    "F": {
+      "label": "forget-only",
+      "runs": 2,
+      "success": 2,
+      "successRate": 1,
+      "medianDurationMs": 104772,
+      "meanDurationMs": 104772,
+      "medianInputTokens": 488456.5,
+      "medianOutputTokens": 18297,
+      "medianCacheReadTokens": 6067904,
+      "medianTotalTokens": 6574657.5,
+      "meanTotalTokens": 6574657.5,
+      "medianSteps": 44,
+      "medianAttempts": 44,
+      "medianTools": 47.5,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 2,
+      "bypassedDirection": 2,
+      "directionUpdates": 1
     },
     "PF": {
       "label": "prune+forget",
@@ -48,11 +69,275 @@
       "completedDirection": 2,
       "bypassedDirection": 2,
       "directionUpdates": 2
+    },
+    "B": {
+      "label": "baseline-both-off",
+      "runs": 2,
+      "success": 2,
+      "successRate": 1,
+      "medianDurationMs": 133709.5,
+      "meanDurationMs": 133709.5,
+      "medianInputTokens": 539398,
+      "medianOutputTokens": 25003.5,
+      "medianCacheReadTokens": 12782656,
+      "medianTotalTokens": 13347057.5,
+      "meanTotalTokens": 13347057.5,
+      "medianSteps": 47.5,
+      "medianAttempts": 47.5,
+      "medianTools": 55.5,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 2,
+      "bypassedDirection": 0,
+      "directionUpdates": 1
     }
   },
   "paired": [],
   "blocked": [],
   "runs": [
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-B-01",
+      "task": "T-003-csv-parser-overlay",
+      "arm": "B",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 139560,
+      "observer": {
+        "steps": 50,
+        "attempts": 50,
+        "retries": 0,
+        "tools": 57,
+        "toolFailures": 1,
+        "repeatedTools": 7,
+        "totalUsage": {
+          "inputTokens": 539327,
+          "outputTokens": 26061,
+          "reasoningTokens": null,
+          "cacheReadTokens": 13669504,
+          "cacheWriteTokens": 0,
+          "totalTokens": 14234892
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "data_analysis",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 4,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 8,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-B-02",
+      "task": "T-003-csv-parser-overlay",
+      "arm": "B",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 127859,
+      "observer": {
+        "steps": 45,
+        "attempts": 45,
+        "retries": 0,
+        "tools": 54,
+        "toolFailures": 1,
+        "repeatedTools": 4,
+        "totalUsage": {
+          "inputTokens": 539469,
+          "outputTokens": 23946,
+          "reasoningTokens": null,
+          "cacheReadTokens": 11895808,
+          "cacheWriteTokens": 0,
+          "totalTokens": 12459223
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "data_analysis",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 2,
+        "modelUpdates": 2,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 4,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/update": 2,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 7,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-F-01",
+      "task": "T-003-csv-parser-overlay",
+      "arm": "F",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 129384,
+      "observer": {
+        "steps": 60,
+        "attempts": 60,
+        "retries": 0,
+        "tools": 64,
+        "toolFailures": 1,
+        "repeatedTools": 6,
+        "totalUsage": {
+          "inputTokens": 939434,
+          "outputTokens": 21766,
+          "reasoningTokens": null,
+          "cacheReadTokens": 11099392,
+          "cacheWriteTokens": 0,
+          "totalTokens": 12060592
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "data_analysis",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 2,
+        "modelUpdates": 2,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/forget-decision": 4,
+          "direction/completion-bypassed": 2,
+          "direction/update": 2,
+          "context/forget": 2,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 13,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-F-02",
+      "task": "T-003-csv-parser-overlay",
+      "arm": "F",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 80160,
+      "observer": {
+        "steps": 28,
+        "attempts": 28,
+        "retries": 0,
+        "tools": 31,
+        "toolFailures": 1,
+        "repeatedTools": 1,
+        "totalUsage": {
+          "inputTokens": 37479,
+          "outputTokens": 14828,
+          "reasoningTokens": null,
+          "cacheReadTokens": 1036416,
+          "cacheWriteTokens": 0,
+          "totalTokens": 1088723
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "data_analysis",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 4,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/forget-decision": 4,
+          "direction/completion-bypassed": 2,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 7,
+      "error": null
+    },
     {
       "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-P-01",
       "task": "T-003-csv-parser-overlay",
@@ -108,6 +393,69 @@
           "context/prune-skipped": 6,
           "context/prune": 3,
           "direction/completion-bypassed": 1,
+          "direction/update": 2,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 6,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-P-02",
+      "task": "T-003-csv-parser-overlay",
+      "arm": "P",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 118101,
+      "observer": {
+        "steps": 46,
+        "attempts": 46,
+        "retries": 0,
+        "tools": 63,
+        "toolFailures": 1,
+        "repeatedTools": 2,
+        "totalUsage": {
+          "inputTokens": 673570,
+          "outputTokens": 21868,
+          "reasoningTokens": null,
+          "cacheReadTokens": 3860096,
+          "cacheWriteTokens": 0,
+          "totalTokens": 4555534
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "data_analysis",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 2,
+        "modelUpdates": 2,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 4,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/prune-skipped": 7,
+          "context/prune": 3,
+          "direction/completion-bypassed": 2,
           "direction/update": 2,
           "direction/completed": 1
         }

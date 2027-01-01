@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-31T14:29:56.828Z",
+  "generatedAt": "2026-12-31T15:05:21.499Z",
   "mode": "h1-3arm-120k-t004",
   "provider": "deepseek-account",
   "model": "deepseek-flash",
@@ -9,24 +9,45 @@
   "arms": {
     "P": {
       "label": "prune-only",
-      "runs": 1,
-      "success": 1,
+      "runs": 2,
+      "success": 2,
       "successRate": 1,
-      "medianDurationMs": 190032,
-      "meanDurationMs": 190032,
-      "medianInputTokens": 951648,
-      "medianOutputTokens": 28458,
-      "medianCacheReadTokens": 17819776,
-      "medianTotalTokens": 18799882,
-      "meanTotalTokens": 18799882,
-      "medianSteps": 74,
-      "medianAttempts": 74,
-      "medianTools": 153,
+      "medianDurationMs": 136200.5,
+      "meanDurationMs": 136200.5,
+      "medianInputTokens": 483383,
+      "medianOutputTokens": 22794.5,
+      "medianCacheReadTokens": 9154304,
+      "medianTotalTokens": 9660481.5,
+      "meanTotalTokens": 9660481.5,
+      "medianSteps": 47,
+      "medianAttempts": 47,
+      "medianTools": 93,
       "medianExternalCalls": 0,
       "medianExternalTokens": 0,
-      "completedDirection": 1,
+      "completedDirection": 2,
       "bypassedDirection": 0,
-      "directionUpdates": 3
+      "directionUpdates": 1.5
+    },
+    "F": {
+      "label": "forget-only",
+      "runs": 2,
+      "success": 2,
+      "successRate": 1,
+      "medianDurationMs": 199506.5,
+      "meanDurationMs": 199506.5,
+      "medianInputTokens": 1219171,
+      "medianOutputTokens": 38615,
+      "medianCacheReadTokens": 17718656,
+      "medianTotalTokens": 18976442,
+      "meanTotalTokens": 18976442,
+      "medianSteps": 69,
+      "medianAttempts": 69,
+      "medianTools": 75.5,
+      "medianExternalCalls": 0,
+      "medianExternalTokens": 0,
+      "completedDirection": 2,
+      "bypassedDirection": 1,
+      "directionUpdates": 1.5
     },
     "PF": {
       "label": "prune+forget",
@@ -51,24 +72,24 @@
     },
     "B": {
       "label": "baseline-both-off",
-      "runs": 1,
-      "success": 1,
+      "runs": 2,
+      "success": 2,
       "successRate": 1,
-      "medianDurationMs": 174821,
-      "meanDurationMs": 174821,
-      "medianInputTokens": 14694,
-      "medianOutputTokens": 13904,
-      "medianCacheReadTokens": 597888,
-      "medianTotalTokens": 626486,
-      "meanTotalTokens": 626486,
-      "medianSteps": 25,
-      "medianAttempts": 25,
-      "medianTools": 31,
+      "medianDurationMs": 184308,
+      "meanDurationMs": 184308,
+      "medianInputTokens": 355048,
+      "medianOutputTokens": 25123.5,
+      "medianCacheReadTokens": 12163072,
+      "medianTotalTokens": 12543243.5,
+      "meanTotalTokens": 12543243.5,
+      "medianSteps": 47.5,
+      "medianAttempts": 47.5,
+      "medianTools": 55,
       "medianExternalCalls": 0,
       "medianExternalTokens": 0,
-      "completedDirection": 1,
-      "bypassedDirection": 1,
-      "directionUpdates": 0
+      "completedDirection": 2,
+      "bypassedDirection": 2,
+      "directionUpdates": 1.5
     }
   },
   "paired": [],
@@ -135,6 +156,191 @@
       "error": null
     },
     {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-B-02",
+      "task": "T-004-interval-merge",
+      "arm": "B",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 193795,
+      "observer": {
+        "steps": 70,
+        "attempts": 70,
+        "retries": 0,
+        "tools": 79,
+        "toolFailures": 1,
+        "repeatedTools": 6,
+        "totalUsage": {
+          "inputTokens": 695402,
+          "outputTokens": 36343,
+          "reasoningTokens": null,
+          "cacheReadTokens": 23728256,
+          "cacheWriteTokens": 0,
+          "totalTokens": 24460001
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 3,
+        "modelUpdates": 3,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 6,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "direction/completion-bypassed": 1,
+          "direction/update": 3,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 11,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-01",
+      "task": "T-004-interval-merge",
+      "arm": "F",
+      "attempt": 1,
+      "rep": 1,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 220875,
+      "observer": {
+        "steps": 68,
+        "attempts": 68,
+        "retries": 0,
+        "tools": 77,
+        "toolFailures": 2,
+        "repeatedTools": 9,
+        "totalUsage": {
+          "inputTokens": 1590997,
+          "outputTokens": 45069,
+          "reasoningTokens": null,
+          "cacheReadTokens": 17619968,
+          "cacheWriteTokens": 0,
+          "totalTokens": 19256034
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 3,
+        "modelUpdates": 3,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 5,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/forget-decision": 5,
+          "direction/completion-bypassed": 1,
+          "direction/update": 3,
+          "context/forget": 3,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 10,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-02",
+      "task": "T-004-interval-merge",
+      "arm": "F",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 178138,
+      "observer": {
+        "steps": 70,
+        "attempts": 70,
+        "retries": 0,
+        "tools": 74,
+        "toolFailures": 1,
+        "repeatedTools": 7,
+        "totalUsage": {
+          "inputTokens": 847345,
+          "outputTokens": 32161,
+          "reasoningTokens": null,
+          "cacheReadTokens": 17817344,
+          "cacheWriteTokens": 0,
+          "totalTokens": 18696850
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 4,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/forget-decision": 5,
+          "context/forget": 3,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 10,
+      "error": null
+    },
+    {
       "runId": "h1-3arm-120k-t004-T-004-interval-merge-P-01",
       "task": "T-004-interval-merge",
       "arm": "P",
@@ -194,6 +400,66 @@
       },
       "finishReason": "completed",
       "approvals": 14,
+      "error": null
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-P-02",
+      "task": "T-004-interval-merge",
+      "arm": "P",
+      "attempt": 2,
+      "rep": 2,
+      "status": "completed",
+      "grade": {
+        "ok": true,
+        "passed": 4,
+        "total": 4
+      },
+      "durationMs": 82369,
+      "observer": {
+        "steps": 20,
+        "attempts": 20,
+        "retries": 0,
+        "tools": 33,
+        "toolFailures": 0,
+        "repeatedTools": 6,
+        "totalUsage": {
+          "inputTokens": 15118,
+          "outputTokens": 17131,
+          "reasoningTokens": null,
+          "cacheReadTokens": 488832,
+          "cacheWriteTokens": 0,
+          "totalTokens": 521081
+        }
+      },
+      "external": {
+        "autoCalls": 0,
+        "manualCalls": 0,
+        "ok": 0,
+        "tokens": 0
+      },
+      "direction": {
+        "mode": "code_change",
+        "auto": true,
+        "completed": true,
+        "cardInitialized": true,
+        "cardSource": "model",
+        "providerStatus": "not_configured",
+        "degraded": false,
+        "updateCount": 0,
+        "modelUpdates": 0,
+        "userUpdates": 0,
+        "autoRefreshCount": 0,
+        "completionEvidence": 4,
+        "completionBypass": null,
+        "recordTypes": {
+          "started": 1,
+          "direction/initial": 1,
+          "context/prune-skipped": 1,
+          "direction/completed": 1
+        }
+      },
+      "finishReason": "completed",
+      "approvals": 0,
       "error": null
     },
     {
