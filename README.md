@@ -1,6 +1,8 @@
 # 方向层（Direction Layer）
 
 > 一个 DeepSeek Harness（DSH）的 **Host + Web Client** 插件：用一张稀疏的「方向卡」控制长程任务的主线，用方向感知的上下文压缩/遗忘管理“可丢弃的工作记忆”，用可审计的长期状态保存经过证据门禁的事实与决策。
+>
+> **当前方向（2027-01-01 重写）**：G1 回算表明摊销门在 forget 路径近无约束（`factor=2` 通过 80/81），方向改为**时机判据优先**——以节点级 `readCount` / `lastReferencedSeq` 决定「何时忘」，先经 G2 再引用任务验证预测力，再接入 Phase-2 共享门控，最后做 G3 阈值剂量梯。详见 [docs/DIRECTION-20270101.md](docs/DIRECTION-20270101.md)；测试数据、现状与未来期望见 [STATUS.json](STATUS.json)。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![DSH](https://img.shields.io/badge/DSH-%5E0.4.0--rc.1-blue)
@@ -12,6 +14,7 @@
 
 ## 目录
 
+- [当前方向与现状](#当前方向与现状)
 - [一、这是什么](#一这是什么)
 - [二、创新点](#二创新点)
 - [三、五种工作模式](#三五种工作模式)
@@ -63,7 +66,7 @@
    把当前请求的 completion 预留从安全阈值中扣除：`safe = min(floor(W × thresholdRatio), W − reserved − headroomTokens)`，在 provider 因 `input + completion > window` 拒绝之前就触发压缩/遗忘，而不是等溢出后再补救。
 
 6. **缓存感知的方向遗忘与稳定前缀**
-   遗忘批量对齐 `contextForgetCacheBlockTokens`（默认 512 tokens）；tail-first 选择最近完成阶段的安全后缀；保留首个 checkpoint 作为稳定前缀锚点；缓存对齐信息写入 tombstone 审计，服务于 prefix-cache 稳定性。
+   遗忘批量对齐 `contextForgetCacheBlockTokens`（默认 512 tokens）；tail-first 选择最近完成阶段的安全后缀；保留首个 checkpoint 作为稳定前缀锚点；缓存对齐信息写入 tombstone 审计，服务于 prefix-cache 稳定性。审计另含遗忘时机观测字段：`readCount`（节点在 plan 前被模型读取的步数）、`lastReferencedSeq`（资源键在 plan 前最后一次被引用的事件 seq）与 `timing`（节点级明细）；当前仅观测，是否纳入门控待 G2 验证。
 
 7. **可恢复的压缩事务与并发保护**
    `compaction/start → compaction/summary → compaction/end` 事务；失败写 `compaction/end(error)` 配对；`inspectCompactionLock` 基于最新边界与 `session/end-seed` 判定锁与崩溃恢复；overflow/截断重试有次数上限，不会无限循环。
@@ -79,6 +82,18 @@
     - 追加式 JSONL 审计（序号单调、回滚、撕裂尾行隔离）；
     - `scripts/field-diagnostics.mjs`：把慢变量、tombstone、forget/recall、rehydration 概率、每 100 steps 事件率变成可读指标；
     - 实验 harness：`experiments/ab` 配对 A/B、`experiments/self-prefill` 自预填 pilot、P1 预注册方案。
+
+---
+
+## 当前方向与现状（2027-01-01）
+
+**一句话**：遗忘治理的主控方向是「时机」而不是「摊销」；摊销门退居兜底与计量，不再承担筛选遗忘的职责。
+
+- **实验证据**：H1 四臂 120k（10 任务 × 4 臂 × 2 reps = 80 run）中 prune 使总 token 中位降低约 40%、均值 −45%（9/10 任务低于 B）；forget 单开更贵（均值 +33%）；PF ≈ P 无叠加收益。200k 部署默认阈值下 forget 仅 1/4 任务触发（prune 4/4）。G1 回算 88 run / 81 条 `context/forget`：初稿字面口径 0/81 恒拒，改为与 prune 一致的口径后 `factor=2` 通过 80/81（唯一拒绝 T-011 PF-01 seq 33，ratio 1.95）→ 摊销门对 forget 近无约束。
+- **已落地（`f605034`）**：C-A（`Σ nodeChars(shadowedSeqs) == shadowedChars`，81/81）与 C-B（prune `cacheRewriteTokens`，112/112）固化为 3-run golden 回归；`lib/forget-timing.js` 由运行时与离线回放共用，`context/forget` 审计 detail 写入 `readCount` / `lastReferencedSeq` / `timing`（只观测，不参与门控）。
+- **观测分布**：节点级引用 503/2033 = 24.7%（span 级 81/81，无区分度）；`lastReferencedGap` 中位 8 个事件（3–33）；`readCount` 中位 8（3–22）。区分度在节点级引用与 gap，不在 span 级。
+- **下一步**：G2 再引用任务（以遗忘后是否被再引用/recall/重读为 ground truth，检验字段预测力）→ Phase-2 共享摊销门控接入 → G3 阈值剂量梯（80k / 120k / 200k）。
+- **测试基线**（`f605034` 干净检出）：`test/run.mjs` 389、`amortization` 11、`prune` 15、`forget-gate-calibration` 14、`forget-timing` 4、`forget-timing-runtime` 1，全部通过；远端 CI run `53101804763` 为 success（engine-smoke 未配置 runner 被跳过）。完整数据见 [STATUS.json](STATUS.json)。
 
 ---
 
@@ -383,7 +398,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 - **自预填 pilot（`experiments/self-prefill`）**：研究任务 baseline 97.2%，positive 100%（仅差 1 题，无法检验）；文学盲评 neutral 8.49 > scaffold 8.17 > positive 7.99（n=8/arm，同模型盲评，仅方向信号）。空泛正向自我暗示没有可靠收益。
 - **A 层诊断**：`scripts/field-diagnostics.mjs` 在真实方向层审计上得到 `pipeline_status=ok_no_activity`（10 个文件，`forget=0`、`recall=0`，9 个旧状态无 memory 字段；方向检查点 5 个）；在 A/B/v06 pilot raw 上 `forget=7`、`recall=0`。脚本现在还输出 `belowThresholdDecisions`、`forgetDecisionEvents`、`directionCheckpoints`、最近一次未执行决策的 `candidateChars/requiredChars/protectedEvidenceCount` 与采样原因分布；**P1 必须新增长程任务与数据**。
 - **P1 预注册**：见 [docs/P1-forgetting-threshold-experiment.md](docs/P1-forgetting-threshold-experiment.md)；主因子 `contextForgetThresholdChars`、第一轮 3 档 × 20 任务仅方向性、第二轮 5–6 档 × 50+ 配对 run 才估拐点；`protected_constraints`/`scoping_assertions` 已写入共享任务规格，旧任务的约束违背率仍只能标 proxy。
-- **H1 核心价值实验（规格与判分就绪，三臂尚未开跑；4 臂正交子实验进行中）**：见 [docs/H1-P1-long-horizon-task-spec.md](docs/H1-P1-long-horizon-task-spec.md)。H1 三臂为 `standard`、`direction-noforget`、`direction-full`；H1 主对比是 `direction-full vs standard`，机制对比是 `direction-noforget vs standard`，遗忘对比是 `direction-full vs direction-noforget`。规格明确了 `protected_constraints`、`scoping_assertions`、判分器隔离、回执字段、MDE/功效与固定/可变 token 账本；当前已有 T-001/T-002 两个任务与判分闭环、T-002 完成单臂真实 sanity，但**H1 三臂实验尚未开跑，H1 尚无统计结论**。当前已跑的是两个 preset 内的 4 臂正交子实验（B=剪/忘都关、P=仅 prune、F=仅 forget、PF=两者开；120k 统一 `contextForgetThresholdChars=120000`）：**10 任务 × 4 臂 × 2 reps = 80 个有效 run**（T-002…T-011，644.5M tokens，全部 4/4、scoping 0 FAIL）＋ **200k 部署对照 8 个有效 run**（T-002/T-007/T-009/T-011 的 F/PF × 1 rep，78.0M tokens，全部 4/4），合计 88 run / 722.5M tokens（cacheRead 92.0%）。120k 聚合：B 均值 9.33M／中位 6.66M，P 5.14M／4.02M（均值 −45%、中位 −40%，9/10 任务低于 B），F 12.38M／11.46M（均值 +33%，单开无净收益），PF 5.38M／3.72M（均值 −42%、中位 −44%，8/10 任务低于 B）；PF≈P（均值 +5%、中位 −7%），未见叠加收益；C1（PF forget 触发）18/20=90%、C2（overlap 释放占 PF 总释放）3.5%、C3 方差判据在 32-run 子集已通过，扩容 6 任务 48 run 单看 C1 11/12=91.7%、C2 3.0%。200k 默认阈值下 PF 的 prune 4/4 任务触发（21 次）、forget 仅 1/4 任务触发（2 次，T-011）→ 遗忘在部署默认阈值基本不触发，部署价值≈仅 prune。口径限制：最后 8 个 run（t010 B-02/P-02 与 6 个 200k 对照）因主账户配额耗尽改走阿里云百炼路由 `bailian/deepseek-v4.1-flash`（该路由已按用户决定弃用，`--provider=bailian` 已从 `run.mjs` 移除；8 个 run 保留为历史数据），其余 80 个 run 走 `deepseek-account/deepseek-flash`；2 reps 且跨路由混合，功效不足，均为方向性观察。失败/中断目录均已隔离到 `results/quarantine-*/`。规格 §1.2 的触发对称性已实现：`direction-noforget` 在 `contextForgetEnabled=false` 时与 `standard` 同线在 0.7 pressure 线上主动摘要（不写 tombstone），overflow 仍有摘要兜底；`direction-full` 仍把 pressure 治理交给 Host 字符阈值遗忘。engine smoke 已覆盖该门控。§2.3/§3.3 另明确：单用户消息任务必须由方向卡更新制造阶段边界（否则 `direction-full` 不可能产生 `forget`）；scoping 需记录 `direction_update_count`/`phase_boundary_count`、`below_threshold_decisions`、`protected_evidence_count`；`chars/4` 对中文/代码混排只是估算，P1 必须固定语言构成或分层，不能把字符阈值写成 token 剂量。
+- **H1 核心价值实验（规格与判分就绪，三臂尚未开跑；4 臂正交子实验已完成 88 run）**：见 [docs/H1-P1-long-horizon-task-spec.md](docs/H1-P1-long-horizon-task-spec.md)。H1 三臂为 `standard`、`direction-noforget`、`direction-full`；H1 主对比是 `direction-full vs standard`，机制对比是 `direction-noforget vs standard`，遗忘对比是 `direction-full vs direction-noforget`。规格明确了 `protected_constraints`、`scoping_assertions`、判分器隔离、回执字段、MDE/功效与固定/可变 token 账本；当前已有 T-001/T-002 两个任务与判分闭环、T-002 完成单臂真实 sanity，但**H1 三臂实验尚未开跑，H1 尚无统计结论**。当前已跑的是两个 preset 内的 4 臂正交子实验（B=剪/忘都关、P=仅 prune、F=仅 forget、PF=两者开；120k 统一 `contextForgetThresholdChars=120000`）：**10 任务 × 4 臂 × 2 reps = 80 个有效 run**（T-002…T-011，644.5M tokens，全部 4/4、scoping 0 FAIL）＋ **200k 部署对照 8 个有效 run**（T-002/T-007/T-009/T-011 的 F/PF × 1 rep，78.0M tokens，全部 4/4），合计 88 run / 722.5M tokens（cacheRead 92.0%）。120k 聚合：B 均值 9.33M／中位 6.66M，P 5.14M／4.02M（均值 −45%、中位 −40%，9/10 任务低于 B），F 12.38M／11.46M（均值 +33%，单开无净收益），PF 5.38M／3.72M（均值 −42%、中位 −44%，8/10 任务低于 B）；PF≈P（均值 +5%、中位 −7%），未见叠加收益；C1（PF forget 触发）18/20=90%、C2（overlap 释放占 PF 总释放）3.5%、C3 方差判据在 32-run 子集已通过，扩容 6 任务 48 run 单看 C1 11/12=91.7%、C2 3.0%。200k 默认阈值下 PF 的 prune 4/4 任务触发（21 次）、forget 仅 1/4 任务触发（2 次，T-011）→ 遗忘在部署默认阈值基本不触发，部署价值≈仅 prune。口径限制：最后 8 个 run（t010 B-02/P-02 与 6 个 200k 对照）因主账户配额耗尽改走阿里云百炼路由 `bailian/deepseek-v4.1-flash`（该路由已按用户决定弃用，`--provider=bailian` 已从 `run.mjs` 移除；8 个 run 保留为历史数据），其余 80 个 run 走 `deepseek-account/deepseek-flash`；2 reps 且跨路由混合，功效不足，均为方向性观察。失败/中断目录均已隔离到 `results/quarantine-*/`。规格 §1.2 的触发对称性已实现：`direction-noforget` 在 `contextForgetEnabled=false` 时与 `standard` 同线在 0.7 pressure 线上主动摘要（不写 tombstone），overflow 仍有摘要兜底；`direction-full` 仍把 pressure 治理交给 Host 字符阈值遗忘。engine smoke 已覆盖该门控。§2.3/§3.3 另明确：单用户消息任务必须由方向卡更新制造阶段边界（否则 `direction-full` 不可能产生 `forget`）；scoping 需记录 `direction_update_count`/`phase_boundary_count`、`below_threshold_decisions`、`protected_evidence_count`；`chars/4` 对中文/代码混排只是估算，P1 必须固定语言构成或分层，不能把字符阈值写成 token 剂量。G1 回算与时机信号结论见上文「当前方向与现状」。
 
 ## 十三、项目结构、测试与开源
 
