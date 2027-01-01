@@ -39,6 +39,7 @@ import {
   estimateSessionChars,
   estimateShadowedChars,
   executeForgetRange,
+  explicitRangeGuard,
   hasActiveCompaction,
   inspectCompactionLock,
   loadDshHelpers,
@@ -1431,7 +1432,7 @@ export function apply(ctx, rawConfig = {}) {
   }
 
   /** Validate a caller-selected surface span (used by compactRegion/compactNow). */
-  async function explicitForgetPlan(agent, { start, end } = {}) {
+  async function explicitForgetPlan(agent, { start, end, state = null, automatic = false } = {}) {
     const helpers = await loadDshHelpers();
     const nodes = Array.from(agent?.session?.surface?.nodes || []);
     const startIdx = nodes.indexOf(start);
@@ -1444,7 +1445,16 @@ export function apply(ctx, rawConfig = {}) {
     if (!helpers.toolPairingBalancedBefore(agent.session, start) || !helpers.toolPairingBalancedAfter(agent.session, end)) {
       throw new DirectionError('指定的遗忘范围会切断 tool 调用/结果配对');
     }
-    return { start, end, startIdx, endIdx, shadowedSeqs: nodes.slice(startIdx, endIdx + 1) };
+    const shadowedSeqs = nodes.slice(startIdx, endIdx + 1);
+    if (automatic) {
+      const guard = explicitRangeGuard(agent.session, state ?? (states.get(agent.id) ?? getState(agent)), { shadowedSeqs });
+      if (!guard.ok) {
+        const error = new DirectionError(`自动显式范围遗忘被方向保护拒绝：${guard.reason}`);
+        error.guardReason = guard.reason;
+        throw error;
+      }
+    }
+    return { start, end, startIdx, endIdx, shadowedSeqs };
   }
 
   /**
@@ -1561,7 +1571,16 @@ export function apply(ctx, rawConfig = {}) {
     let plan = null;
     let evaluation = null;
     if (range) {
-      plan = await explicitForgetPlan(agent, range);
+      try {
+        plan = await explicitForgetPlan(agent, {
+          ...range, state, automatic: trigger === 'compact-region',
+        });
+      } catch (error) {
+        if (trigger === 'compact-region' && error?.guardReason) {
+          return { skipped: true, reason: 'direction_protection_denied', detail: error.message, guardReason: error.guardReason };
+        }
+        throw error;
+      }
     } else if (mode === 'auto') {
       const helpers = await loadDshHelpers();
       const threshold = Number.isFinite(Number(thresholdChars))
@@ -1752,6 +1771,16 @@ export function apply(ctx, rawConfig = {}) {
 
     try {
       switch (parsed.kind) {
+        case 'risk': {
+          if (!state?.active) return { kind: 'error', text: '方向层未启用，无法设置风险等级' };
+          const previous = state.riskTier;
+          state.riskTier = parsed.riskTier;
+          state.card = { ...state.card, risk_tier: parsed.riskTier };
+          save(agent, state, 'direction/risk', 'user', `用户将风险等级设为 ${parsed.riskTier}`, {
+            riskTier: parsed.riskTier, previous,
+          });
+          return { kind: 'success', text: `风险等级已由用户设为 ${parsed.riskTier}` };
+        }
         case 'help':
           return { kind: 'success', text: USAGE };
         case 'show':
@@ -2422,7 +2451,8 @@ export function apply(ctx, rawConfig = {}) {
     /** Explicit span from CompactionEngine.compactRegion. */
     async forgetRange(agent, options = {}) {
       const state = states.get(agent.id) ?? getState(agent);
-      if (!state?.active) return { skipped: true, reason: 'layer_inactive' };
+      if (!state?.active || state.paused || state.completed) return { skipped: true, reason: 'layer_inactive' };
+      if (!config.contextForgetEnabled || config.contextOwner === 'existing') return { skipped: true, reason: 'forget_disabled' };
       return await performForget(agent, state, {
         ...options,
         range: { start: options.start, end: options.end },
