@@ -172,6 +172,12 @@ test('performForget writes readCount / lastReferencedSeq / timing from the pre-p
     assert.ok(outcome.kind === 'success', `forget failed: ${outcome.text}`);
 
     const audit = readSessionAudit(agent.id, auditDir);
+    const intent = audit.filter((r) => r.type === 'direction/surface-intent').pop();
+    const reconciled = audit.filter((r) => r.type === 'direction/surface-reconciled').pop();
+    assert.ok(intent && intent.detail?.operation === 'forget' && intent.state === null,
+      'durable state-free surface intent precedes the session commit');
+    assert.ok(reconciled && reconciled.detail?.intentId === intent.detail.intentId,
+      'surface intent is reconciled after the plugin snapshot commits');
     const forgetAudit = audit.filter((r) => r.type === 'context/forget').pop();
     assert.ok(forgetAudit, 'context/forget audit exists');
     const detail = forgetAudit.detail;

@@ -2556,6 +2556,86 @@ async function testMidPriorityCompletionGuard() {
   }
 }
 
+function testMidPriorityGuardAndAudit() {
+  for (const cmd of [
+    'if true; then rm -rf x; fi',
+    '{ rm -rf x; }',
+    'echo $(rm -rf x)',
+    'echo `rm -rf x`',
+    'if ($true) { Remove-Item -Recurse x }',
+    'gci | % { Remove-Item $_ }',
+  ]) ok(`M3: guard catches script block: ${cmd}`, matchDangerous(cmd) !== null);
+  for (const cmd of ['rm --help', 'git clean -n --force', 'echo "rm -rf /"']) {
+    ok(`M3: guard avoids false positive: ${cmd}`, matchDangerous(cmd) === null);
+  }
+}
+
+async function testMidPriorityPruneAudit() {
+  const dir = tempDir('m3-prune-audit');
+  const events = [];
+  const nodes = [];
+  const session = {
+    get seq() { return events.length; },
+    surface: { nodes, replaceGeneration: 0 },
+    eventAt(i) { return events[i]; },
+    deriveMessages() { return []; },
+    header: { cwd: dir, agentPreset: 'direction' },
+    append(type, data, opts = {}) {
+      const ev = { seq: events.length, type, data, time: 1000 + events.length * 1000 };
+      events.push(ev);
+      if (opts.surfaceOp?.op === 'replace') {
+        const i = nodes.indexOf(opts.surfaceOp.startSeq);
+        const j = nodes.indexOf(opts.surfaceOp.endSeq);
+        if (i >= 0 && j >= i) nodes.splice(i, j - i + 1, ev.seq);
+      } else if (['system/message', 'user/message', 'assistant/message', 'tool/result'].includes(type)) {
+        nodes.push(ev.seq);
+      }
+      return ev;
+    },
+  };
+  session.append('system/message', { content: [{ type: 'text', text: 'sys' }] });
+  for (let i = 0; i < 2; i += 1) {
+    session.append('tool/call', { callId: `c${i}`, name: 'read', arguments: {} });
+    session.append('tool/result', {
+      message: {
+        role: 'tool', toolCallId: `c${i}`,
+        source: { kind: 'tool', callId: `c${i}` },
+        content: [{ type: 'text', text: 'A'.repeat(30000) }],
+      },
+    });
+  }
+  const a = makeAgent('s-m3-prune', 'direction');
+  session.deriveMessages = () => [userMessage('u-m3', '整理')];
+  a.agent.session = session;
+  currentAgent = a.agent;
+  a.setMessages([userMessage('u-m3', '整理')]);
+  const h = makeHarness({
+    dataDir: dir, cooldownMs: 0, autoRefreshOnUserInput: false,
+    providerBaseUrl: '', providerModel: '', keyMode: 'environment',
+    contextOwner: 'direction', contextPruneEnabled: true,
+    contextPruneTriggerChars: 100, contextPruneMaxCharsPerResult: 20000,
+    contextPruneKeepLastN: 0, contextPruneAmortizationFactor: 1,
+  }, [a.agent]);
+  h.ctx.tokenMeter = { estimateMessage: () => 777 };
+  try {
+    await h.command('on code_change');
+    await runPreStep(h, a.agent, []);
+    const audit = readAudit({ sessionId: a.agent.id }, dir);
+    const prune = audit.filter((r) => r.type === 'context/prune').pop();
+    const shadows = events.filter((e) => e.type === 'compaction/prune');
+    ok('M3: prune uses ctx.tokenMeter.estimateMessage for shadow price',
+      !!prune && shadows.length > 0 && shadows.every((e) => e.data.shadowedTokenCount === 777),
+      JSON.stringify({ prune: !!prune, shadows: shadows.map((e) => e.data.shadowedTokenCount), skipped: audit.filter((r) => r.type === 'context/prune-skipped').map((r) => r.detail) }));
+    const intent = audit.filter((r) => r.type === 'direction/surface-intent').pop();
+    const reconciled = audit.filter((r) => r.type === 'direction/surface-reconciled').pop();
+    ok('M3: prune surface intent is durable and reconciled',
+      !!intent && intent.detail?.operation === 'prune' && intent.state === null
+      && !!reconciled && reconciled.detail?.intentId === intent.detail.intentId);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 async function main() {
   await testCoreAndParser();
   await testConfigContract();
@@ -2582,6 +2662,8 @@ async function main() {
   await testEvidenceCorrectness();
   await testMidPriorityMemoryLifecycle();
   await testMidPriorityCompletionGuard();
+  await testMidPriorityGuardAndAudit();
+  await testMidPriorityPruneAudit();
   await testBoundaryFixes();
   await testStage3Fixes();
   await testV06DirectionAwareForgetAndBrief();

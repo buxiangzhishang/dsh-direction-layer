@@ -261,6 +261,9 @@ export function apply(ctx, rawConfig = {}) {
   /** Last successfully persisted snapshot per live session, used for rollback. */
   /** @type {Map<string, any>} */
   const committed = new Map();
+  /** Last un-reconciled surface mutation intent per agent (dual-log safety audit). */
+  /** @type {Map<string, string>} */
+  const lastSurfaceIntent = new Map();
   /** Session IDs disposed while this plugin stayed loaded; cleared on agent/created. */
   const disposedIds = new Set();
   /**
@@ -654,6 +657,38 @@ export function apply(ctx, rawConfig = {}) {
     states.set(agent.id, state);
     committed.set(agent.id, cloneJson(next));
     return auditPath;
+  }
+
+  /**
+   * Dual-log safety: the DSH session surface is committed before the plugin
+   * JSONL snapshot. Append a durable pending-intent record first so a failed
+   * save is diagnosable and reconcilable instead of falsely claiming "unchanged".
+   */
+  function writeSurfaceIntent(agent, operation, detail = {}) {
+    const intentId = `${operation}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    try {
+      store.append(agent.id, {
+        v: 1, seq: null, at: new Date().toISOString(),
+        type: 'direction/surface-intent', actor: 'system',
+        summary: `${operation} 的 surface 改写意图（待插件账本对账）`,
+        detail: { intentId, operation, ...detail }, state: null,
+      });
+      lastSurfaceIntent.set(agent.id, intentId);
+    } catch { /* best effort: caller still reports the honest failure */ }
+    return intentId;
+  }
+
+  /** Mark a surface intent reconciled after the plugin snapshot commits. */
+  function writeSurfaceReconciled(agent, intentId, detail = {}) {
+    try {
+      store.append(agent.id, {
+        v: 1, seq: null, at: new Date().toISOString(),
+        type: 'direction/surface-reconciled', actor: 'system',
+        summary: 'surface 改写已与插件账本对账',
+        detail: { intentId, ...detail }, state: null,
+      });
+    } catch { /* best effort */ }
+    if (lastSurfaceIntent.get(agent.id) === intentId) lastSurfaceIntent.delete(agent.id);
   }
 
   /** Human- and model-visible explanation of one direction-layer intervention. */
@@ -1185,7 +1220,7 @@ export function apply(ctx, rawConfig = {}) {
         addTrace(payload?.agent?.id, {
           kind: 'context-prune-failed',
           tone: 'warn',
-          text: `工具输出修剪失败：${clipText(messageOf(error), 200)}；会话保持不变`,
+          text: `工具输出修剪失败：${clipText(messageOf(error), 200)}；surface 可能已改写而插件账本未提交（intent ${lastSurfaceIntent.get(payload?.agent?.id) || 'none'}），会话未回滚`,
         });
       } catch { /* best effort */ }
     }
@@ -1228,7 +1263,7 @@ export function apply(ctx, rawConfig = {}) {
         addTrace(payload?.agent?.id, {
           kind: 'context-forget-failed',
           tone: 'warn',
-          text: `自动上下文遗忘失败：${clipText(messageOf(error), 200)}；当前方向与上下文保持不变`,
+          text: `自动上下文遗忘失败：${clipText(messageOf(error), 200)}；surface 可能已改写而插件账本未提交（intent ${lastSurfaceIntent.get(payload?.agent?.id) || 'none'}），会话未回滚`,
         });
       } catch { /* best effort */ }
     }
@@ -1528,7 +1563,15 @@ export function apply(ctx, rawConfig = {}) {
       }
       return { skipped: true, plan };
     }
-    const result = await executeToolOutputPrune(agent, plan.plan, { reason, actor });
+    const pruneIntentId = writeSurfaceIntent(agent, 'prune', {
+      trigger, turn, step, reason, prunedSeqs: plan.plan.pruned.map((p) => p.seq),
+    });
+    const estimateMessage = typeof ctx?.tokenMeter?.estimateMessage === 'function'
+      ? (message) => ctx.tokenMeter.estimateMessage(message)
+      : undefined;
+    const result = await executeToolOutputPrune(agent, plan.plan, {
+      reason, actor, ...(estimateMessage ? { estimateMessage } : {}),
+    });
     state.context = {
       ...(state.context || {}),
       lastPruneDecision: {
@@ -1553,6 +1596,10 @@ export function apply(ctx, rawConfig = {}) {
         gate: plan.diagnostics?.gate ?? null,
         protectedCounts: plan.protectedCounts ?? null,
       });
+    writeSurfaceReconciled(agent, pruneIntentId, {
+      pruned: result.pruned.length, failed: result.failed.length,
+      charsRemoved: result.charsRemoved,
+    });
     if (result.pruned.length) {
       addTrace(agent.id, {
         kind: 'context-prune',
@@ -1725,6 +1772,10 @@ export function apply(ctx, rawConfig = {}) {
       compactionId: null,
     });
     const extraText = renderBriefBlock(preview);
+    const forgetIntentId = writeSurfaceIntent(agent, 'forget', {
+      reason, actor, mode, trigger, shadowedSeqs: plan.shadowedSeqs,
+      previewChars, previewTokens, tombstonePayload: auditBase,
+    });
     const result = await executeForgetRange(agent, {
       start: plan.start,
       end: plan.end,
@@ -1780,6 +1831,9 @@ export function apply(ctx, rawConfig = {}) {
       readCount: forgetTiming ? forgetTiming.readCount.max : null,
       lastReferencedSeq: forgetTiming ? forgetTiming.lastReferencedSeq : null,
       timing: forgetTiming,
+    });
+    writeSurfaceReconciled(agent, forgetIntentId, {
+      tombstoneId: tombstone.id, compactionId: result.compactionId,
     });
     return { tombstone, result, kinds, evaluation };
   }
