@@ -1,0 +1,1533 @@
+{
+  "schema": "dsh-direction-layer/g2-dsh-rereference@1",
+  "generatedAt": "2027-01-01T09:51:42.651Z",
+  "source": {
+    "runDir": "C:\\Users\\Administrator\\Desktop\\dsh-direction-layer\\experiments\\ab\\results\\raw",
+    "validRuns": 88,
+    "analyzedRuns": 88,
+    "skippedRuns": 0,
+    "forgets": 81,
+    "shadowedNodes": 2033,
+    "keyedNodes": 859,
+    "modelCalls": 0,
+    "dshTokens": 0
+  },
+  "semantics": {
+    "timingSource": "lib/forget-timing.js (computeForgetTiming / resourceKeyOfCall / keyAliases / normalizeText)",
+    "statsSource": "workbuddy/lib/g2-rereference.mjs (auc / signalStats / thresholdTable)",
+    "planSeq": "compaction/start seq of each context/forget transaction",
+    "horizon": "(planSeq, next compaction/start seq)",
+    "preRegisteredCriteria": {
+      "recencyGapAucHoldout": {
+        "value": 0.951,
+        "threshold": 0.7,
+        "pass": true
+      },
+      "readCountAucHoldout": {
+        "value": 0.31,
+        "threshold": 0.55,
+        "pass": false
+      },
+      "gapThresholdHoldout": {
+        "passing": [],
+        "threshold": "precision>=0.70 & recall>=0.50 & no precision/recall loss vs gap!=null",
+        "pass": false
+      },
+      "allPass": false
+    },
+    "noGate": true,
+    "holdoutTasks": [
+      "T-009",
+      "T-010",
+      "T-011"
+    ]
+  },
+  "overall": {
+    "n": 859,
+    "label": "needed",
+    "positive": 379,
+    "negative": 480,
+    "baseRate": 0.441,
+    "auc": {
+      "readCount": 0.328,
+      "recencyGap": 0.933,
+      "recencyAge": 0.688,
+      "prePlanReferenced": 0.705
+    },
+    "positiveMedian": {
+      "readCount": 4,
+      "gap": 9,
+      "age": 45
+    },
+    "negativeMedian": {
+      "readCount": 6,
+      "gap": 34,
+      "age": 60
+    },
+    "positiveMeanReadCount": 5.343,
+    "negativeMeanReadCount": 6.369,
+    "counts": {
+      "reread": 344,
+      "research": 2,
+      "rewrite": 297,
+      "repoint": 379,
+      "repointExec": 376,
+      "error": 18,
+      "correction": 2,
+      "staleBeforePlan": 88,
+      "freshNeeded": 302,
+      "neededExec": 376,
+      "reuse": 344
+    }
+  },
+  "byArm": {
+    "F": {
+      "n": 332,
+      "label": "needed",
+      "positive": 189,
+      "negative": 143,
+      "baseRate": 0.569,
+      "auc": {
+        "readCount": 0.24,
+        "recencyGap": 0.934,
+        "recencyAge": 0.739,
+        "prePlanReferenced": 0.71
+      },
+      "positiveMedian": {
+        "readCount": 4,
+        "gap": 10,
+        "age": 41
+      },
+      "negativeMedian": {
+        "readCount": 6,
+        "gap": 49,
+        "age": 56
+      },
+      "positiveMeanReadCount": 4.598,
+      "negativeMeanReadCount": 6.336,
+      "counts": {
+        "reread": 172,
+        "research": 0,
+        "rewrite": 155,
+        "repoint": 189,
+        "repointExec": 188,
+        "error": 10,
+        "correction": 2,
+        "staleBeforePlan": 38,
+        "freshNeeded": 151,
+        "neededExec": 188,
+        "reuse": 172
+      }
+    },
+    "PF": {
+      "n": 527,
+      "label": "needed",
+      "positive": 190,
+      "negative": 337,
+      "baseRate": 0.361,
+      "auc": {
+        "readCount": 0.395,
+        "recencyGap": 0.941,
+        "recencyAge": 0.627,
+        "prePlanReferenced": 0.702
+      },
+      "positiveMedian": {
+        "readCount": 5,
+        "gap": 8,
+        "age": 49
+      },
+      "negativeMedian": {
+        "readCount": 5,
+        "gap": 33,
+        "age": 62
+      },
+      "positiveMeanReadCount": 6.084,
+      "negativeMeanReadCount": 6.383,
+      "counts": {
+        "reread": 172,
+        "research": 2,
+        "rewrite": 142,
+        "repoint": 190,
+        "repointExec": 188,
+        "error": 8,
+        "correction": 0,
+        "staleBeforePlan": 50,
+        "freshNeeded": 151,
+        "neededExec": 188,
+        "reuse": 172
+      }
+    }
+  },
+  "byRegime": {
+    "120k": {
+      "n": 770,
+      "label": "needed",
+      "positive": 350,
+      "negative": 420,
+      "baseRate": 0.455,
+      "auc": {
+        "readCount": 0.347,
+        "recencyGap": 0.93,
+        "recencyAge": 0.679,
+        "prePlanReferenced": 0.719
+      },
+      "positiveMedian": {
+        "readCount": 4,
+        "gap": 8,
+        "age": 46
+      },
+      "negativeMedian": {
+        "readCount": 5,
+        "gap": 33,
+        "age": 60
+      },
+      "positiveMeanReadCount": 5.351,
+      "negativeMeanReadCount": 6.219,
+      "counts": {
+        "reread": 318,
+        "research": 2,
+        "rewrite": 270,
+        "repoint": 350,
+        "repointExec": 347,
+        "error": 18,
+        "correction": 2,
+        "staleBeforePlan": 82,
+        "freshNeeded": 279,
+        "neededExec": 347,
+        "reuse": 318
+      }
+    },
+    "200k": {
+      "n": 89,
+      "label": "needed",
+      "positive": 29,
+      "negative": 60,
+      "baseRate": 0.326,
+      "auc": {
+        "readCount": 0.192,
+        "recencyGap": 0.993,
+        "recencyAge": 0.793,
+        "prePlanReferenced": 0.625
+      },
+      "positiveMedian": {
+        "readCount": 3,
+        "gap": 11,
+        "age": 36
+      },
+      "negativeMedian": {
+        "readCount": 6,
+        "gap": 38,
+        "age": 58.5
+      },
+      "positiveMeanReadCount": 5.241,
+      "negativeMeanReadCount": 7.417,
+      "counts": {
+        "reread": 26,
+        "research": 0,
+        "rewrite": 27,
+        "repoint": 29,
+        "repointExec": 29,
+        "error": 0,
+        "correction": 0,
+        "staleBeforePlan": 6,
+        "freshNeeded": 23,
+        "neededExec": 29,
+        "reuse": 26
+      }
+    }
+  },
+  "bySplit": {
+    "train": {
+      "n": 570,
+      "label": "needed",
+      "positive": 264,
+      "negative": 306,
+      "baseRate": 0.463,
+      "auc": {
+        "readCount": 0.338,
+        "recencyGap": 0.925,
+        "recencyAge": 0.666,
+        "prePlanReferenced": 0.684
+      },
+      "positiveMedian": {
+        "readCount": 4,
+        "gap": 8,
+        "age": 45
+      },
+      "negativeMedian": {
+        "readCount": 6,
+        "gap": 33,
+        "age": 58.5
+      },
+      "positiveMeanReadCount": 5.379,
+      "negativeMeanReadCount": 6.389,
+      "counts": {
+        "reread": 243,
+        "research": 2,
+        "rewrite": 205,
+        "repoint": 264,
+        "repointExec": 262,
+        "error": 5,
+        "correction": 0,
+        "staleBeforePlan": 61,
+        "freshNeeded": 214,
+        "neededExec": 262,
+        "reuse": 243
+      }
+    },
+    "holdout": {
+      "n": 289,
+      "label": "needed",
+      "positive": 115,
+      "negative": 174,
+      "baseRate": 0.398,
+      "auc": {
+        "readCount": 0.31,
+        "recencyGap": 0.951,
+        "recencyAge": 0.733,
+        "prePlanReferenced": 0.746
+      },
+      "positiveMedian": {
+        "readCount": 4,
+        "gap": 11,
+        "age": 44
+      },
+      "negativeMedian": {
+        "readCount": 5.5,
+        "gap": 37,
+        "age": 62
+      },
+      "positiveMeanReadCount": 5.261,
+      "negativeMeanReadCount": 6.333,
+      "counts": {
+        "reread": 101,
+        "research": 0,
+        "rewrite": 92,
+        "repoint": 115,
+        "repointExec": 114,
+        "error": 13,
+        "correction": 2,
+        "staleBeforePlan": 27,
+        "freshNeeded": 88,
+        "neededExec": 114,
+        "reuse": 101
+      }
+    }
+  },
+  "byKeyKind": {
+    "path": {
+      "n": 721,
+      "label": "needed",
+      "positive": 257,
+      "negative": 464,
+      "baseRate": 0.356,
+      "auc": {
+        "readCount": 0.365,
+        "recencyGap": 0.904,
+        "recencyAge": 0.655,
+        "prePlanReferenced": 0.689
+      },
+      "positiveMedian": {
+        "readCount": 5,
+        "gap": 10,
+        "age": 48
+      },
+      "negativeMedian": {
+        "readCount": 6,
+        "gap": 34,
+        "age": 59
+      },
+      "positiveMeanReadCount": 5.615,
+      "negativeMeanReadCount": 6.256,
+      "counts": {
+        "reread": 234,
+        "research": 2,
+        "rewrite": 197,
+        "repoint": 257,
+        "repointExec": 254,
+        "error": 13,
+        "correction": 1,
+        "staleBeforePlan": 74,
+        "freshNeeded": 194,
+        "neededExec": 254,
+        "reuse": 234
+      }
+    },
+    "command": {
+      "n": 138,
+      "label": "needed",
+      "positive": 122,
+      "negative": 16,
+      "baseRate": 0.884,
+      "auc": {
+        "readCount": 0.236,
+        "recencyGap": 0.996,
+        "recencyAge": 0.749,
+        "prePlanReferenced": 0.719
+      },
+      "positiveMedian": {
+        "readCount": 3,
+        "gap": 8,
+        "age": 34
+      },
+      "negativeMedian": {
+        "readCount": 10.5,
+        "gap": 35,
+        "age": 102.5
+      },
+      "positiveMeanReadCount": 4.77,
+      "negativeMeanReadCount": 9.625,
+      "counts": {
+        "reread": 110,
+        "research": 0,
+        "rewrite": 100,
+        "repoint": 122,
+        "repointExec": 122,
+        "error": 5,
+        "correction": 1,
+        "staleBeforePlan": 14,
+        "freshNeeded": 108,
+        "neededExec": 122,
+        "reuse": 110
+      }
+    }
+  },
+  "thresholds": {
+    "label": "needed",
+    "total": 859,
+    "positives": 379,
+    "baseRate": 0.441,
+    "gap": [
+      {
+        "threshold": "gap<=2",
+        "kept": 0,
+        "keptShare": 0,
+        "recalled": 0,
+        "precision": 0,
+        "recall": 0,
+        "lift": 0,
+        "missed": 379
+      },
+      {
+        "threshold": "gap<=4",
+        "kept": 13,
+        "keptShare": 0.015,
+        "recalled": 13,
+        "precision": 1,
+        "recall": 0.034,
+        "lift": 2.266,
+        "missed": 366
+      },
+      {
+        "threshold": "gap<=6",
+        "kept": 106,
+        "keptShare": 0.123,
+        "recalled": 106,
+        "precision": 1,
+        "recall": 0.28,
+        "lift": 2.266,
+        "missed": 273
+      },
+      {
+        "threshold": "gap<=8",
+        "kept": 175,
+        "keptShare": 0.204,
+        "recalled": 175,
+        "precision": 1,
+        "recall": 0.462,
+        "lift": 2.266,
+        "missed": 204
+      },
+      {
+        "threshold": "gap<=12",
+        "kept": 313,
+        "keptShare": 0.364,
+        "recalled": 313,
+        "precision": 1,
+        "recall": 0.826,
+        "lift": 2.266,
+        "missed": 66
+      },
+      {
+        "threshold": "gap<=16",
+        "kept": 334,
+        "keptShare": 0.389,
+        "recalled": 334,
+        "precision": 1,
+        "recall": 0.881,
+        "lift": 2.266,
+        "missed": 45
+      },
+      {
+        "threshold": "gap<=24",
+        "kept": 365,
+        "keptShare": 0.425,
+        "recalled": 335,
+        "precision": 0.918,
+        "recall": 0.884,
+        "lift": 2.08,
+        "missed": 44
+      },
+      {
+        "threshold": "gap<=32",
+        "kept": 435,
+        "keptShare": 0.506,
+        "recalled": 342,
+        "precision": 0.786,
+        "recall": 0.902,
+        "lift": 1.782,
+        "missed": 37
+      },
+      {
+        "threshold": "gap<=48",
+        "kept": 542,
+        "keptShare": 0.631,
+        "recalled": 348,
+        "precision": 0.642,
+        "recall": 0.918,
+        "lift": 1.455,
+        "missed": 31
+      },
+      {
+        "threshold": "gap<=64",
+        "kept": 573,
+        "keptShare": 0.667,
+        "recalled": 348,
+        "precision": 0.607,
+        "recall": 0.918,
+        "lift": 1.377,
+        "missed": 31
+      },
+      {
+        "threshold": "gap<=128",
+        "kept": 600,
+        "keptShare": 0.698,
+        "recalled": 352,
+        "precision": 0.587,
+        "recall": 0.929,
+        "lift": 1.33,
+        "missed": 27
+      }
+    ],
+    "readCount": [
+      {
+        "threshold": "readCount>=4",
+        "kept": 687,
+        "keptShare": 0.8,
+        "recalled": 248,
+        "precision": 0.361,
+        "recall": 0.654,
+        "lift": 0.818,
+        "missed": 131
+      },
+      {
+        "threshold": "readCount>=8",
+        "kept": 160,
+        "keptShare": 0.186,
+        "recalled": 63,
+        "precision": 0.394,
+        "recall": 0.166,
+        "lift": 0.892,
+        "missed": 316
+      },
+      {
+        "threshold": "readCount>=12",
+        "kept": 66,
+        "keptShare": 0.077,
+        "recalled": 33,
+        "precision": 0.5,
+        "recall": 0.087,
+        "lift": 1.133,
+        "missed": 346
+      },
+      {
+        "threshold": "readCount>=20",
+        "kept": 6,
+        "keptShare": 0.007,
+        "recalled": 2,
+        "precision": 0.333,
+        "recall": 0.005,
+        "lift": 0.755,
+        "missed": 377
+      },
+      {
+        "threshold": "readCount>=30",
+        "kept": 0,
+        "keptShare": 0,
+        "recalled": 0,
+        "precision": 0,
+        "recall": 0,
+        "lift": 0,
+        "missed": 379
+      }
+    ],
+    "baseline": [
+      {
+        "threshold": "any pre-plan ref (gap!=null)",
+        "kept": 601,
+        "keptShare": 0.7,
+        "recalled": 352,
+        "precision": 0.586,
+        "recall": 0.929,
+        "lift": 1.327,
+        "missed": 27
+      },
+      {
+        "threshold": "ALL nodes",
+        "kept": 859,
+        "keptShare": 1,
+        "recalled": 379,
+        "precision": 0.441,
+        "recall": 1,
+        "lift": 1,
+        "missed": 0
+      }
+    ]
+  },
+  "holdoutThresholds": {
+    "label": "needed",
+    "total": 289,
+    "positives": 115,
+    "baseRate": 0.398,
+    "gap": [
+      {
+        "threshold": "gap<=2",
+        "kept": 0,
+        "keptShare": 0,
+        "recalled": 0,
+        "precision": 0,
+        "recall": 0,
+        "lift": 0,
+        "missed": 115
+      },
+      {
+        "threshold": "gap<=4",
+        "kept": 0,
+        "keptShare": 0,
+        "recalled": 0,
+        "precision": 0,
+        "recall": 0,
+        "lift": 0,
+        "missed": 115
+      },
+      {
+        "threshold": "gap<=6",
+        "kept": 27,
+        "keptShare": 0.093,
+        "recalled": 27,
+        "precision": 1,
+        "recall": 0.235,
+        "lift": 2.513,
+        "missed": 88
+      },
+      {
+        "threshold": "gap<=8",
+        "kept": 46,
+        "keptShare": 0.159,
+        "recalled": 46,
+        "precision": 1,
+        "recall": 0.4,
+        "lift": 2.513,
+        "missed": 69
+      },
+      {
+        "threshold": "gap<=12",
+        "kept": 91,
+        "keptShare": 0.315,
+        "recalled": 91,
+        "precision": 1,
+        "recall": 0.791,
+        "lift": 2.513,
+        "missed": 24
+      },
+      {
+        "threshold": "gap<=16",
+        "kept": 102,
+        "keptShare": 0.353,
+        "recalled": 102,
+        "precision": 1,
+        "recall": 0.887,
+        "lift": 2.513,
+        "missed": 13
+      },
+      {
+        "threshold": "gap<=24",
+        "kept": 107,
+        "keptShare": 0.37,
+        "recalled": 102,
+        "precision": 0.953,
+        "recall": 0.887,
+        "lift": 2.396,
+        "missed": 13
+      },
+      {
+        "threshold": "gap<=32",
+        "kept": 131,
+        "keptShare": 0.453,
+        "recalled": 106,
+        "precision": 0.809,
+        "recall": 0.922,
+        "lift": 2.033,
+        "missed": 9
+      },
+      {
+        "threshold": "gap<=48",
+        "kept": 164,
+        "keptShare": 0.567,
+        "recalled": 106,
+        "precision": 0.646,
+        "recall": 0.922,
+        "lift": 1.624,
+        "missed": 9
+      },
+      {
+        "threshold": "gap<=64",
+        "kept": 170,
+        "keptShare": 0.588,
+        "recalled": 106,
+        "precision": 0.624,
+        "recall": 0.922,
+        "lift": 1.567,
+        "missed": 9
+      },
+      {
+        "threshold": "gap<=128",
+        "kept": 191,
+        "keptShare": 0.661,
+        "recalled": 110,
+        "precision": 0.576,
+        "recall": 0.957,
+        "lift": 1.447,
+        "missed": 5
+      }
+    ],
+    "readCount": [
+      {
+        "threshold": "readCount>=4",
+        "kept": 241,
+        "keptShare": 0.834,
+        "recalled": 76,
+        "precision": 0.315,
+        "recall": 0.661,
+        "lift": 0.792,
+        "missed": 39
+      },
+      {
+        "threshold": "readCount>=8",
+        "kept": 52,
+        "keptShare": 0.18,
+        "recalled": 17,
+        "precision": 0.327,
+        "recall": 0.148,
+        "lift": 0.822,
+        "missed": 98
+      },
+      {
+        "threshold": "readCount>=12",
+        "kept": 21,
+        "keptShare": 0.073,
+        "recalled": 9,
+        "precision": 0.429,
+        "recall": 0.078,
+        "lift": 1.077,
+        "missed": 106
+      },
+      {
+        "threshold": "readCount>=20",
+        "kept": 0,
+        "keptShare": 0,
+        "recalled": 0,
+        "precision": 0,
+        "recall": 0,
+        "lift": 0,
+        "missed": 115
+      },
+      {
+        "threshold": "readCount>=30",
+        "kept": 0,
+        "keptShare": 0,
+        "recalled": 0,
+        "precision": 0,
+        "recall": 0,
+        "lift": 0,
+        "missed": 115
+      }
+    ],
+    "baseline": [
+      {
+        "threshold": "any pre-plan ref (gap!=null)",
+        "kept": 191,
+        "keptShare": 0.661,
+        "recalled": 110,
+        "precision": 0.576,
+        "recall": 0.957,
+        "lift": 1.447,
+        "missed": 5
+      },
+      {
+        "threshold": "ALL nodes",
+        "kept": 289,
+        "keptShare": 1,
+        "recalled": 115,
+        "precision": 0.398,
+        "recall": 1,
+        "lift": 1,
+        "missed": 0
+      }
+    ]
+  },
+  "gapBins": [
+    {
+      "range": "1-4",
+      "total": 13,
+      "needed": 13
+    },
+    {
+      "range": "5-8",
+      "total": 162,
+      "needed": 162
+    },
+    {
+      "range": "9-12",
+      "total": 138,
+      "needed": 138
+    },
+    {
+      "range": "13-16",
+      "total": 21,
+      "needed": 21
+    },
+    {
+      "range": "17-24",
+      "total": 31,
+      "needed": 1
+    },
+    {
+      "range": "25-32",
+      "total": 70,
+      "needed": 7
+    },
+    {
+      "range": "33-64",
+      "total": 138,
+      "needed": 6
+    },
+    {
+      "range": "65-∞",
+      "total": 28,
+      "needed": 4
+    },
+    {
+      "range": "null (never pre-plan referenced)",
+      "total": 258,
+      "needed": 27
+    }
+  ],
+  "gateDecision": "STOP: joint pre-registered criteria fail (readCount AUC reverse; criterion 3 subset constraint unattainable). Timing signals remain observation-only; gap-only protection shows a strong holdout signal and warrants a separate pre-registered node-level shadow replay before any gate wiring.",
+  "perRun": [
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-B-01",
+      "arm": "B",
+      "task": "T-002",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-B-02",
+      "arm": "B",
+      "task": "T-002",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-F-01",
+      "arm": "F",
+      "task": "T-002",
+      "regime": "120k",
+      "forgets": 2,
+      "keyedNodes": 13
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-F-02",
+      "arm": "F",
+      "task": "T-002",
+      "regime": "120k",
+      "forgets": 2,
+      "keyedNodes": 11
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-P-01",
+      "arm": "P",
+      "task": "T-002",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-P-02",
+      "arm": "P",
+      "task": "T-002",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-PF-01",
+      "arm": "PF",
+      "task": "T-002",
+      "regime": "120k",
+      "forgets": 1,
+      "keyedNodes": 13
+    },
+    {
+      "runId": "h1-3arm-120k-t002-T-002-multispan-ledger-PF-02",
+      "arm": "PF",
+      "task": "T-002",
+      "regime": "120k",
+      "forgets": 2,
+      "keyedNodes": 23
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-B-01",
+      "arm": "B",
+      "task": "T-003",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-B-02",
+      "arm": "B",
+      "task": "T-003",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-F-01",
+      "arm": "F",
+      "task": "T-003",
+      "regime": "120k",
+      "forgets": 2,
+      "keyedNodes": 14
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-F-02",
+      "arm": "F",
+      "task": "T-003",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-P-01",
+      "arm": "P",
+      "task": "T-003",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-P-02",
+      "arm": "P",
+      "task": "T-003",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-PF-01",
+      "arm": "PF",
+      "task": "T-003",
+      "regime": "120k",
+      "forgets": 1,
+      "keyedNodes": 19
+    },
+    {
+      "runId": "h1-3arm-120k-t003-T-003-csv-parser-overlay-PF-02",
+      "arm": "PF",
+      "task": "T-003",
+      "regime": "120k",
+      "forgets": 2,
+      "keyedNodes": 39
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-B-01",
+      "arm": "B",
+      "task": "T-004",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-B-02",
+      "arm": "B",
+      "task": "T-004",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-01",
+      "arm": "F",
+      "task": "T-004",
+      "regime": "120k",
+      "forgets": 3,
+      "keyedNodes": 17
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-F-02",
+      "arm": "F",
+      "task": "T-004",
+      "regime": "120k",
+      "forgets": 3,
+      "keyedNodes": 20
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-P-01",
+      "arm": "P",
+      "task": "T-004",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-P-02",
+      "arm": "P",
+      "task": "T-004",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-PF-01",
+      "arm": "PF",
+      "task": "T-004",
+      "regime": "120k",
+      "forgets": 1,
+      "keyedNodes": 17
+    },
+    {
+      "runId": "h1-3arm-120k-t004-T-004-interval-merge-PF-02",
+      "arm": "PF",
+      "task": "T-004",
+      "regime": "120k",
+      "forgets": 3,
+      "keyedNodes": 45
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-B-01",
+      "arm": "B",
+      "task": "T-005",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-B-02",
+      "arm": "B",
+      "task": "T-005",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-F-01",
+      "arm": "F",
+      "task": "T-005",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-F-02",
+      "arm": "F",
+      "task": "T-005",
+      "regime": "120k",
+      "forgets": 2,
+      "keyedNodes": 13
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-P-01",
+      "arm": "P",
+      "task": "T-005",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-P-02",
+      "arm": "P",
+      "task": "T-005",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-PF-01",
+      "arm": "PF",
+      "task": "T-005",
+      "regime": "120k",
+      "forgets": 2,
+      "keyedNodes": 40
+    },
+    {
+      "runId": "h1-3arm-120k-t005-T-005-inventory-cursor-PF-02",
+      "arm": "PF",
+      "task": "T-005",
+      "regime": "120k",
+      "forgets": 1,
+      "keyedNodes": 6
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-B-01",
+      "arm": "B",
+      "task": "T-006",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-B-02",
+      "arm": "B",
+      "task": "T-006",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-F-01",
+      "arm": "F",
+      "task": "T-006",
+      "regime": "120k",
+      "forgets": 3,
+      "keyedNodes": 20
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-F-02",
+      "arm": "F",
+      "task": "T-006",
+      "regime": "120k",
+      "forgets": 1,
+      "keyedNodes": 6
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-P-01",
+      "arm": "P",
+      "task": "T-006",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-P-02",
+      "arm": "P",
+      "task": "T-006",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-PF-01",
+      "arm": "PF",
+      "task": "T-006",
+      "regime": "120k",
+      "forgets": 1,
+      "keyedNodes": 19
+    },
+    {
+      "runId": "h1-3arm-120k-t006-T-006-priority-emitter-PF-02",
+      "arm": "PF",
+      "task": "T-006",
+      "regime": "120k",
+      "forgets": 3,
+      "keyedNodes": 29
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-B-01",
+      "arm": "B",
+      "task": "T-007",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-B-02",
+      "arm": "B",
+      "task": "T-007",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-01",
+      "arm": "F",
+      "task": "T-007",
+      "regime": "120k",
+      "forgets": 3,
+      "keyedNodes": 22
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-F-02",
+      "arm": "F",
+      "task": "T-007",
+      "regime": "120k",
+      "forgets": 3,
+      "keyedNodes": 17
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-P-01",
+      "arm": "P",
+      "task": "T-007",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-P-02",
+      "arm": "P",
+      "task": "T-007",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-PF-01",
+      "arm": "PF",
+      "task": "T-007",
+      "regime": "120k",
+      "forgets": 1,
+      "keyedNodes": 24
+    },
+    {
+      "runId": "h1-3arm-120k-t007-T-007-semver-compare-PF-02",
+      "arm": "PF",
+      "task": "T-007",
+      "regime": "120k",
+      "forgets": 1,
+      "keyedNodes": 18
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-B-01",
+      "arm": "B",
+      "task": "T-008",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-B-02",
+      "arm": "B",
+      "task": "T-008",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-F-01",
+      "arm": "F",
+      "task": "T-008",
+      "regime": "120k",
+      "forgets": 1,
+      "keyedNodes": 15
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-F-02",
+      "arm": "F",
+      "task": "T-008",
+      "regime": "120k",
+      "forgets": 4,
+      "keyedNodes": 33
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-P-01",
+      "arm": "P",
+      "task": "T-008",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-P-02",
+      "arm": "P",
+      "task": "T-008",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-PF-01",
+      "arm": "PF",
+      "task": "T-008",
+      "regime": "120k",
+      "forgets": 3,
+      "keyedNodes": 23
+    },
+    {
+      "runId": "h1-3arm-120k-t008-T-008-template-engine-PF-02",
+      "arm": "PF",
+      "task": "T-008",
+      "regime": "120k",
+      "forgets": 1,
+      "keyedNodes": 22
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-B-01",
+      "arm": "B",
+      "task": "T-009",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-B-02",
+      "arm": "B",
+      "task": "T-009",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-F-01",
+      "arm": "F",
+      "task": "T-009",
+      "regime": "120k",
+      "forgets": 3,
+      "keyedNodes": 17
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-F-02",
+      "arm": "F",
+      "task": "T-009",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-P-01",
+      "arm": "P",
+      "task": "T-009",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-P-02",
+      "arm": "P",
+      "task": "T-009",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-01",
+      "arm": "PF",
+      "task": "T-009",
+      "regime": "120k",
+      "forgets": 3,
+      "keyedNodes": 39
+    },
+    {
+      "runId": "h1-3arm-120k-t009-T-009-token-bucket-PF-02",
+      "arm": "PF",
+      "task": "T-009",
+      "regime": "120k",
+      "forgets": 4,
+      "keyedNodes": 55
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-B-01",
+      "arm": "B",
+      "task": "T-010",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-B-02",
+      "arm": "B",
+      "task": "T-010",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-F-01",
+      "arm": "F",
+      "task": "T-010",
+      "regime": "120k",
+      "forgets": 2,
+      "keyedNodes": 20
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-F-02",
+      "arm": "F",
+      "task": "T-010",
+      "regime": "120k",
+      "forgets": 2,
+      "keyedNodes": 33
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-P-01",
+      "arm": "P",
+      "task": "T-010",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-P-02",
+      "arm": "P",
+      "task": "T-010",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-PF-01",
+      "arm": "PF",
+      "task": "T-010",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t010-T-010-topo-sort-PF-02",
+      "arm": "PF",
+      "task": "T-010",
+      "regime": "120k",
+      "forgets": 2,
+      "keyedNodes": 10
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-B-01",
+      "arm": "B",
+      "task": "T-011",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-B-02",
+      "arm": "B",
+      "task": "T-011",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-F-01",
+      "arm": "F",
+      "task": "T-011",
+      "regime": "120k",
+      "forgets": 1,
+      "keyedNodes": 9
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-F-02",
+      "arm": "F",
+      "task": "T-011",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-P-01",
+      "arm": "P",
+      "task": "T-011",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-P-02",
+      "arm": "P",
+      "task": "T-011",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-PF-01",
+      "arm": "PF",
+      "task": "T-011",
+      "regime": "120k",
+      "forgets": 4,
+      "keyedNodes": 49
+    },
+    {
+      "runId": "h1-3arm-120k-t011-T-011-cache-consistency-PF-02",
+      "arm": "PF",
+      "task": "T-011",
+      "regime": "120k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-002-multispan-ledger-F-01",
+      "arm": "F",
+      "task": "T-002",
+      "regime": "200k",
+      "forgets": 1,
+      "keyedNodes": 12
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-002-multispan-ledger-PF-01",
+      "arm": "PF",
+      "task": "T-002",
+      "regime": "200k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-007-semver-compare-F-01",
+      "arm": "F",
+      "task": "T-007",
+      "regime": "200k",
+      "forgets": 3,
+      "keyedNodes": 20
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-007-semver-compare-PF-01",
+      "arm": "PF",
+      "task": "T-007",
+      "regime": "200k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-009-token-bucket-F-01",
+      "arm": "F",
+      "task": "T-009",
+      "regime": "200k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-009-token-bucket-PF-01",
+      "arm": "PF",
+      "task": "T-009",
+      "regime": "200k",
+      "forgets": 0,
+      "keyedNodes": 0
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-011-cache-consistency-F-01",
+      "arm": "F",
+      "task": "T-011",
+      "regime": "200k",
+      "forgets": 2,
+      "keyedNodes": 20
+    },
+    {
+      "runId": "h1-3arm-200k-dep-T-011-cache-consistency-PF-01",
+      "arm": "PF",
+      "task": "T-011",
+      "regime": "200k",
+      "forgets": 2,
+      "keyedNodes": 37
+    }
+  ]
+}

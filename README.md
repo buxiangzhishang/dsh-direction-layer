@@ -92,7 +92,8 @@
 - **实验证据**：H1 四臂 120k（10 任务 × 4 臂 × 2 reps = 80 run）中 prune 使总 token 中位降低约 40%、均值 −45%（9/10 任务低于 B）；forget 单开更贵（均值 +33%）；PF ≈ P 无叠加收益。200k 部署默认阈值下 forget 仅 1/4 任务触发（prune 4/4）。G1 回算 88 run / 81 条 `context/forget`：初稿字面口径 0/81 恒拒，改为与 prune 一致的口径后 `factor=2` 通过 80/81（唯一拒绝 T-011 PF-01 seq 33，ratio 1.95）→ 摊销门对 forget 近无约束。
 - **已落地（`f605034`）**：C-A（`Σ nodeChars(shadowedSeqs) == shadowedChars`，81/81）与 C-B（prune `cacheRewriteTokens`，112/112）固化为 3-run golden 回归；`lib/forget-timing.js` 由运行时与离线回放共用，`context/forget` 审计 detail 写入 `readCount` / `lastReferencedSeq` / `timing`（只观测，不参与门控）。
 - **观测分布**：节点级引用 503/2033 = 24.7%（span 级 81/81，无区分度）；`lastReferencedGap` 中位 8 个事件（3–33）；`readCount` 中位 8（3–22）。区分度在节点级引用与 gap，不在 span 级。
-- **下一步**：G2 再引用任务（以遗忘后是否被再引用/recall/重读为 ground truth，检验字段预测力）→ Phase-2 共享摊销门控接入 → G3 阈值剂量梯（80k / 120k / 200k）。
+- **G2 已完成（2027-01-01，DSH 主宿主 88 run / 81 forget / 859 有键节点，零模型调用）**：`needed` 379（44.1%）；`recencyGap` AUC 0.933（留出 T-009/010/011 为 0.951），`readCount` AUC 0.328（留出 0.310，随节点年龄结构性反向）；`gap<=16` 保护规则总体与留出集均 100% 精确率（334/334、102/102），召回率 88.1% / 88.7%，但 gap 在 16 处有明显阶跃。联合预注册判据未全过（readCount 反向；判据 3 子集约束规格错误），**不接门控、不改执行器**；WorkBuddy 第二宿主独立复现同一方向（gap 0.815、readCount 0.453 反向、span 级失效）。报告见 `experiments/ab/results/g2-dsh-rereference-20270101.{json,md}`。
+- **下一步**：独立的 gap-only 预注册影子回放（按节点拆分遗忘批次，验证缓存/token 净收益与误忘约束）→ 若通过再实现 Phase-2 共享门控 → G3 阈值剂量梯（80k / 120k / 200k）。
 - **测试基线**（`f605034` 干净检出）：`test/run.mjs` 389、`amortization` 11、`prune` 15、`forget-gate-calibration` 14、`forget-timing` 4、`forget-timing-runtime` 1，全部通过；远端 CI run `53101804763` 为 success（engine-smoke 未配置 runner 被跳过）。完整数据见 [STATUS.json](STATUS.json)。
 
 ---
@@ -175,7 +176,8 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 
 - **机制**：`lib/prune.js` 把超过 `contextPruneTriggerChars`（默认 50,000 字符）的单条工具输出替换为剪枝节点，保留头 `contextPruneHeadChars`（4096）与尾 `contextPruneTailChars`（1024）字符，中间以 `[pruned tool output ...]` 标记截断；最近 `contextPruneKeepLastN`（2）条与 `contextPruneExcludeTools` 中的方向层工具不参与剪枝。
 - **协议与观测**：每个剪枝结果对应一个影子事件 `compaction/prune`，并紧邻一个单节点 `surfaceOp: {op:'replace', startSeq, endSeq}` 事件（含 `sourceEventSeqs` 供回放）；tokenMeter 按剪后重发体积计价，`compaction-basic` 摘要后仍可正确覆盖剪后节点（兼容性已由 `check-compat` K1–K6 实证）。
-- **摊销门控**：剪枝必须通过共享 `amortizationGate()`（`lib/amortization.js`）：批量释放 token ≥ `contextPruneAmortizationFactor`（默认 2）× 缓存重写 token，否则拒绝并写限流审计。当前仅 prune 路径接入共享门控；forget 路径接入共享门控属 Phase-2 多事务批量遗忘执行器（执行计划 §12.2/§14.7）待办。接入设计见 [docs/PHASE2-SHARED-AMORTIZATION-GATE.md](docs/PHASE2-SHARED-AMORTIZATION-GATE.md)；其 §8 的离线回算已完成（2027-01-01，88 run / 81 条 forget）：按初稿公式会 0/81 全拒（结构性），已修正 `rewriteChars = tombstoneChars + tail`（与 prune `reSendChars` 一致），修正后 factor=2 通过 80/81=98.8%，说明该门在 forget 上近乎无约束（只拒 1 例边界样本），时机判据需另行设计。
+- **摊销门控**：prune 与 forget 共用 `amortizationGate()`（`lib/amortization.js`）：批量释放 token ≥ 系数 × 缓存重写 token，否则拒绝并写限流审计。forget 的重写口径为 `consistentRewriteChars = tombstoneChars + tailChars`（`lib/context.js`），与 prune 的 `reSendChars` 一致；系数由 `cacheAwareFactor()` 按最近若干步真实供应商缓存命中率校正（命中率 ≥80% 收紧 1 档、发生缓存掉线或命中率 <30% 放宽 1 档）。接入设计见 [docs/PHASE2-SHARED-AMORTIZATION-GATE.md](docs/PHASE2-SHARED-AMORTIZATION-GATE.md)；其 §8 的离线回算已完成（2027-01-01，88 run / 81 条 forget）：按初稿公式会 0/81 全拒（结构性），已修正 `rewriteChars = tombstoneChars + tail`（与 prune `reSendChars` 一致），修正后 factor=2 通过 80/81=98.8%，说明该门在 forget 上近乎无约束（只拒 1 例边界样本），时机判据需另行设计。
+- **缓存命中率与阶段清窗**：`lib/usage.js` 归一化 DeepSeek/OpenAI/Anthropic 缓存字段，`/direction usage` 报告整体与逐步缓存命中率、并标注缓存掉线步骤（命中率下降 ≥25 个百分点且缓存写 ≥1000 token）。`contextClearanceEnabled` 开启时，方向卡阶段推进与 `direction_complete` 校验通过前会触发一次有界的清窗评估（`evaluatePostChangeClearance`），仅通过 prune/forget 与共享门控决定是否实际执行，并受每 turn 次数上限与失败冷却约束。缓存健康时 prune 与 forget 均按 `contextForgetCacheBlockTokens` 做块边界对齐（无对齐点则拒绝，避免为少量释放破坏整块前缀）；一次清窗最多落地一次 surface 改写，避免 prune 与 forget 连续触发两次缓存重建。缓存掉线时下一次 pre-step 合并触发一次清窗评估，落地后 `contextClearanceSettleSteps` 步内抑制常规清窗，让重建后的前缀被复用。主模型重试/请求数上限由 DSH 宿主控制，插件只观测不改写路由。
 - **默认关闭**：`contextPruneEnabled` 默认 `false`，需在 `cordis.patch.yml` 的 `dsh-direction-layer` 配置中显式开启；与 `contextForgetEnabled` 相互独立，可分别或同时开启（P / F / PF / B 四臂即由这两个开关组合）。
 - **实验观测字段**：`executed / shadowEvents / nodes / releasedTokens / rewriteTokens / skipped（按原因限流）` 写入审计；prune 决策与 forget 候选重叠记录在 `forget` 决策的 `pruneOverlap` 中（`handledSeqs / forgetCandidatesAfterPrune / overlapSeqs / overlapCount`）。
 
@@ -320,7 +322,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 - `direction_complete`：收尾前提交摘要 + 验证证据；
 - `direction_memory`：V0.5 长期状态 `promote` / `hypothesis` / `recall`。
 
-### 配置（完整 29 项）
+### 配置（完整 36 项）
 
 在 profile `cordis.patch.yml` 的 `dsh-direction-layer` 行修改 `config`；完整默认值见 `lib/core.js` 的 `DEFAULT_CONFIG`，包内 `cordis.patch.yml` 也列出一份完整默认项。当前未导出 Config schema，Settings 中可能看不到结构化表单。
 
@@ -355,6 +357,13 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 | `contextPruneExcludeTools` | `direction_propose,direction_complete,direction_memory,direction_status,direction_recall,direction_forget` | 永不剪枝的工具名逗号列表 |
 | `contextPruneMinStepGap` | `3` | 两次 prune 之间的最小 step 间隔 |
 | `contextPruneAmortizationFactor` | `2` | 摊销门控系数：释放 token 须 ≥ 系数 × 缓存重写 token |
+| `contextForgetAmortizationEnabled` | `true` | 运行时 forget 是否必须通过与 prune 共享的摊销门控（overflow 应急恢复除外） |
+| `contextForgetAmortizationFactor` | `2` | forget 摊销门控基础系数；实际系数由真实缓存命中率校正 |
+| `contextCacheFeedbackEnabled` | `true` | 是否用最近若干步供应商缓存命中率/掉缓存信号校正共享门控系数 |
+| `contextClearanceEnabled` | `false` | 是否在方向卡阶段推进与完成检查前触发有界的清窗评估；`cordis.patch.yml` 中为 `true` |
+| `contextClearanceMaxPerTurn` | `2` | 每 turn（无 turn 信息时每 60s 窗口）最多执行几次阶段清窗评估 |
+| `contextClearanceCooldownMs` | `30000` | 清窗评估发生执行异常后的冷却时间（0–600000ms） |
+| `contextClearanceSettleSteps` | `2` | 缓存掉线合并清窗落地后抑制常规 prune/forget 的步数（0–20），让重建前缀先被复用 |
 
 ---
 
@@ -379,7 +388,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 - **Host 鉴权是进程级 owner**：不是 per-session 隔离；任何 owner Peer 都能读/改窗口 key 与状态路由。
 - **默认压缩线 0.7 尚未经实验验证，且主要影响 standard 自动摘要**：它把 deepseek-flash 1M 路由的有效触发线从约 759k 提前到约 734k，可能更早、更频繁地摘要；已有实验数据基于 0.9，不能直接外推到 0.7。direction 的常规自动遗忘仍由 `contextForgetThresholdChars` 决定，不受 0.7 影响。
 - **遗忘有真实代价**：被 tombstone 的细节需要 recall 才能取回；重检索达阈值会升级并停止继续遗忘；极端保护条件可能让可遗忘空间不足，只能摘要回退或提前触发。
-- **摊销门控尚未双路径共用**：`lib/amortization.js` 要求 forget 与 prune 两条路径都调用共享 `amortizationGate()`/`degradeToViableSubset()`，当前仅 `lib/prune.js` 接入；`lib/context.js` 的 forget 路径仍按原逻辑执行，Phase-2 多事务批量遗忘执行器接入共享门控仍是执行计划 §14.7 的待办（§12.2 P-A/P-B/P-C 前置），设计草案见 [docs/PHASE2-SHARED-AMORTIZATION-GATE.md](docs/PHASE2-SHARED-AMORTIZATION-GATE.md)。
+- **摊销门控降级 API 尚未接线**：forget 与 prune 已共用 `amortizationGate()`，但 `degradeToViableSubset()` 仍仅由单测覆盖，运行时整批失败即整体拒绝，不做逐项降级；Phase-2 多事务批量遗忘执行器仍是执行计划 §14.7 的待办。
 - **长期状态/证据门禁有维护成本**：需要模型正确调用 `direction_memory`/`direction_propose`/`direction_complete`；证据不足/冲突/stale 会阻塞 `done_ready`。artifact stale 现在可通过 `verify` 或同 key 重 promote 恢复；`stale_facts` 仍没有复活路径。
 - **证据门禁仍是“来源可追溯”而非“可证伪”**：`direction_complete` 的 `verification_evidence` 仍是模型填写的字符串，Host 不重跑；`read`/`grep` 仍被记为 hard evidence。完整回执/受控检查设计与“`read`/`grep` 降级为 provenance”的改造已写入 [H1/P1 任务规格](docs/H1-P1-long-horizon-task-spec.md)，尚未实现。
 - **研究结论有限**：8 个短任务的 A/B 未显示可检测成功率提升（baseline 94% 天花板），token 约 2 倍；自预填 pilot 未显示“正向幻觉”收益；P1 遗忘强度阈值实验尚未开始；4 臂正交子实验目前 88 个有效 run（120k 10 任务 × 4 臂 × 2 reps = 80，加 200k 部署对照 8；2 reps）仅有方向性观察（prune 中位 −40%、均值 −45% token；forget 单开更贵；200k 默认阈值 forget 仅 1/4 任务触发），MDE/功效不足。方向层的长期收益仍需更难/更长程任务验证。
