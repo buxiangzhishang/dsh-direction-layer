@@ -1,6 +1,6 @@
 {
   "schema": "dsh-direction-layer/workbuddy-g2-key-audit@1",
-  "generatedAt": "2027-01-01T08:48:20.544Z",
+  "generatedAt": "2027-01-01T09:00:55.017Z",
   "baseCommit": "afaf8e9",
   "intermediateCommit": "3dfdf72",
   "scope": {
@@ -8,15 +8,43 @@
     "transcriptsWithCompaction": 19
   },
   "reverse": {
-    "total": 162,
+    "total": 163,
     "recoveredFromIntermediate": 75,
     "byCause": {
-      "shell-pseudo-alias-removed": 162
+      "shell-pseudo-alias-removed": 163
     },
     "byKeyKind": {
-      "command": 162
+      "command": 163
     },
     "samples": [
+      {
+        "sessionKey": "04a539d50b",
+        "planSeq": 1012,
+        "nodeSeq": 832,
+        "origTool": "Bash",
+        "keyKind": "command",
+        "cause": "shell-pseudo-alias-removed",
+        "oldGap": 29,
+        "oldNeeded": false,
+        "newNeeded": false,
+        "oldKey": "cd \"c:/users/administrator/desktop/dsh-direction-layer\" && node --test test/*.test.mjs 2>&1 | grep -a18 \"^not ok\" || echo \"all dsh tests pass\"; node --test test/*.test.mjs 2>&1 | tail -8",
+        "newKey": "cd \"c:/users/administrator/desktop/dsh-direction-layer\" && node --test test/*.test.mjs 2>&1 | grep -a18 \"^not ok\" || echo \"all dsh tests pass\"; node --test test/*.test.mjs 2>&1 | tail -8",
+        "sourceCommand": "cd \"C:/Users/Administrator/Desktop/dsh-direction-layer\" && node --test test/*.test.mjs 2>&1 | grep -A18 \"^not ok\" || echo \"ALL DSH TESTS PASS\"; node --test test/*.test.mjs 2>&1 | tail -8",
+        "extractedPaths": [],
+        "droppedAliases": [
+          "*.test.mjs 2>&1 | tail -8"
+        ],
+        "droppedAliasHits": [
+          {
+            "seq": 983,
+            "tool": "Bash",
+            "aliases": [
+              "*.test.mjs 2>&1 | tail -8"
+            ],
+            "snippet": "cd \"c:/users/administrator/desktop/dsh-direction-layer\" && node workbuddy/tools/g2-key-semantics-diff.mjs >/dev/null && node --test test/*.test.mjs 2>&1 | tail -8 && for f in workbuddy/test/*.test.mjs; do node \"$f\" 2>&1 | grep -e \"^# (pass|"
+          }
+        ]
+      },
       {
         "sessionKey": "dc9342e437",
         "planSeq": 173,
@@ -1153,56 +1181,20 @@
             "snippet": "py=\"/c/users/administrator/.dsh/dsh-runtimes/dsh-primary-runtime/dependencies/python/python.exe\"; cd \"c:/users/administrator/desktop/自动化/deliverables/research-pipeline\" && \"$py\" research_pipeline.py --hypothesis study-rsi-reversion-20261227"
           }
         ]
-      },
-      {
-        "sessionKey": "7231799335",
-        "planSeq": 309,
-        "nodeSeq": 83,
-        "origTool": "Bash",
-        "keyKind": "command",
-        "cause": "shell-pseudo-alias-removed",
-        "oldGap": 107,
-        "oldNeeded": false,
-        "newNeeded": false,
-        "oldKey": "ls -la \"c:/users/administrator/.local/bin\" 2>/dev/null; ls \"c:/users/administrator/.local\" 2>/dev/null; ls \"c:/users/administrator/.workbuddy/bin\" 2>/dev/null | head; find \"c:/users/administrator/.local\" \"c:/users/administrator/.workbuddy\" -maxdepth 4 -iname \"*westock*\" 2>/dev/null | head -20",
-        "newKey": "ls -la \"c:/users/administrator/.local/bin\" 2>/dev/null; ls \"c:/users/administrator/.local\" 2>/dev/null; ls \"c:/users/administrator/.workbuddy/bin\" 2>/dev/null | head; find \"c:/users/administrator/.local\" \"c:/users/administrator/.workbuddy\" -maxdepth 4 -iname \"*westock*\" 2>/dev/null | head -20",
-        "sourceCommand": "ls -la \"C:/Users/Administrator/.local/bin\" 2>/dev/null; ls \"C:/Users/Administrator/.local\" 2>/dev/null; ls \"C:/Users/Administrator/.workbuddy/bin\" 2>/dev/null | head; find \"C:/Users/Administrator/.local\" \"C:/Users/Administrator/.workbuddy\" -maxdepth 4 -iname \"*westock*\" 2>/dev/null | head -20",
-        "extractedPaths": [],
-        "droppedAliases": [
-          "null | head -20"
-        ],
-        "droppedAliasHits": [
-          {
-            "seq": 198,
-            "tool": "Bash",
-            "aliases": [
-              "null | head -20"
-            ],
-            "snippet": "python -m pip list 2>/dev/null | head -20; echo \"---315---\"; \"/c/users/administrator/appdata/local/programs/python/python315/python.exe\" -m pip list 2>/dev/null | head -20; echo \"--- search for pandas dirs ---\"; ls /c/users/administrator/.w"
-          },
-          {
-            "seq": 202,
-            "tool": "Bash",
-            "aliases": [
-              "null | head -20"
-            ],
-            "snippet": "cd \"c:/users/administrator/desktop/自动化\" && cat quant-core/check.bat 2>/dev/null | head -20; echo \"---\"; grep -rn \"python\" deliverables/research-pipeline/sample-regime-ma/raw/step_04_backtest.json 2>/dev/null | head -3; python - <<'py'\\nimpo"
-          }
-        ]
       }
     ]
   },
   "residual": {
-    "total": 53,
+    "total": 54,
     "shape": {
-      "git-status": 3,
+      "git-status": 4,
       "inspect-file": 39,
       "script-run": 8,
       "network": 1,
       "glob-ls": 2
     },
     "firstOutcomeTool": {
-      "Bash": 47,
+      "Bash": 48,
       "Read": 5,
       "Grep": 1
     },
@@ -1224,6 +1216,23 @@
         "distinctiveBases": [],
         "prePlanMentionCount": 0,
         "firstOutcomeArgs": "cd \"c:/users/administrator/desktop/dsh-direction-layer\" && git status --short && git log --oneline -4\\n检查仓库状态与最近提交"
+      },
+      {
+        "sessionKey": "04a539d50b",
+        "planSeq": 1012,
+        "nodeSeq": 987,
+        "origTool": "Bash",
+        "shape": "git-status",
+        "outcomeKinds": "repoint",
+        "firstOutcomeSeq": 1019,
+        "firstOutcomeTool": "Bash",
+        "age": 25,
+        "readCount": 1,
+        "sourceCommand": "cd \"C:/Users/Administrator/Desktop/dsh-direction-layer\" && git status --short",
+        "extractedPaths": [],
+        "distinctiveBases": [],
+        "prePlanMentionCount": 0,
+        "firstOutcomeArgs": "cd \"c:/users/administrator/desktop/dsh-direction-layer\" && git status --short && git log --oneline -5 && ls workbuddy/results\\n检查仓库状态与既有结果产物"
       },
       {
         "sessionKey": "dc9342e437",
