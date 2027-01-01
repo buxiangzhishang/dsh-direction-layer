@@ -220,4 +220,22 @@ node workbuddy/tools/g2-rereference.mjs \
 
 **结论边界**：这是独立于 DSH 的第二个宿主样本，支持「节点级 `lastReferencedSeq`/gap 具备预测力、`readCount` 单独不足、span 级判据失效」；但 `reread`/`research` 只是资源键字符串级下界，`error`/`correction` 是失败弱代理，不能据此断言「因遗忘导致任务失败」，且 WorkBuddy 自动压缩与方向层主动 forget 并非同一决策。阈值、规则与 tombstone 评估均仅观测，不接入门控、不改执行器行为。
 
-测试：`workbuddy/test/g2-rereference.test.mjs` 5 项、`g2-cold-rules.test.mjs` 3 项、`g2-tombstone.test.mjs` 4 组（过期判据与冷热结构、重引用事件与升级阈值、批次聚合、常量对齐 `lib/memory.js`）；全部合成夹具，无真实会话内容，已加入 CI。
+### 4.7 冷层当前路径指针索引（针对 350 条 cold fresh needed，离线影子评估）
+
+在 §4.6 判定全 span 内容墓碑不成立后，只针对冷层 350 条「未过期且后续被需要」的节点建立**当前路径指针索引**：只保存指向当前文件状态的规范路径，不保存被遮蔽的旧输出，消费者仍须按指针重新读取/执行命令。路径唯一从 plan 前调用参数经 `lib/forget-timing.js`（`resourceKeysOfCall` / `commandPathsOf` / `canonicalPath` / `keyAliases`）抽取，预算常数取 `lib/memory.js`（`TOMBSTONE_REF_CAP=20`、`TOMBSTONE_REF_MAX_CHARS=400`）；只观测、不接门控、不改执行器。
+
+| 指标 | 实测 | 判读 |
+|---|---:|---|
+| 冷层 fresh needed 目标 | 350 | §4.6 的目标集 |
+| 可生成当前路径指针 | **334 / 350 = 95.4%**（path 175/175、command 159/175） | 16 条无文件级路径 |
+| 每批去重指针数 p50 / p75 / p90 / max | 4 / 8 / 15 / 42 | **97 / 103 批 ≤20 条**，103 / 103 批单条 ≤400 字符 |
+| 全局去重指针 / 字符数 | 658 条 / 37,020 字符（最长单条 194） | 对比对应冷层被遮蔽输出 1,125,655 字符，节省 96.7% |
+| 后续需求事件命中指针 | 1,829 / 1,859 = 98.4%；334 个节点命中 ≥1 次 | 占可覆盖节点 100%——因指针是原键别名子集，属**可服务性**而非独立预测力 |
+| 未覆盖 16 条形态 | python-module 8、git-status 4、glob-ls 2、network 1、dotfile 1 | 工作目录/命令级状态，非文件级资源 |
+| 绝对路径时间点存在率 | 154 / 333 = 46.2%（相对路径 171 条未判定） | 缺失集中在桌面与 WorkBuddy spaces 的临时/演进文件；使用时必须做存在性检查 |
+
+**判定**：当前路径指针索引与 20 条恢复指针预算兼容（cold-only 97/103 批达标 vs 全量键仅 7/103），字符成本仅为被遮蔽输出的 3.3%，可作为 §4.6 中「全 span 内容墓碑」否定后的低成本替代方向；但 (1) 它只解决「知道该看哪个当前文件」，不能省掉重读；(2) 16 条命令级状态无法覆盖；(3) 绝对路径在录制后约 53.8% 已不存在（时间点检查，非压缩时刻），故不得把指针视为保证有效的缓存。产物：`workbuddy/lib/g2-path-index.mjs`、`workbuddy/tools/g2-path-index-eval.mjs`、`workbuddy/results/wb-g2-path-index-20270101.{json,md}`。
+
+**结论边界**：这是独立于 DSH 的第二个宿主样本，支持「节点级 `lastReferencedSeq`/gap 具备预测力、`readCount` 单独不足、span 级判据失效」；但 `reread`/`research` 只是资源键字符串级下界，`error`/`correction` 是失败弱代理，不能据此断言「因遗忘导致任务失败」，且 WorkBuddy 自动压缩与方向层主动 forget 并非同一决策。阈值、规则、tombstone 与指针索引评估均仅观测，不接入门控、不改执行器行为。
+
+测试：`workbuddy/test/g2-rereference.test.mjs` 5 项、`g2-cold-rules.test.mjs` 3 项、`g2-tombstone.test.mjs` 4 组（过期判据与冷热结构、重引用事件与升级阈值、批次聚合、常量对齐 `lib/memory.js`）、`g2-path-index.test.mjs` 4 组（指针抽取与 cwd 解析、冷层索引构造与命中、预算对齐、跨批次聚合）；全部合成夹具，无真实会话内容，已加入 CI。
