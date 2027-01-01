@@ -123,8 +123,10 @@ test('thresholdTable reports exact precision/recall/lift (observation only)', ()
   const g2 = labelCompactionG2({ events: EVENTS, compaction: COMPACTION, horizonEnd: 18 });
   const t = thresholdTable(g2.nodes, 'needed');
   assert.equal(t.baseRate, 0.5);
+  assert.equal(t.total, 2);
+  assert.equal(t.positives, 1);
   assert.deepEqual(t.gap.find((r) => r.threshold === 'gap<=4'), {
-    threshold: 'gap<=4', kept: 1, keptShare: 0.5, precision: 1, recall: 1, lift: 2,
+    threshold: 'gap<=4', kept: 1, keptShare: 0.5, recalled: 1, precision: 1, recall: 1, lift: 2, missed: 0,
   });
   assert.equal(t.readCount.find((r) => r.threshold === 'readCount>=4').kept, 0);
 });

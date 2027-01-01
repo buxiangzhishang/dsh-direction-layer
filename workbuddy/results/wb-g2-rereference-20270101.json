@@ -1,6 +1,6 @@
 {
   "schema": "dsh-direction-layer/workbuddy-g2@1",
-  "generatedAt": "2027-01-01T07:54:09.020Z",
+  "generatedAt": "2027-01-01T08:09:15.045Z",
   "scope": {
     "rootLabel": "~/.workbuddy/projects",
     "transcriptsScanned": 110,
@@ -185,47 +185,119 @@
     },
     "calibrationNeeded": {
       "label": "needed",
+      "total": 12507,
+      "positives": 4311,
       "baseRate": 0.345,
       "gap": [
         {
           "threshold": "gap<=2",
           "kept": 1,
           "keptShare": 0,
+          "recalled": 1,
           "precision": 1,
           "recall": 0,
-          "lift": 2.901
+          "lift": 2.901,
+          "missed": 4310
         },
         {
           "threshold": "gap<=4",
           "kept": 1502,
           "keptShare": 0.12,
+          "recalled": 1151,
           "precision": 0.766,
           "recall": 0.267,
-          "lift": 2.223
+          "lift": 2.223,
+          "missed": 3160
+        },
+        {
+          "threshold": "gap<=6",
+          "kept": 1756,
+          "keptShare": 0.14,
+          "recalled": 1379,
+          "precision": 0.785,
+          "recall": 0.32,
+          "lift": 2.278,
+          "missed": 2932
         },
         {
           "threshold": "gap<=8",
           "kept": 1999,
           "keptShare": 0.16,
+          "recalled": 1573,
           "precision": 0.787,
           "recall": 0.365,
-          "lift": 2.283
+          "lift": 2.283,
+          "missed": 2738
+        },
+        {
+          "threshold": "gap<=12",
+          "kept": 2365,
+          "keptShare": 0.189,
+          "recalled": 1901,
+          "precision": 0.804,
+          "recall": 0.441,
+          "lift": 2.332,
+          "missed": 2410
         },
         {
           "threshold": "gap<=16",
           "kept": 2671,
           "keptShare": 0.214,
+          "recalled": 2098,
           "precision": 0.785,
           "recall": 0.487,
-          "lift": 2.279
+          "lift": 2.279,
+          "missed": 2213
+        },
+        {
+          "threshold": "gap<=24",
+          "kept": 3022,
+          "keptShare": 0.242,
+          "recalled": 2387,
+          "precision": 0.79,
+          "recall": 0.554,
+          "lift": 2.292,
+          "missed": 1924
         },
         {
           "threshold": "gap<=32",
           "kept": 3320,
           "keptShare": 0.265,
+          "recalled": 2621,
           "precision": 0.789,
           "recall": 0.608,
-          "lift": 2.29
+          "lift": 2.29,
+          "missed": 1690
+        },
+        {
+          "threshold": "gap<=48",
+          "kept": 3582,
+          "keptShare": 0.286,
+          "recalled": 2761,
+          "precision": 0.771,
+          "recall": 0.64,
+          "lift": 2.236,
+          "missed": 1550
+        },
+        {
+          "threshold": "gap<=64",
+          "kept": 3779,
+          "keptShare": 0.302,
+          "recalled": 2898,
+          "precision": 0.767,
+          "recall": 0.672,
+          "lift": 2.225,
+          "missed": 1413
+        },
+        {
+          "threshold": "gap<=128",
+          "kept": 4565,
+          "keptShare": 0.365,
+          "recalled": 3314,
+          "precision": 0.726,
+          "recall": 0.769,
+          "lift": 2.106,
+          "missed": 997
         }
       ],
       "readCount": [
@@ -233,79 +305,191 @@
           "threshold": "readCount>=4",
           "kept": 8648,
           "keptShare": 0.691,
+          "recalled": 2746,
           "precision": 0.318,
           "recall": 0.637,
-          "lift": 0.921
+          "lift": 0.921,
+          "missed": 1565
         },
         {
           "threshold": "readCount>=8",
           "kept": 6298,
           "keptShare": 0.504,
+          "recalled": 2019,
           "precision": 0.321,
           "recall": 0.468,
-          "lift": 0.93
+          "lift": 0.93,
+          "missed": 2292
         },
         {
           "threshold": "readCount>=12",
           "kept": 5236,
           "keptShare": 0.419,
+          "recalled": 1633,
           "precision": 0.312,
           "recall": 0.379,
-          "lift": 0.905
+          "lift": 0.905,
+          "missed": 2678
         },
         {
           "threshold": "readCount>=20",
           "kept": 3666,
           "keptShare": 0.293,
+          "recalled": 1199,
           "precision": 0.327,
           "recall": 0.278,
-          "lift": 0.949
+          "lift": 0.949,
+          "missed": 3112
+        },
+        {
+          "threshold": "readCount>=30",
+          "kept": 2916,
+          "keptShare": 0.233,
+          "recalled": 909,
+          "precision": 0.312,
+          "recall": 0.211,
+          "lift": 0.904,
+          "missed": 3402
+        }
+      ],
+      "baseline": [
+        {
+          "threshold": "any pre-plan ref (gap!=null)",
+          "kept": 6479,
+          "keptShare": 0.518,
+          "recalled": 3894,
+          "precision": 0.601,
+          "recall": 0.903,
+          "lift": 1.744,
+          "missed": 417
+        },
+        {
+          "threshold": "ALL nodes",
+          "kept": 12507,
+          "keptShare": 1,
+          "recalled": 4311,
+          "precision": 0.345,
+          "recall": 1,
+          "lift": 1,
+          "missed": 0
         }
       ]
     },
     "calibrationFreeNeeded": {
       "label": "needed",
+      "total": 7466,
+      "positives": 2676,
       "baseRate": 0.358,
       "gap": [
         {
           "threshold": "gap<=2",
           "kept": 1,
           "keptShare": 0,
+          "recalled": 1,
           "precision": 1,
           "recall": 0,
-          "lift": 2.79
+          "lift": 2.79,
+          "missed": 2675
         },
         {
           "threshold": "gap<=4",
           "kept": 1029,
           "keptShare": 0.138,
+          "recalled": 801,
           "precision": 0.778,
           "recall": 0.299,
-          "lift": 2.172
+          "lift": 2.172,
+          "missed": 1875
+        },
+        {
+          "threshold": "gap<=6",
+          "kept": 1201,
+          "keptShare": 0.161,
+          "recalled": 954,
+          "precision": 0.794,
+          "recall": 0.357,
+          "lift": 2.216,
+          "missed": 1722
         },
         {
           "threshold": "gap<=8",
           "kept": 1347,
           "keptShare": 0.18,
+          "recalled": 1092,
           "precision": 0.811,
           "recall": 0.408,
-          "lift": 2.262
+          "lift": 2.262,
+          "missed": 1584
+        },
+        {
+          "threshold": "gap<=12",
+          "kept": 1580,
+          "keptShare": 0.212,
+          "recalled": 1306,
+          "precision": 0.827,
+          "recall": 0.488,
+          "lift": 2.306,
+          "missed": 1370
         },
         {
           "threshold": "gap<=16",
           "kept": 1820,
           "keptShare": 0.244,
+          "recalled": 1464,
           "precision": 0.804,
           "recall": 0.547,
-          "lift": 2.244
+          "lift": 2.244,
+          "missed": 1212
+        },
+        {
+          "threshold": "gap<=24",
+          "kept": 2019,
+          "keptShare": 0.27,
+          "recalled": 1627,
+          "precision": 0.806,
+          "recall": 0.608,
+          "lift": 2.248,
+          "missed": 1049
         },
         {
           "threshold": "gap<=32",
           "kept": 2248,
           "keptShare": 0.301,
+          "recalled": 1808,
           "precision": 0.804,
           "recall": 0.676,
-          "lift": 2.244
+          "lift": 2.244,
+          "missed": 868
+        },
+        {
+          "threshold": "gap<=48",
+          "kept": 2409,
+          "keptShare": 0.323,
+          "recalled": 1884,
+          "precision": 0.782,
+          "recall": 0.704,
+          "lift": 2.182,
+          "missed": 792
+        },
+        {
+          "threshold": "gap<=64",
+          "kept": 2473,
+          "keptShare": 0.331,
+          "recalled": 1928,
+          "precision": 0.78,
+          "recall": 0.72,
+          "lift": 2.175,
+          "missed": 748
+        },
+        {
+          "threshold": "gap<=128",
+          "kept": 2831,
+          "keptShare": 0.379,
+          "recalled": 2087,
+          "precision": 0.737,
+          "recall": 0.78,
+          "lift": 2.057,
+          "missed": 589
         }
       ],
       "readCount": [
@@ -313,33 +497,73 @@
           "threshold": "readCount>=4",
           "kept": 5020,
           "keptShare": 0.672,
+          "recalled": 1666,
           "precision": 0.332,
           "recall": 0.623,
-          "lift": 0.926
+          "lift": 0.926,
+          "missed": 1010
         },
         {
           "threshold": "readCount>=8",
           "kept": 3409,
           "keptShare": 0.457,
+          "recalled": 1192,
           "precision": 0.35,
           "recall": 0.445,
-          "lift": 0.976
+          "lift": 0.976,
+          "missed": 1484
         },
         {
           "threshold": "readCount>=12",
           "kept": 2858,
           "keptShare": 0.383,
+          "recalled": 993,
           "precision": 0.347,
           "recall": 0.371,
-          "lift": 0.969
+          "lift": 0.969,
+          "missed": 1683
         },
         {
           "threshold": "readCount>=20",
           "kept": 1900,
           "keptShare": 0.254,
+          "recalled": 749,
           "precision": 0.394,
           "recall": 0.28,
-          "lift": 1.1
+          "lift": 1.1,
+          "missed": 1927
+        },
+        {
+          "threshold": "readCount>=30",
+          "kept": 1433,
+          "keptShare": 0.192,
+          "recalled": 549,
+          "precision": 0.383,
+          "recall": 0.205,
+          "lift": 1.069,
+          "missed": 2127
+        }
+      ],
+      "baseline": [
+        {
+          "threshold": "any pre-plan ref (gap!=null)",
+          "kept": 4144,
+          "keptShare": 0.555,
+          "recalled": 2473,
+          "precision": 0.597,
+          "recall": 0.924,
+          "lift": 1.665,
+          "missed": 203
+        },
+        {
+          "threshold": "ALL nodes",
+          "kept": 7466,
+          "keptShare": 1,
+          "recalled": 2676,
+          "precision": 0.358,
+          "recall": 1,
+          "lift": 1,
+          "missed": 0
         }
       ]
     },

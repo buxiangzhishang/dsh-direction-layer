@@ -344,10 +344,10 @@ function renderMd(r) {
     '',
     `基线 needed 比例 ${p(o.calibrationNeeded.baseRate)}。`,
     '',
-    '| 规则 | 保留节点 | 占比 | 精确率 | 召回率 | 提升倍数 |',
-    '|---|---:|---:|---:|---:|---:|',
-    ...[...o.calibrationNeeded.gap, ...o.calibrationNeeded.readCount].map((c) =>
-      `| ${c.threshold} | ${c.kept} | ${p(c.keptShare)} | ${p(c.precision)} | ${p(c.recall)} | ${c.lift.toFixed(2)}× |`),
+    '| 规则 | 保留节点 | 占比 | 召回 needed | 召回率 | 精确率 | 提升倍数 | 漏掉 needed |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|',
+    ...[...o.calibrationNeeded.gap, ...o.calibrationNeeded.readCount, ...o.calibrationNeeded.baseline].map((c) =>
+      `| ${c.threshold} | ${c.kept} | ${p(c.keptShare)} | ${c.recalled} | ${p(c.recall)} | ${p(c.precision)} | ${c.lift.toFixed(2)}× | ${c.missed} |`),
     '',
     '## 3. 跨度级 vs 节点级（约束 4 的直接检验）',
     '',

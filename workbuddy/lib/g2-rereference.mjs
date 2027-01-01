@@ -269,15 +269,23 @@ export function thresholdTable(nodes, label = 'needed') {
       threshold: name,
       kept: kept.length,
       keptShare: r3(total ? kept.length / total : 0),
+      recalled: hit,
       precision: r3(kept.length ? hit / kept.length : 0),
       recall: r3(positives ? hit / positives : 0),
       lift: r3(baseRate && kept.length ? (hit / kept.length) / baseRate : 0),
+      missed: positives - hit,
     };
   };
   return {
     label,
+    total,
+    positives,
     baseRate: r3(baseRate),
-    gap: [2, 4, 8, 16, 32].map((t) => evaluate(`gap<=${t}`, (n) => n.gap != null && n.gap <= t)),
-    readCount: [4, 8, 12, 20].map((t) => evaluate(`readCount>=${t}`, (n) => n.readCount >= t)),
+    gap: [2, 4, 6, 8, 12, 16, 24, 32, 48, 64, 128].map((t) => evaluate(`gap<=${t}`, (n) => n.gap != null && n.gap <= t)),
+    readCount: [4, 8, 12, 20, 30].map((t) => evaluate(`readCount>=${t}`, (n) => n.readCount >= t)),
+    baseline: [
+      evaluate('any pre-plan ref (gap!=null)', (n) => n.gap != null),
+      evaluate('ALL nodes', () => true),
+    ],
   };
 }
