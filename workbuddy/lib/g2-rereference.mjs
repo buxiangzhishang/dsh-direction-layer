@@ -59,7 +59,7 @@ export function describeCall(callEvent) {
     seq: callEvent.seq,
     callId: callEvent.data?.callId ?? null,
     name: callEvent.data?.name ?? null,
-    key: resourceKeyOfCall(args),
+    key: resourceKeyOfCall(args, { cwd: callEvent.data?.cwd ?? null }),
     haystack: normalizeText(flattenStrings(parsed ?? args ?? '').join('\n')),
   };
 }

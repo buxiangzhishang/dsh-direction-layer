@@ -125,6 +125,7 @@ export function normalizeRecord(record, seq) {
         data: {
           name: record.name ?? null,
           callId: record.callId ?? null,
+          cwd: record.cwd ?? null,
           arguments: typeof record.arguments === 'string'
             ? record.arguments
             : JSON.stringify(record.arguments ?? {}),

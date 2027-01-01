@@ -11,7 +11,8 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { parseTranscriptJsonl, buildEvents, extractCompactions, shortHash } from '../lib/transcript-adapter.mjs';
 import { labelCompactionG2 } from '../lib/g2-rereference.mjs';
-import { COLD_RULES, coldFeatures, matchesColdRule, backtestPolicy } from '../lib/g2-cold-rules.mjs';
+import { COLD_RULES, coldFeatures, matchesColdRule, backtestPolicy, CODE_OR_MEMORY_RE } from '../lib/g2-cold-rules.mjs';
+import { normalizeText } from '../../lib/forget-timing.js';
 
 const REDACT = /sk-[A-Za-z0-9_-]{16,}|(?:Bearer|token|api[_-]?key)\s*[:=]\s*['"]?[A-Za-z0-9._-]{16,}/gi;
 const redact = (v) => (v == null ? v : String(v).replace(REDACT, '[REDACTED-SECRET]'));
@@ -36,6 +37,39 @@ function walkJsonl(dir, depth = 0, acc = []) {
     } else if (e.isFile() && e.name.endsWith('.jsonl')) acc.push(p);
   }
   return acc;
+}
+
+function med(arr) {
+  if (!arr.length) return null;
+  const s = [...arr].sort((a, b) => a - b);
+  return s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
+}
+
+function featureContrast(coldRows) {
+  const out = {};
+  for (const kk of ['path', 'command']) {
+    const sub = coldRows.filter((n) => n.keyKind === kk);
+    const pos = sub.filter((n) => n.needed);
+    const neg = sub.filter((n) => !n.needed);
+    const base = sub.length ? pos.length / sub.length : 0;
+    const lift = (pred) => {
+      const hit = sub.filter(pred);
+      if (!hit.length || !base) return null;
+      return Math.round((hit.filter((n) => n.needed).length / hit.length / base) * 100) / 100;
+    };
+    out[kk] = {
+      cold: sub.length,
+      needed: pos.length,
+      baseRate: Math.round(base * 1000) / 1000,
+      age: { needed: med(pos.map((n) => n.age)), notNeeded: med(neg.map((n) => n.age)) },
+      readCount: { needed: med(pos.map((n) => n.readCount)), notNeeded: med(neg.map((n) => n.readCount)) },
+      keyChars: { needed: med(pos.map((n) => n.keyChars)), notNeeded: med(neg.map((n) => n.keyChars)) },
+      codeLift: lift((n) => /\.py|\.js|\.mjs|\.ts|\.tsx|\.json|\.yaml|\.yml/i.test(normalizeText(n.key ?? ''))),
+      memoryLift: lift((n) => /\.workbuddy\/memory/i.test(normalizeText(n.key ?? ''))),
+      codeOrMemoryLift: lift((n) => CODE_OR_MEMORY_RE.test(normalizeText(n.key ?? ''))),
+    };
+  }
+  return out;
 }
 
 function ruleSummary(rows, name) {
@@ -129,6 +163,7 @@ function main() {
       caveat: 'Shadow/offline design only, NOT wired into any runtime gate. Credential-like substrings in keys are redacted. Path and command rules are complementary, not a second definition of readCount/lastReferencedSeq/gap. Resource-key labels are string-level lower bounds on semantic re-use.',
     },
     rules: COLD_RULES,
+    featureContrast: featureContrast(coldRows),
     ruleStats,
     policies,
   };
@@ -149,8 +184,15 @@ function main() {
     '|---|---|---|---:|---:|---:|---:|',
     ...ruleStats.map((r) => `| ${r.rule} | ${r.keyKind} | ${r.description} | ${r.kept} / ${r.coldPopulation} | ${r.recalled} (${pct(r.recallOfColdNeeded)}) | ${pct(r.precision)} | ${r.lift.toFixed(2)}× |`),
     '',
-    '- **路径型**：漏检节点中位 `age` 100 vs 未需要 245、中位 `readCount` 2 vs 10；即「近期新建/改写、尚未被显式引用」的文件最易被漏掉。P1 以 `age<=50 & readCount<=2` 给出 78.7% 精确率，P2 放宽到 `age<=200` 提高召回。',
-    '- **命令型**：漏检节点中位 `keyChars` 220 vs 424、`age` 139 vs 247；短命令且指向代码/记忆文件时命中率显著升高（`isCode` 单特征 2.70×、`isMemory` 1.64×）。C1 用 `keyChars<=150 & age<=200 & mentionsCodeOrMemory` 保留 242 个冷命令、召回 34 个冷 needed，精确率 14.0%（3.20× 冷命令基线 4.4%）；C2 是宽松回退 `age<=100 & readCount<=2`（精确率 8.7%，1.98×）。',
+    ...(() => {
+      const fc = report.featureContrast;
+      const p = fc.path, c = fc.command;
+      const r = (name) => ruleStats.find((x) => x.rule === name);
+      return [
+        `- **路径型**（冷 ${p.cold}、needed ${p.needed}、基线 ${pct(p.baseRate)}）：漏检节点中位 \`age\` ${p.age.needed} vs 未需要 ${p.age.notNeeded}、中位 \`readCount\` ${p.readCount.needed} vs ${p.readCount.notNeeded}；即「近期新建/改写、尚未被显式引用」的文件最易被漏掉。P1 以 \`age<=50 & readCount<=2\` 保留 ${r('P1').kept} 个、召回 ${r('P1').recalled} 个（精确率 ${pct(r('P1').precision)}，${r('P1').lift.toFixed(2)}×）；P2 放宽到 \`age<=200\` 提高召回。`,
+        `- **命令型**（冷 ${c.cold}、needed ${c.needed}、基线 ${pct(c.baseRate)}）：漏检节点中位 \`keyChars\` ${c.keyChars.needed} vs ${c.keyChars.notNeeded}、\`age\` ${c.age.needed} vs ${c.age.notNeeded}；\`isCode\` 单特征提升 ${c.codeLift ?? '–'}×、\`isMemory\` ${c.memoryLift ?? '–'}×。C1 用 \`keyChars<=150 & age<=200 & mentionsCodeOrMemory\` 保留 ${r('C1').kept} 个、召回 ${r('C1').recalled} 个（精确率 ${pct(r('C1').precision)}，${r('C1').lift.toFixed(2)}×）；C2 回退 \`age<=100 & readCount<=2\` 保留 ${r('C2').kept} 个、召回 ${r('C2').recalled} 个（精确率 ${pct(r('C2').precision)}，${r('C2').lift.toFixed(2)}×）。`,
+      ];
+    })(),
     '',
     '## 2. 组合策略回测（热层 gap 门 + 冷层规则）',
     '',
@@ -166,8 +208,14 @@ function main() {
     '',
     '## 3. 结论与边界',
     '',
-    '- 冷层规则在相同保留预算下并不显著优于单纯放宽 `gap` 阈值（例如 `gap<=32 + P2 + C1` 保留 3,711 / 召回 2,755，与 `gap<=48` 的 3,582 / 2,761 接近）；其价值在于**把「为什么冷节点仍被需要」拆成可解释、可分型的机制**：路径型靠「年轻 + 低 readCount」，命令型靠「短命令 + 代码/记忆文件」。',
-    '- 对命令型冷节点，根本缓解手段不是调阈值，而是把命令与所操作的文件绑定（可恢复 tombstone / 文件路径索引），因为 244 条冷命令漏检源于 `resourceKeyOfCall` 以整条命令为键的口径。',
+    ...(() => {
+      const bal = policies.find((p) => p.name.startsWith('P_balanced'));
+      const g48 = policies.find((p) => p.name === 'hot-only gap<=48');
+      return [
+        `- 冷层规则在相同保留预算下并不显著优于单纯放宽 \`gap\` 阈值（\`${bal.name}\` 保留 ${bal.overall.kept} / 召回 ${bal.overall.recalled}，与 \`${g48.name}\` 的 ${g48.overall.kept} / ${g48.overall.recalled} 接近）；其价值在于**把「为什么冷节点仍被需要」拆成可解释、可分型的机制**：路径型靠「年轻 + 低 readCount」，命令型靠「短命令 + 代码/记忆文件」。`,
+        '- 命令型键语义已在 `lib/forget-timing.js` 修正为「命令 + 命令内文件路径」，本表是修正后的重跑结果；剩余冷命令漏检不再是单个命令文本键造成的口径伪冷，而是命令中确实未出现被复用文件路径。',
+      ];
+    })(),
     '- 规则仅观测回测，未接入 WorkBuddy hooks 或 DSH 运行时门控；`needed` 是资源键字符串级标签，不代表任务成败。',
     '',
   ];

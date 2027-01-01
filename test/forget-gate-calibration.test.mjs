@@ -199,8 +199,8 @@ test('timing signals: golden anchors (readCount / lastReferencedSeq / gap)', () 
   const t008 = golden.runs.find((r) => r.runId.includes('-t008-')).forget[0];
   assert.deepEqual(
     { planSeq: t008.timing.planSeq, readCount: t008.readCount, referencedNodes: t008.timing.referencedNodes, lastReferencedSeq: t008.lastReferencedSeq, gap: t008.timing.lastReferencedGap },
-    { planSeq: 170, readCount: 12, referencedNodes: 6, lastReferencedSeq: 160, gap: 10 },
-    'T-008 F-01 (forget-only path)',
+    { planSeq: 170, readCount: 12, referencedNodes: 8, lastReferencedSeq: 163, gap: 7 },
+    'T-008 F-01 (forget-only path; shell command key now binds operated file paths)',
   );
 
   const t011 = golden.runs.find((r) => r.runId.includes('-t011-'));
@@ -215,8 +215,8 @@ test('timing signals: golden anchors (readCount / lastReferencedSeq / gap)', () 
   const f9 = t009.forget.find((f) => f.auditSeq === 9);
   assert.deepEqual(
     { planSeq: f9.timing.planSeq, readCount: f9.readCount, referencedNodes: f9.timing.referencedNodes, lastReferencedSeq: f9.lastReferencedSeq, gap: f9.timing.lastReferencedGap },
-    { planSeq: 199, readCount: 12, referencedNodes: 4, lastReferencedSeq: 191, gap: 8 },
-    'T-009 PF-02 boundary-band forget (seq 9)',
+    { planSeq: 199, readCount: 12, referencedNodes: 5, lastReferencedSeq: 191, gap: 8 },
+    'T-009 PF-02 boundary-band forget (seq 9; shell path binding adds one referenced node)',
   );
 
   // References only exist for tool/result nodes (the only nodes with a

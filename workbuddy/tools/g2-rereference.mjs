@@ -292,7 +292,7 @@ function main() {
         meanNeededRate: r3(spanRows.reduce((a, r) => a + (r.neededRate ?? 0), 0) / (spanRows.length || 1)),
       },
       byKeyKind: {
-        definition: 'path = origTool in {Read,Edit,Grep,Write,...} (resourceKeyOfCall returns a normalized file path); command = origTool in {Bash,PowerShell} (resourceKeyOfCall returns the whole normalized command). Same lib/forget-timing.js definition, split for diagnosis only.',
+        definition: 'path = origTool in {Read,Edit,Grep,Write,...} (normalized file path key); command = origTool in {Bash,PowerShell} (composite key: normalized command + file paths named in the command, per lib/forget-timing.js). Split for diagnosis only, same single definition.',
         path: keyKindSummary(pathRows),
         command: keyKindSummary(commandRows),
       },
@@ -400,7 +400,7 @@ function renderMd(r) {
     '',
     '## 5. 按资源键类型拆分（path vs command）',
     '',
-    '拆分只用于诊断，不改变 `lib/forget-timing.js` 口径：`path` = 原工具返回归一化文件路径（Read/Edit/Grep/Write 等）；`command` = 原工具为 Bash/PowerShell，`resourceKeyOfCall` 返回整条归一化命令。',
+    '拆分只用于诊断，不改变 `lib/forget-timing.js` 口径：`path` = 原工具返回归一化文件路径（Read/Edit/Grep/Write 等）；`command` = 原工具为 Bash/PowerShell，`resourceKeyOfCall` 返回「归一化命令 + 命令中显式文件路径」的复合键。',
     '',
     '| 类型 | 节点 | needed | neededRate | reread | research | rewrite | error | 冷但被需要 (gap=null ∧ needed) | 占该组 needed |',
     '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|',

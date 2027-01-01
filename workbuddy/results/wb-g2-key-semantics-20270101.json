@@ -1,0 +1,89 @@
+{
+  "schema": "dsh-direction-layer/workbuddy-g2-key-semantics-diff@1",
+  "generatedAt": "2027-01-01T08:33:18.363Z",
+  "baseCommit": "afaf8e9",
+  "scope": {
+    "transcriptsScanned": 110,
+    "transcriptsWithCompaction": 19,
+    "pairedNodes": 12619
+  },
+  "overall": {
+    "total": 12619,
+    "oldNeeded": 4377,
+    "newNeeded": 6778,
+    "oldCold": 6056,
+    "oldColdNeeded": 417,
+    "oldColdResolvedToHot": 3449,
+    "oldColdResolvedShareOfCold": 0.5695178335535006,
+    "oldColdNeededResolvedToHot": 128,
+    "oldColdNeededResolvedShare": 0.3069544364508393,
+    "oldColdNeededRemainingCold": 281,
+    "oldColdNeededRemainingColdAndNeeded": 223,
+    "resolvedViaPathPre": 3449,
+    "resolvedViaPathPostOnly": 0,
+    "resolvedWithPaths": 3449,
+    "medianExtractedPathsOnOldCold": 2,
+    "cross": {
+      "oldColdNeededStillColdNeeded": 223,
+      "oldColdNeededStillColdNotNeeded": 58,
+      "oldColdNotNeededBecameColdNeeded": 115,
+      "oldColdNotNeededStillColdNotNeeded": 2211,
+      "oldColdNotNeededBecameHot": 3313,
+      "oldHotStayedHot": 6326,
+      "oldHotBecameCold": 237
+    }
+  },
+  "path": {
+    "total": 5648,
+    "oldNeeded": 3542,
+    "newNeeded": 3514,
+    "oldCold": 472,
+    "oldColdNeeded": 173,
+    "oldColdResolvedToHot": 0,
+    "oldColdResolvedShareOfCold": 0,
+    "oldColdNeededResolvedToHot": 0,
+    "oldColdNeededResolvedShare": 0,
+    "oldColdNeededRemainingCold": 173,
+    "oldColdNeededRemainingColdAndNeeded": 170,
+    "resolvedViaPathPre": 0,
+    "resolvedViaPathPostOnly": 0,
+    "resolvedWithPaths": 0,
+    "medianExtractedPathsOnOldCold": 0,
+    "cross": {
+      "oldColdNeededStillColdNeeded": 170,
+      "oldColdNeededStillColdNotNeeded": 3,
+      "oldColdNotNeededBecameColdNeeded": 0,
+      "oldColdNotNeededStillColdNotNeeded": 299,
+      "oldColdNotNeededBecameHot": 0,
+      "oldHotStayedHot": 5156,
+      "oldHotBecameCold": 20
+    }
+  },
+  "command": {
+    "total": 6971,
+    "oldNeeded": 835,
+    "newNeeded": 3264,
+    "oldCold": 5584,
+    "oldColdNeeded": 244,
+    "oldColdResolvedToHot": 3449,
+    "oldColdResolvedShareOfCold": 0.6176575931232091,
+    "oldColdNeededResolvedToHot": 128,
+    "oldColdNeededResolvedShare": 0.5245901639344263,
+    "oldColdNeededRemainingCold": 108,
+    "oldColdNeededRemainingColdAndNeeded": 53,
+    "resolvedViaPathPre": 3449,
+    "resolvedViaPathPostOnly": 0,
+    "resolvedWithPaths": 3449,
+    "medianExtractedPathsOnOldCold": 2,
+    "cross": {
+      "oldColdNeededStillColdNeeded": 53,
+      "oldColdNeededStillColdNotNeeded": 55,
+      "oldColdNotNeededBecameColdNeeded": 115,
+      "oldColdNotNeededStillColdNotNeeded": 1912,
+      "oldColdNotNeededBecameHot": 3313,
+      "oldHotStayedHot": 1170,
+      "oldHotBecameCold": 217
+    }
+  },
+  "fixedDefinition": "lib/forget-timing.js: resourceKeyOfCall = shell command + file paths named in the command (cwd-resolved); keyAliases splits the composite."
+}

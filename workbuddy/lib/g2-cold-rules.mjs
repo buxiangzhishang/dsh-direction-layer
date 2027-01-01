@@ -12,11 +12,12 @@
  * Two groups, because their miss mechanisms differ:
  *   path    - file path key (Read/Edit/Grep/Write...). Misses are young,
  *             low-readCount files recently created/edited but not yet cited.
- *   command - whole normalized command key (Bash/PowerShell). Misses are
- *             short commands touching code/memory files; the command key
- *             identity hides the fact that the same file is worked on again.
+ *   command - composite key (normalized shell command + file paths named in it).
+ *             After the key-semantics fix, most previously "cold" commands are
+ *             hot via their bound paths; remaining misses are short commands
+ *             with no pre-plan path citation.
  */
-import { normalizeText } from '../../lib/forget-timing.js';
+import { normalizeText, RESOURCE_KEY_DELIM } from '../../lib/forget-timing.js';
 import { SHELL_TOOLS } from './g2-rereference.mjs';
 
 export const FILE_EXT_RE = /\.(?:py|js|mjs|ts|tsx|json|yaml|yml|md|csv|txt|html|css|sh|bat|ps1|log|ini|toml|lock)\b/i;
@@ -56,7 +57,7 @@ export function coldFeatures(node, origTool) {
     ...node,
     origTool,
     keyKind,
-    keyChars: String(node.key ?? '').length,
+    keyChars: String(node.key ?? '').split(RESOURCE_KEY_DELIM)[0].length,
     mentionsCodeOrMemory: CODE_OR_MEMORY_RE.test(normalizeText(node.key ?? '')),
     hasFileExtension: FILE_EXT_RE.test(normalizeText(node.key ?? '')),
   };

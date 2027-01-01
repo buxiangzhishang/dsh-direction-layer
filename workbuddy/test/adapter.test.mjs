@@ -138,5 +138,5 @@ test('normalizeRecord tolerates minimal / malformed records without throwing', (
   assert.equal(normalizeRecord(null, 0), null);
   assert.equal(normalizeRecord({ type: 'unknown' }, 0), null);
   assert.deepEqual(normalizeRecord({ type: 'message', role: 'user' }, 5), { seq: 5, type: 'user/message', data: { content: [{ type: 'text', text: '' }] } });
-  assert.deepEqual(normalizeRecord({ type: 'function_call', name: 'Bash' }, 1).data, { name: 'Bash', callId: null, arguments: '{}' });
+  assert.deepEqual(normalizeRecord({ type: 'function_call', name: 'Bash' }, 1).data, { name: 'Bash', callId: null, cwd: null, arguments: '{}' });
 });

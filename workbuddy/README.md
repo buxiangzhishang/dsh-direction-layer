@@ -137,56 +137,62 @@ node workbuddy/tools/g2-rereference.mjs \
   --md=workbuddy/results/wb-g2-rereference-20270101.md
 ```
 
-### 4.1 首次真实结果（2027-01-01，本机 100 次压缩 / 12,507 个有键被压缩节点）
+### 4.1 真实结果（2027-01-01，本机 101 次压缩 / 12,619 个有键被压缩节点；键语义修正后重跑）
 
 | 结果标签 | 数量 | 占比 |
 |---|---:|---:|
-| 重读 reread | 3,774 | 30.2% |
-| 重查 research | 448 | 3.6% |
-| 改写 rewrite | 2,986 | 23.9% |
-| 再指向 repoint | 4,311 | 34.5% |
-| 需要 needed = reuse ∨ repoint | 4,311 | 34.5% |
-| 出错 error（incomplete 命中键） | 422 | 3.4% |
-| 用户纠正 correction | 558 | 4.5% |
+| 重读 reread | 5,833 | 46.2% |
+| 重查 research | 557 | 4.4% |
+| 改写 rewrite | 5,164 | 40.9% |
+| 再指向 repoint | 6,765 | 53.6% |
+| 需要 needed = reuse ∨ repoint | 6,765 | 53.6% |
+| 出错 error（incomplete 命中键） | 675 | 5.3% |
+| 用户纠正 correction | 796 | 6.3% |
 
 压缩前节点级信号对「压缩后是否需要」的预测力（AUC，统一为「越热/越近 → 越可能需要」，>0.5 为有区分度）：
 
 | 信号 | AUC (needed) | AUC (reuse) | 判读 |
 |---|---:|---:|---|
-| `recencyGap = -gap`（`lastReferencedSeq` 越近越好） | **0.860** | 0.848 | 强预测力；`gap<=8` 保留 16.0% 节点，精确率 78.7%（2.28× 基线）、召回 36.5% |
-| `prePlanReferenced`（是否被引用过） | 0.794 | 0.780 | 有区分度，但粗于 gap |
-| `recencyAge = -age` | 0.564 | 0.560 | 弱 |
-| `readCount` | **0.458** | 0.463 | 无区分度（甚至略反向）；阈值 `readCount>=4..20` 提升倍数 0.91–0.95× |
+| `recencyGap = -gap`（`lastReferencedSeq` 越近越好） | **0.818** | 0.782 | 强预测力；`gap<=8` 保留 26.8% 节点，精确率 83.0%（1.55× 基线）、召回 41.6% |
+| `prePlanReferenced`（是否被引用过） | 0.688 | 0.663 | 有区分度，但粗于 gap |
+| `recencyAge = -age` | 0.589 | 0.577 | 弱 |
+| `readCount` | **0.458** | 0.473 | 无区分度；阈值 `readCount>=4..30` 提升倍数 0.93–0.99× |
 
-**跨度级对照（约束 4 的直接检验）**：跨度级 `lastReferencedGap` 只有 11 个取值、`readMax` 46 个，以「该压缩事件 neededRate ≥ 50%」为标签，跨度级 AUC 分别为 0.439 与 0.493（无区分度）；节点级 `recencyGap` 为 0.860。免费模型子集（4 个 `*-flash-free`，7,466 节点，needed 35.8%）复现同一方向：`recencyGap` 0.870、`readCount` 0.489。
+**跨度级对照（约束 4 的直接检验）**：跨度级 `lastReferencedGap` 只有 8 个取值、`readMax` 46 个，以「该压缩事件 neededRate ≥ 50%」为标签，跨度级 AUC 分别为 0.406 与 0.637（无稳定区分度）；节点级 `recencyGap` 为 0.818。免费模型子集（4 个 `*-flash-free`，7,578 节点，needed 54.1%）复现同一方向：`recencyGap` 0.828、`readCount` 0.441。
 
-**曝光匹配对照**：节点之后同窗口 ≥4 次工具调用时，被压缩节点 needed 35.1%（n=12,270），压缩后新产生并保留的节点 needed 48.8%（n=12,013）。
+**曝光匹配对照**：节点之后同窗口 ≥4 次工具调用时，被压缩节点 needed 54.6%（n=12,382），压缩后新产生并保留的节点 needed 77.9%（n=12,082）。
 
-### 4.2 按资源键类型拆分（诊断修正，报告 §5）
+### 4.2 按资源键类型拆分（诊断，报告 §5）
 
-拆分仅用于诊断，不改变 `lib/forget-timing.js` 定义：`path` = 原工具为 Read/Edit/Grep/Write 等、`resourceKeyOfCall` 返回文件路径；`command` = 原工具为 Bash/PowerShell、返回整条归一化命令。
+拆分仅用于诊断，不改变 `lib/forget-timing.js` 定义：`path` = 原工具为 Read/Edit/Grep/Write 等、`resourceKeyOfCall` 返回文件路径；`command` = 原工具为 Bash/PowerShell，返回「归一化命令 + 命令内显式文件路径」的复合键（§4.4）。
 
 | 类型 | 节点 | needed | neededRate | 冷但被需要 | 占该组 needed | AUC(readCount) | AUC(recencyGap) | AUC(prePlanReferenced) |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| path | 5,582 | 3,486 | 62.5% | 173 | 5.0% | 0.409 | 0.725 | 0.546 |
-| command | 6,925 | 825 | 11.9% | 244 | 29.6% | 0.506 | 0.806 | 0.788 |
+| path | 5,648 | 3,503 | 62.0% | 171 | 4.9% | 0.407 | 0.726 | 0.550 |
+| command | 6,971 | 3,262 | 46.8% | 172 | 5.3% | 0.494 | 0.870 | 0.768 |
 
-**重要修正**：合并样本的 `recencyGap` AUC 0.860 含有显著的组间基线混合效应——仅凭「是否路径键」这一二值特征即可得 AUC ≈ 0.776（路径 62.5% vs 命令 11.9%）；组内 `gap` 仍单调有效（两组在 `gap<=4..128` 精确率分别稳定 75.7–81.1% 与 56.3–71.1%），但幅度远小于合并值。对路径节点，`readCount` 0.409、`prePlanReferenced` 0.546 均无预测力；对命令节点，`gap` 强区分「重复执行的命令」与一次性命令，但其 244 条冷但被需要节点属于命令键口径伪「冷」。417 条冷节点明细见 `workbuddy/results/wb-g2-cold-needed-20270101.{md,csv,json}`（导出层已脱敏凭据形态子串）。
+修正键语义后，两组 `neededRate` 差距从 50.6pp 收窄至 15.2pp，命令型冷但被需要占比从 29.6% 降至 5.3%——证实旧口径下命令型的高漏检主要是键定义造成的测量伪影。组内 `gap` 仍单调有效；`readCount` 在两组均无区分度。冷节点明细见 `workbuddy/results/wb-g2-cold-needed-20270101.{md,csv,json}`（导出层已脱敏凭据形态子串）。
 
 ### 4.3 漏检规则设计（path / command 分离，影子回测）
 
-6,028 个冷节点（`gap == null`）中 417 个压缩后仍被需要（基线 6.9%）。按组内基线对照后设计两类补充保留判据（**核心信号仍唯一来自 `lib/forget-timing.js`**，仅新增纯 plan 前节点局部特征；离线影子回测，未接入门控）：
+键语义修正后，2,844 个冷节点（`gap == null`）中 343 个压缩后仍被需要（基线 12.1%）。两类补充保留判据（**核心信号仍唯一来自 `lib/forget-timing.js`**，仅新增纯 plan 前节点局部特征；离线影子回测，未接入门控）：
 
 | 规则 | 类型 | 判据（仅冷层生效） | 保留冷节点 | 召回冷 needed | 精确率 | 组内提升 |
 |---|---|---|---:|---:|---:|---:|
-| P1 | path | `age<=50 & readCount<=2` | 75 / 470 | 59（34.1%） | 78.7% | 2.14×（冷路径基线 36.8%） |
-| P2 | path | `age<=200 & readCount<=2` | 149 / 470 | 100（57.8%） | 67.1% | 1.82× |
-| C1 | command | `keyChars<=150 & age<=200 & mentionsCodeOrMemory` | 242 / 5,558 | 34（13.9%） | 14.0% | 3.20×（冷命令基线 4.4%） |
-| C2 | command | `age<=100 & readCount<=2` | 863 / 5,558 | 75（30.7%） | 8.7% | 1.98× |
+| P1 | path | `age<=50 & readCount<=2` | 76 / 492 | 58（33.9%） | 76.3% | 2.20×（冷路径基线 34.8%） |
+| P2 | path | `age<=200 & readCount<=2` | 151 / 492 | 98（57.3%） | 64.9% | 1.87× |
+| C1 | command | `keyChars<=150 & age<=200 & mentionsCodeOrMemory` | 95 / 2,352 | 25（14.5%） | 26.3% | 3.60×（冷命令基线 7.3%） |
+| C2 | command | `age<=100 & readCount<=2` | 322 / 2,352 | 81（47.1%） | 25.2% | 3.44× |
 
-机制：冷路径漏检节点中位 `age` 100 vs 未需要 245、中位 `readCount` 2 vs 10（近期新建/改写但尚未被显式引用的文件）；冷命令漏检节点中位 `keyChars` 220 vs 424、`age` 139 vs 247（短命令且指向代码/记忆文件）。组合策略：`gap<=32 + P2 + C1` 保留 3,711 / 召回 2,755（63.9%，精确率 74.2%），与仅放松 `gap<=48` 的 3,582 / 2,761（64.0%）接近——冷层规则的价值在于**分型可解释性**，而非超越单纯调阈值；命令型 244 条漏检的根本缓解手段是把命令与所操作文件绑定（可恢复 tombstone / 文件路径索引）。
+机制：冷路径漏检节点中位 `age` 100 vs 未需要 254、中位 `readCount` 2 vs 10（近期新建/改写但尚未被显式引用的文件）；冷命令漏检节点中位 `keyChars` 240.5 vs 295.5、`age` 77 vs 273。**诚实判读**：组合策略 `gap<=32 + P2 + C1` 保留 5,737 / 召回 4,595（67.9%，精确率 80.1%），与仅放松 `gap<=48` 的 5,864 / 4,715（69.7%，80.4%）基本持平且略差——冷层规则不占优，价值仅在分型可解释性，不能写成「冷层规则提升召回」。
 
 实现与产物：`workbuddy/lib/g2-cold-rules.mjs`、`workbuddy/tools/g2-cold-rules-backtest.mjs`、`workbuddy/results/wb-g2-cold-rules-20270101.{json,md}`；测试 `workbuddy/test/g2-cold-rules.test.mjs` 3 项。
+
+### 4.4 先修测量口径：`resourceKeyOfCall` 键语义（2027-01-01）
+
+按「先路径索引、后 tombstone」的顺序，先在唯一口径源 `lib/forget-timing.js` 修正 shell 资源键：从整条命令改为「归一化命令 + 命令文本中显式文件名的路径集合（可选按 cwd 解析）」，以 `RESOURCE_KEY_DELIM` 组成单一复合键，由 `keyAliases` 拆分；剔除解释器/二进制扩展名与 `/dev/*` 伪路径，并收紧 basename 别名（旧实现对长命令取最后一个 `/` 之后，会产出 `"null | head"` 一类伪别名）。官方 WorkBuddy transcript 无 `sourceEventSeqs` 或结构化路径字段，路径只能从 `function_call.arguments` 与 `cwd` 提取。`readCount` / `lastReferencedSeq` / `gap` 定义与 plan 前窗口不变，DSH 黄金夹具已离线重算（54 项 DSH 测试与全部移植层测试通过）。
+
+逐节点配对对照（`workbuddy/tools/g2-key-semantics-diff.mjs`，`workbuddy/results/wb-g2-key-semantics-20270101.{md,json}`）：旧口径 5,584 个冷命令节点中 3,449 个（61.8%）在修正后变为 plan 前已引用，全部由抽取到的文件路径命中；旧「244 条命令型冷 but needed」中 **128 条（52.5%）被证实为口径伪冷**（修正后为热），116 条仍冷，其中仅 53 条仍为 needed；路径型 173 条几乎不变（170 条仍冷且 needed）。结论：先前命令型漏检主要是测量问题而非策略问题；仍不接门控、不做 tombstone，先保持干净口径继续观测。
 
 **结论边界**：这是独立于 DSH 的第二个宿主样本，支持「节点级 `lastReferencedSeq`/gap 具备预测力、`readCount` 单独不足、span 级判据失效」；但 `reread`/`research` 只是资源键字符串级下界，`error`/`correction` 是失败弱代理，不能据此断言「因遗忘导致任务失败」，且 WorkBuddy 自动压缩与方向层主动 forget 并非同一决策。阈值与规则标定仅观测，不接入门控。
 

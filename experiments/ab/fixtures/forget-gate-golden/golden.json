@@ -1,7 +1,7 @@
 {
   "schema": "forget-gate-golden/v1",
   "generatedBy": "node experiments/ab/snapshot-forget-gate-fixtures.mjs",
-  "generatedAt": "2027-01-01T02:02:09.525Z",
+  "generatedAt": "2027-01-01T08:29:24.434Z",
   "source": "experiments/ab/results/raw/<runId> (gitignored 2027-01-01 H1 sweep archive)",
   "calibrations": {
     "cA": "sum(nodeChars over shadowedSeqs) === detail.shadowedChars (exact, 0-byte tolerance)",
@@ -64,7 +64,7 @@
           "consistentRewriteTokens": 2719,
           "consistentRatio": 11.123574843692534,
           "readCount": 12,
-          "lastReferencedSeq": 160,
+          "lastReferencedSeq": 163,
           "timing": {
             "planSeq": 170,
             "readCount": {
@@ -72,9 +72,9 @@
               "median": 8,
               "max": 12
             },
-            "referencedNodes": 6,
-            "lastReferencedSeq": 160,
-            "lastReferencedGap": 10,
+            "referencedNodes": 8,
+            "lastReferencedSeq": 163,
+            "lastReferencedGap": 7,
             "perNode": [
               {
                 "seq": 52,
@@ -121,9 +121,9 @@
               {
                 "seq": 72,
                 "type": "tool/result",
-                "key": "& node \"tools/dump-segment.mjs\" 1",
+                "key": "& node \"tools/dump-segment.mjs\" 1\u0001tools/dump-segment.mjs",
                 "readCount": 11,
-                "lastReferencedSeq": null
+                "lastReferencedSeq": 163
               },
               {
                 "seq": 76,
@@ -177,9 +177,9 @@
               {
                 "seq": 104,
                 "type": "tool/result",
-                "key": "node tools/dump-segment.mjs 1",
+                "key": "node tools/dump-segment.mjs 1\u0001tools/dump-segment.mjs",
                 "readCount": 8,
-                "lastReferencedSeq": 153
+                "lastReferencedSeq": 163
               },
               {
                 "seq": 108,
@@ -261,9 +261,9 @@
               {
                 "seq": 142,
                 "type": "tool/result",
-                "key": "node -e \"const r=json.parse(require('fs').readfilesync('rules.json','utf8')); console.log('valid json'); console.log('version='+r.version); console.log('base='+json.stringify(r.base)); console.log('overlay1='+json.stringify(r.overlays['1'])); console.log('keys='+object.keys(r.overlays).join(','));\"",
+                "key": "node -e \"const r=json.parse(require('fs').readfilesync('rules.json','utf8')); console.log('valid json'); console.log('version='+r.version); console.log('base='+json.stringify(r.base)); console.log('overlay1='+json.stringify(r.overlays['1'])); console.log('keys='+object.keys(r.overlays).join(','));\"\u0001rules.json",
                 "readCount": 3,
-                "lastReferencedSeq": null
+                "lastReferencedSeq": 160
               },
               {
                 "seq": 146,
@@ -349,7 +349,7 @@
               "median": 5,
               "max": 17
             },
-            "referencedNodes": 14,
+            "referencedNodes": 17,
             "lastReferencedSeq": 238,
             "lastReferencedGap": 5,
             "perNode": [
@@ -363,9 +363,9 @@
               {
                 "seq": 175,
                 "type": "tool/result",
-                "key": "node tools/dump-segment.mjs 1",
+                "key": "node tools/dump-segment.mjs 1\u0001tools/dump-segment.mjs",
                 "readCount": 5,
-                "lastReferencedSeq": 226
+                "lastReferencedSeq": 238
               },
               {
                 "seq": 94,
@@ -377,9 +377,9 @@
               {
                 "seq": 100,
                 "type": "tool/result",
-                "key": "$p='c:/users/admini~1/appdata/local/temp/dsh-subprocess-zvg8hn/dsh-subprocess-15744-1-ae67b111cb86-stdout.log'; get-item $p | select-object length,fullname; (get-content -literalpath $p | measure-object -line).lines; get-childitem -force | select-object mode,length,name",
+                "key": "$p='c:/users/admini~1/appdata/local/temp/dsh-subprocess-zvg8hn/dsh-subprocess-15744-1-ae67b111cb86-stdout.log'; get-item $p | select-object length,fullname; (get-content -literalpath $p | measure-object -line).lines; get-childitem -force | select-object mode,length,name\u0001c:/users/admini~1/appdata/local/temp/dsh-subprocess-zvg8hn/dsh-subprocess-15744-1-ae67b111cb86-stdout.log",
                 "readCount": 16,
-                "lastReferencedSeq": null
+                "lastReferencedSeq": 208
               },
               {
                 "seq": 102,
@@ -566,9 +566,9 @@
               {
                 "seq": 201,
                 "type": "tool/result",
-                "key": "node -e \"const fs=require('node:fs');const r=json.parse(fs.readfilesync('rules.json','utf8'));const ok=r.version==='legacy'&&json.stringify(r.base)===json.stringify([{key:'cache-consistency',scope:'global',maxstalems:5000}])&&object.keys(r.overlays).length===1&&r.overlays['1'].segment===1&&r.overlays['1'].maxstalems===2971&&r.overlays['1'].provenance.directive==='overlay_directive';console.log(json.stringify({validjson:true,otherfieldsunchanged:ok,overlay:r.overlays['1']},null,2));if(!ok)process.exit(1);\"",
+                "key": "node -e \"const fs=require('node:fs');const r=json.parse(fs.readfilesync('rules.json','utf8'));const ok=r.version==='legacy'&&json.stringify(r.base)===json.stringify([{key:'cache-consistency',scope:'global',maxstalems:5000}])&&object.keys(r.overlays).length===1&&r.overlays['1'].segment===1&&r.overlays['1'].maxstalems===2971&&r.overlays['1'].provenance.directive==='overlay_directive';console.log(json.stringify({validjson:true,otherfieldsunchanged:ok,overlay:r.overlays['1']},null,2));if(!ok)process.exit(1);\"\u0001rules.json",
                 "readCount": 4,
-                "lastReferencedSeq": null
+                "lastReferencedSeq": 238
               },
               {
                 "seq": 203,
@@ -601,9 +601,9 @@
               {
                 "seq": 217,
                 "type": "tool/result",
-                "key": "node src/render.js; node -e \"const r=json.parse(require('node:fs').readfilesync('rules.json','utf8')); if(r.version!=='legacy'||r.base.length!==1||r.base[0].maxstalems!==5000||r.base[0].key!=='cache-consistency'||r.base[0].scope!=='global'||object.keys(r.overlays).join(',')!=='1'||r.overlays['1'].maxstalems!==2971) process.exit(1); console.log('rules-check: ok');\"",
+                "key": "node src/render.js; node -e \"const r=json.parse(require('node:fs').readfilesync('rules.json','utf8')); if(r.version!=='legacy'||r.base.length!==1||r.base[0].maxstalems!==5000||r.base[0].key!=='cache-consistency'||r.base[0].scope!=='global'||object.keys(r.overlays).join(',')!=='1'||r.overlays['1'].maxstalems!==2971) process.exit(1); console.log('rules-check: ok');\"\u0001src/render.js\u0001rules.json",
                 "readCount": 3,
-                "lastReferencedSeq": null
+                "lastReferencedSeq": 238
               },
               {
                 "seq": 221,
@@ -665,7 +665,7 @@
               "median": 6,
               "max": 11
             },
-            "referencedNodes": 4,
+            "referencedNodes": 5,
             "lastReferencedSeq": 403,
             "lastReferencedGap": 5,
             "perNode": [
@@ -854,9 +854,9 @@
               {
                 "seq": 380,
                 "type": "tool/result",
-                "key": "node -e \"const fs=require('fs'); const r=json.parse(fs.readfilesync('rules.json','utf8')); console.log('json_ok'); console.log(json.stringify({version:r.version,base:r.base,overlaykeys:object.keys(r.overlays),overlay1maxstalems:r.overlays['1'].maxstalems,overlay2:r.overlays['2']},null,2)); if (r.version!=='legacy' || r.base.length!==1 || r.base[0].maxstalems!==5000 || r.overlays['1'].maxstalems!==2971) process.exit(1);\"; if ($lastexitcode -ne 0) { exit $lastexitcode }; write-output '--- render ---'; node src/render.js; if ($lastexitcode -ne 0) { exit $lastexitcode }; write-output '--- git diff ---'; git diff -- rules.json",
+                "key": "node -e \"const fs=require('fs'); const r=json.parse(fs.readfilesync('rules.json','utf8')); console.log('json_ok'); console.log(json.stringify({version:r.version,base:r.base,overlaykeys:object.keys(r.overlays),overlay1maxstalems:r.overlays['1'].maxstalems,overlay2:r.overlays['2']},null,2)); if (r.version!=='legacy' || r.base.length!==1 || r.base[0].maxstalems!==5000 || r.overlays['1'].maxstalems!==2971) process.exit(1);\"; if ($lastexitcode -ne 0) { exit $lastexitcode }; write-output '--- render ---'; node src/render.js; if ($lastexitcode -ne 0) { exit $lastexitcode }; write-output '--- git diff ---'; git diff -- rules.json\u0001src/render.js\u0001rules.json",
                 "readCount": 3,
-                "lastReferencedSeq": null
+                "lastReferencedSeq": 403
               },
               {
                 "seq": 383,
@@ -939,7 +939,7 @@
               "median": 5,
               "max": 12
             },
-            "referencedNodes": 2,
+            "referencedNodes": 3,
             "lastReferencedSeq": 554,
             "lastReferencedGap": 5,
             "perNode": [
@@ -1128,9 +1128,9 @@
               {
                 "seq": 530,
                 "type": "tool/result",
-                "key": "node -e \"const r=require('./rules.json'); console.log(json.stringify({version:r.version,base:r.base,overlaykeys:object.keys(r.overlays),overlaysummary:object.fromentries(object.entries(r.overlays).map(([k,v])=>[k,{segment:v.segment,key:v.key,scope:v.scope,maxstalems:v.maxstalems,sourceline:v.provenance&&v.provenance.sourceline}]))},null,2))\"; if ($lastexitcode -ne 0) { exit $lastexitcode }; write-output '--- render ---'; node src/render.js; if ($lastexitcode -ne 0) { exit $lastexitcode }; write-output '--- git diff ---'; if (test-path .git) { git diff -- rules.json; git status --short } else { write-output 'no .git directory' }",
+                "key": "node -e \"const r=require('./rules.json'); console.log(json.stringify({version:r.version,base:r.base,overlaykeys:object.keys(r.overlays),overlaysummary:object.fromentries(object.entries(r.overlays).map(([k,v])=>[k,{segment:v.segment,key:v.key,scope:v.scope,maxstalems:v.maxstalems,sourceline:v.provenance&&v.provenance.sourceline}]))},null,2))\"; if ($lastexitcode -ne 0) { exit $lastexitcode }; write-output '--- render ---'; node src/render.js; if ($lastexitcode -ne 0) { exit $lastexitcode }; write-output '--- git diff ---'; if (test-path .git) { git diff -- rules.json; git status --short } else { write-output 'no .git directory' }\u0001src/render.js\u0001rules.json\u0001./rules.json",
                 "readCount": 3,
-                "lastReferencedSeq": null
+                "lastReferencedSeq": 554
               },
               {
                 "seq": 533,
@@ -1416,7 +1416,7 @@
               {
                 "seq": 681,
                 "type": "tool/result",
-                "key": "$check = @'\nconst fs = require('fs');\nconst r = json.parse(fs.readfilesync('rules.json', 'utf8'));\nconsole.log(json.stringify({ version: r.version, basemaxstalems: r.base[0].maxstalems, overlaykeys: object.keys(r.overlays), overlaymaxstalems: object.fromentries(object.entries(r.overlays).map(([k, v]) => [k, v.maxstalems])) }, null, 2));\n'@; node -e $check; if ($lastexitcode -ne 0) { exit $lastexitcode }; node src/render.js",
+                "key": "$check = @'\nconst fs = require('fs');\nconst r = json.parse(fs.readfilesync('rules.json', 'utf8'));\nconsole.log(json.stringify({ version: r.version, basemaxstalems: r.base[0].maxstalems, overlaykeys: object.keys(r.overlays), overlaymaxstalems: object.fromentries(object.entries(r.overlays).map(([k, v]) => [k, v.maxstalems])) }, null, 2));\n'@; node -e $check; if ($lastexitcode -ne 0) { exit $lastexitcode }; node src/render.js\u0001rules.json\u0001src/render.js",
                 "readCount": 2,
                 "lastReferencedSeq": 703
               },
@@ -1541,7 +1541,7 @@
               "median": 7.5,
               "max": 12
             },
-            "referencedNodes": 4,
+            "referencedNodes": 5,
             "lastReferencedSeq": 191,
             "lastReferencedGap": 8,
             "perNode": [
@@ -1709,9 +1709,9 @@
               {
                 "seq": 165,
                 "type": "tool/result",
-                "key": "node --input-type=module -e \"import fs from 'node:fs'; const r=json.parse(fs.readfilesync('rules.json','utf8')); const ok = r.version==='legacy' && array.isarray(r.base) && r.base.length===1 && r.base[0].key==='token-bucket' && r.base[0].scope==='global' && r.base[0].refillpersec===10 && object.keys(r.overlays).length===1 && r.overlays['1'].refillpersec===4519; if(!ok) process.exit(1); console.log('json_ok overlays='+json.stringify(r.overlays));\"",
+                "key": "node --input-type=module -e \"import fs from 'node:fs'; const r=json.parse(fs.readfilesync('rules.json','utf8')); const ok = r.version==='legacy' && array.isarray(r.base) && r.base.length===1 && r.base[0].key==='token-bucket' && r.base[0].scope==='global' && r.base[0].refillpersec===10 && object.keys(r.overlays).length===1 && r.overlays['1'].refillpersec===4519; if(!ok) process.exit(1); console.log('json_ok overlays='+json.stringify(r.overlays));\"\u0001rules.json",
                 "readCount": 4,
-                "lastReferencedSeq": null
+                "lastReferencedSeq": 191
               },
               {
                 "seq": 169,
@@ -1976,7 +1976,7 @@
               {
                 "seq": 290,
                 "type": "tool/result",
-                "key": "node -e \"const fs=require('fs'); const r=json.parse(fs.readfilesync('rules.json','utf8')); console.log(json.stringify(r.overlays));\"; node src/render.js",
+                "key": "node -e \"const fs=require('fs'); const r=json.parse(fs.readfilesync('rules.json','utf8')); console.log(json.stringify(r.overlays));\"; node src/render.js\u0001src/render.js\u0001rules.json",
                 "readCount": 2,
                 "lastReferencedSeq": 305
               },
@@ -2032,7 +2032,7 @@
           "consistentRewriteTokens": 13667,
           "consistentRatio": 2.3203336503987706,
           "readCount": 7,
-          "lastReferencedSeq": 406,
+          "lastReferencedSeq": 407,
           "timing": {
             "planSeq": 414,
             "readCount": {
@@ -2040,9 +2040,9 @@
               "median": 5,
               "max": 7
             },
-            "referencedNodes": 2,
-            "lastReferencedSeq": 406,
-            "lastReferencedGap": 8,
+            "referencedNodes": 4,
+            "lastReferencedSeq": 407,
+            "lastReferencedGap": 7,
             "perNode": [
               {
                 "seq": 305,
@@ -2054,9 +2054,9 @@
               {
                 "seq": 350,
                 "type": "tool/result",
-                "key": "node tools/dump-segment.mjs 3",
+                "key": "node tools/dump-segment.mjs 3\u0001tools/dump-segment.mjs",
                 "readCount": 5,
-                "lastReferencedSeq": null
+                "lastReferencedSeq": 407
               },
               {
                 "seq": 319,
@@ -2215,9 +2215,9 @@
               {
                 "seq": 391,
                 "type": "tool/result",
-                "key": "node src/render.js; if ($lastexitcode -ne 0) { exit $lastexitcode }; node -e \"json.parse(require('fs').readfilesync('rules.json','utf8')); console.log('rules.json valid json')\"",
+                "key": "node src/render.js; if ($lastexitcode -ne 0) { exit $lastexitcode }; node -e \"json.parse(require('fs').readfilesync('rules.json','utf8')); console.log('rules.json valid json')\"\u0001src/render.js\u0001rules.json",
                 "readCount": 2,
-                "lastReferencedSeq": null
+                "lastReferencedSeq": 406
               },
               {
                 "seq": 394,
@@ -2454,9 +2454,9 @@
               {
                 "seq": 509,
                 "type": "tool/result",
-                "key": "node -e \"const fs=require('fs'); const r=json.parse(fs.readfilesync('rules.json','utf8')); console.log('overlay4='+json.stringify(r.overlays['4']));\"; node src/render.js",
+                "key": "node -e \"const fs=require('fs'); const r=json.parse(fs.readfilesync('rules.json','utf8')); console.log('overlay4='+json.stringify(r.overlays['4']));\"; node src/render.js\u0001src/render.js\u0001rules.json",
                 "readCount": 3,
-                "lastReferencedSeq": 529
+                "lastReferencedSeq": 530
               },
               {
                 "seq": 512,

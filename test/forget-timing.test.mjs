@@ -27,7 +27,10 @@ import { fileURLToPath } from 'node:url';
 import {
   normalizeText,
   resourceKeyOfCall,
+  resourceKeysOfCall,
+  commandPathsOf,
   keyAliases,
+  RESOURCE_KEY_DELIM,
   computeForgetTiming,
   forgetTimingForSession,
 } from '../lib/forget-timing.js';
@@ -59,6 +62,42 @@ test('resource keys: path precedence, windows normalization, command, apply_patc
   assert.deepEqual(keyAliases('short'), []);
   assert.deepEqual(keyAliases('a/b.c'), []);
   assert.deepEqual(keyAliases(null), []);
+});
+
+test('shell resource key binds command + operated file paths, excluding binaries/URLs/pseudo paths', () => {
+  const cmd = 'cd "C:/work/proj" && "C:/bin/python.exe" tools/audit.py --cfg config.yaml 2>/dev/null && cat https://example.com/a.md';
+  const keys = resourceKeysOfCall({ command: cmd }, { cwd: 'C:\\work\\proj' });
+  assert.equal(keys[0], normalizeText(cmd));
+  assert.deepEqual(keys.slice(1), [
+    'tools/audit.py', 'c:/work/proj/tools/audit.py',
+    'config.yaml', 'c:/work/proj/config.yaml',
+  ]);
+  assert.equal(commandPathsOf('node -e "read(\'rules.json\')"').includes('rules.json'), true);
+  assert.equal(commandPathsOf('cat /dev/null && echo ok').length, 0);
+
+  const composite = resourceKeyOfCall({ command: cmd }, { cwd: 'C:\\work\\proj' });
+  assert.equal(composite, keys.join(RESOURCE_KEY_DELIM));
+  const aliases = keyAliases(composite);
+  assert.ok(aliases.includes('c:/work/proj/tools/audit.py'));
+  assert.ok(aliases.includes('audit.py'));
+  assert.ok(aliases.includes('config.yaml'));
+  assert.equal(aliases.includes('python.exe'), false, 'interpreter binaries are not operated files');
+  assert.equal(aliases.includes('null'), false);
+  // Long commands must not emit junk basename aliases from the last slash.
+  assert.deepEqual(keyAliases('ls "c:/work/proj" 2>/dev/null | head'), ['ls "c:/work/proj" 2>/dev/null | head']);
+});
+
+test('computeForgetTiming: a later Read on a shell-bound path counts as a pre-plan reference', () => {
+  const evs = [
+    ev(0, 'tool/call', { callId: 'c1', name: 'shell', arguments: JSON.stringify({ command: 'cat docs/rules.json' }) }),
+    ev(1, 'tool/result', { message: { role: 'tool', toolCallId: 'c1', content: [{ type: 'text', text: '{}' }] } }),
+    ev(2, 'tool/call', { callId: 'c2', name: 'read', arguments: JSON.stringify({ file_path: 'docs/rules.json' }) }),
+    ev(3, 'tool/result', { message: { role: 'tool', toolCallId: 'c2', content: [{ type: 'text', text: '{}' }] } }),
+  ];
+  const t = computeForgetTiming(evs, [1], { planSeq: 4 });
+  assert.equal(t.perNode[0].key.includes('docs/rules.json'), true);
+  assert.equal(t.perNode[0].lastReferencedSeq, 2);
+  assert.equal(t.lastReferencedGap, 2);
 });
 
 const syntheticEvents = [
