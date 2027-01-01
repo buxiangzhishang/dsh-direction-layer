@@ -1,0 +1,167 @@
+{
+  "schema": "dsh-direction-layer/status@1",
+  "updatedAt": "2027-01-01T14:40:56+08:00",
+  "repository": "buxiangzhishang/dsh-direction-layer",
+  "branch": "main",
+  "commit": "f60503438dbde2a97a04e5c821d7749088847de0",
+  "direction": "docs/DIRECTION-20270101.md",
+  "summary": "G1 离线回算与运行时观测字段已完成；摊销门（factor=2）在 forget 路径仅拒 80/81，不能作为遗忘时机判据。方向重写为：时机判据优先，摊销门退居兜底，先以 G2 再引用任务验证 readCount/lastReferencedSeq 的预测力，再做 G3 阈值剂量梯。",
+  "status": {
+    "phase": "G1 完成（回放标定 golden 回归 + 运行时 timing 观测字段）；G2 未开始",
+    "implemented": [
+      "统一 CompactionEngine：standard 自动摘要，direction 优先 tombstone 遗忘、overflow 摘要兜底",
+      "方向感知遗忘：保护规则（阶段边界/tail/用户消息/被引用证据）、批量与 cache block 对齐、tombstone 审计与 recall 升级",
+      "工具输出 prune：头尾保留 + 截断标记 + 摊销门（lib/amortization.js）",
+      "长期状态与证据门禁：evidence ledger、Promote 门禁、冲突链、done_ready predicate",
+      "G1 回算器与 golden 回归：C-A 81/81、C-B 112/112 固化为 3-run fixture 测试（14 项）",
+      "共享 timing 模块 lib/forget-timing.js：readCount / lastReferencedSeq 写入运行时 context/forget 审计 detail（只观测，不参与门控）"
+    ],
+    "limitations": [
+      "H1 四臂实验仅 2 reps，且最后 8 个 run 走已弃用的百炼路由（历史数据保留），功效不足，只能作方向性观察",
+      "Phase-2 共享摊销门控尚未接入 forget 路径（仅 prune 接入）；设计草案已提交",
+      "readCount / lastReferencedSeq 的预测力未验证（待 G2），当前不参与门控",
+      "200k 部署对照只有 F/PF 两臂，不能分离 prune 单独效应",
+      "cache.startTokenOffset 不可跨实现对账（G1 C-C 69/81，12 例偏差均在 start 之前，不影响 release/tail 结论）"
+    ]
+  },
+  "tests": {
+    "verifiedOn": "clean checkout at f605034 (origin/main), plain Node 22, Windows",
+    "allPass": true,
+    "suites": [
+      { "file": "test/run.mjs", "kind": "checks", "count": 389, "passed": 389, "failed": 0 },
+      { "file": "test/amortization.test.mjs", "kind": "node-test", "count": 11, "passed": 11, "failed": 0 },
+      { "file": "test/prune.test.mjs", "kind": "node-test", "count": 15, "passed": 15, "failed": 0 },
+      { "file": "test/forget-gate-calibration.test.mjs", "kind": "node-test", "count": 14, "passed": 14, "failed": 0 },
+      { "file": "test/forget-timing.test.mjs", "kind": "node-test", "count": 4, "passed": 4, "failed": 0 },
+      { "file": "test/forget-timing-runtime.test.mjs", "kind": "node-test", "count": 1, "passed": 1, "failed": 0 }
+    ],
+    "validators": [
+      { "file": "experiments/ab/validate-tasks.mjs", "result": "ALL TASKS VALID (8 A/B tasks + 10 delegated multi-turn H1 tasks)" },
+      { "file": "experiments/h1/selftest.mjs", "result": "8 checks passed" },
+      { "file": "experiments/h1/validate-tasks.mjs", "result": "ALL H1/P1 TASK DEFINITIONS VALID (12 definitions, 1 template)" }
+    ],
+    "notRerun": [
+      { "file": "test/engine-smoke.mjs", "checks": 11, "reason": "需 Electron Node（读 app.asar），本轮普通 Node 校验未重跑" }
+    ],
+    "ci": {
+      "workflow": ".github/workflows/ci.yml",
+      "job": "test",
+      "runsOn": "windows-latest",
+      "includesTimingTests": true,
+      "note": "两项 timing 测试已加入 CI test job；除 engine-smoke 外的 434 项断言均为普通 Node 可复现"
+    }
+  },
+  "experiments": {
+    "h1FourArm": {
+      "runs": { "total": 88, "sweep120k": 80, "deployment200k": 8, "completedAll": true, "grade": "4/4" },
+      "tokens": { "total": "722.5M", "sweep120k": "644.5M", "deployment200k": "78.0M", "cacheReadShareAll88Runs": 0.92 },
+      "arms120k": {
+        "design": "10 tasks x 4 arms x 2 reps, contextForgetThresholdChars=120000",
+        "B": { "label": "剪/忘都关", "runs": 20, "meanTokensM": 9.33, "medianTokensM": 6.66 },
+        "P": { "label": "仅 prune", "runs": 20, "meanTokensM": 5.14, "medianTokensM": 4.02, "deltaMeanVsB": -0.45, "deltaMedianVsB": -0.4, "tasksBelowB": "9/10" },
+        "F": { "label": "仅 forget", "runs": 20, "meanTokensM": 12.38, "medianTokensM": 11.46, "deltaMeanVsB": 0.33 },
+        "PF": { "label": "prune+forget", "runs": 20, "meanTokensM": 5.38, "medianTokensM": 3.72, "deltaMeanVsB": -0.42, "deltaMedianVsB": -0.44, "tasksBelowB": "8/10" }
+      },
+      "criteria": {
+        "C1_pfForgetTriggerRate120k": "18/20 = 0.90",
+        "C2_overlapShareOfPFRelease120k": 0.035,
+        "C3_variance": "passed on 32-run subset"
+      },
+      "deployment200k": {
+        "arms": "F/PF x 4 tasks x 1 rep",
+        "prune": "4/4 tasks, 21 executions",
+        "forget": "1/4 tasks (T-011), 2 executions",
+        "reading": "默认 200k 阈值下 forget 基本被抑制，部署价值约等于仅 prune"
+      },
+      "caveats": [
+        "2 reps；最后 8 个 run 走已移除的 bailian 路由（t010 B-02/P-02 + 200k 6 runs），其余 80 个走 deepseek-account",
+        "PF 与 P 无叠加收益（均值 +5%、中位 -7%）；F 单开更贵",
+        "无统计功效，仅方向性观察"
+      ]
+    },
+    "g1ForgetGateRecompute": {
+      "sources": "experiments/ab/results/forget-gate-recompute-20270101.json",
+      "scope": "88 valid runs, 38 runs with forget, 81 context/forget audits (F 43, PF 38)",
+      "calibration": { "cA_shadowedChars": "81/81", "cB_pruneRegistryRewriteTokens": "112/112", "cC_startTokenOffset": "69/81" },
+      "draftFormula": {
+        "ratioRange": [0.66, 0.98],
+        "passAtFactor": { "1": 0, "1.5": 0, "2": 0 },
+        "reading": "rewrite 含被遮蔽 span 时结构性恒拒，不可实现"
+      },
+      "consistentFormula": {
+        "expression": "releaseTokens = ceil((shadowedChars - tombstoneChars)/4); rewriteChars = tombstoneChars + tailCharsAfterEnd; ratio = releaseTokens / ceil(rewriteChars/4)",
+        "ratio": { "min": 1.95, "p25": 3.87, "median": 13.17, "p75": 17.43, "max": 45.89 },
+        "passAtFactor": { "1": 81, "1.5": 81, "2": 80 },
+        "rejectsAtFactor2": [
+          { "runId": "h1-3arm-120k-t011-T-011-cache-consistency-PF-01", "seq": 33, "ratio": 1.95 }
+        ],
+        "reading": "摊销门在 forget 路径近无约束（只拒 1/81 边界样本），不能替代时机判据"
+      },
+      "timing": {
+        "definition": "只回看 (nodeSeq, planSeq) 开区间，planSeq = 本次 compaction/start seq",
+        "readCount": { "n": 81, "min": 3, "p25": 6, "median": 8, "p75": 12, "max": 22 },
+        "referencedForgets": "81/81 (100%，span 级无区分度)",
+        "referencedNodes": { "hits": 503, "total": 2033, "rate": 0.2474, "toolResultOnly": { "hits": 503, "total": 902, "rate": 0.5576 } },
+        "lastReferencedGap": { "n": 81, "min": 3, "p25": 5, "median": 8, "p75": 11, "max": 33 },
+        "byArm": {
+          "F": { "forgetEvents": 43, "readCountMedian": 7, "gapMedian": 10 },
+          "PF": { "forgetEvents": 38, "readCountMedian": 12, "gapMedian": 8 }
+        },
+        "reading": "区分度在节点级引用（24.7%）与 gap（中位 8），不在 span 级；预测力待 G2 检验"
+      }
+    }
+  },
+  "currentState": [
+    "已推送 origin/main：f605034（本地与远端同步）；工作区另有与本任务无关的未提交 WIP（clearance/cache-feedback 等），未含在 f605034 中",
+    "G1 完成：C-A/C-B 固化为 3-run golden 回归（14 项），运行时与离线共用 lib/forget-timing.js，审计写入 readCount / lastReferencedSeq / timing（只观测不门控）",
+    "H1 四臂 88 run 全部完成：prune 降 token 约 40%–45%，forget 单开 +33%，PF≈P，200k 默认阈值 forget 仅 1/4 任务触发",
+    "Phase-2 共享摊销门控仅有设计草案，代码未接入 forget 路径（prune 已接入）",
+    "CI 已含全部测试步骤，但 GitHub Actions 尚未在推送后产出一次远端绿灯记录（本机无 gh；本地 clean checkout 验证全部通过）"
+  ],
+  "futureExpectations": {
+    "direction": "JIT-Forget 时机判据优先，摊销门退居兜底与计量；先验证预测力，再接入门控，再做剂量梯",
+    "principles": [
+      "判据只回看 plan 之前的事件，禁止未来泄漏",
+      "时机判据按节点过滤，不按 span 整批拒绝",
+      "先观测、后门控：readCount/lastReferencedSeq 在 G2 通过前不参与决策",
+      "200k 部署默认阈值无新证据不下调"
+    ],
+    "milestones": [
+      {
+        "id": "G2",
+        "title": "再引用任务（遗忘后 ground truth）",
+        "status": "next",
+        "goal": "为每条 forget 的每个 shadowed 节点标注遗忘后是否被再引用/recall/重读，检验 readCount 与 lastReferencedSeq 的预测力",
+        "deliverables": "再引用分析脚本、报告、预注册判据、回归夹具",
+        "acceptance": "给出各字段与 reReferenced 的 AUC/分箱错误遗忘率；只有在留出运行上同时满足召回与误忘约束的节点级阈值才允许进入门控实现"
+      },
+      {
+        "id": "G3",
+        "title": "阈值剂量梯（80k / 120k / 200k）",
+        "status": "planned",
+        "goal": "在可用时机判据下测量遗忘触发频率的剂量效应与净收益",
+        "acceptance": "预注册主指标（总 token、成功率、约束违背），同任务集同 provider ≥2 reps，记录 forget 激活率与 C1/C2"
+      },
+      {
+        "id": "phase2-shared-gate",
+        "title": "Phase-2 共享摊销门控接入 forget",
+        "status": "planned-after-G2",
+        "goal": "按 docs/PHASE2-SHARED-AMORTIZATION-GATE.md §10 实现，统一 prune/forget 计量与拒绝归因（amortization_gate_denied）",
+        "acceptance": "factor=2 下预期仅 T-011 PF-01 seq 33 被拒；bypass 白名单保留；既有 389 项断言与 engine smoke 不回归"
+      },
+      {
+        "id": "statistical-power",
+        "title": "统计功效补强",
+        "status": "planned",
+        "goal": "在正确判据就位后扩 reps/任务数并统一 provider，消除跨路由与 2 reps 的口径限制",
+        "acceptance": "预注册功效分析（MDE、配对单位数），报告效应量与区间"
+      }
+    ],
+    "explicitNonGoals": [
+      "不用 span 级是否被引用做门控",
+      "不在 G2 前把 timing 字段接入门控",
+      "不靠调 amortizationFactor 制造区分度",
+      "不在无新证据下下调 200k 默认阈值"
+    ]
+  }
+}
