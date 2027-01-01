@@ -1,30 +1,30 @@
 {
   "schema": "dsh-direction-layer/status@1",
-  "updatedAt": "2027-01-01T20:18:00+08:00",
+  "updatedAt": "2027-01-01T20:40:00+08:00",
   "repository": "buxiangzhishang/dsh-direction-layer",
   "branch": "main",
-  "commit": "b00bfad2491a7c697f7a1e0b46f5f771d3d9f08d",
+  "commit": "5d73f24538d808f93d2bd91149a6b4ff923ab42c",
   "direction": "docs/DIRECTION-20270101.md",
-  "summary": "正式收口（方案 A，维持 STOP、不接门控）：G1 C-A 81/81、C-B 112/112 固化；G2 DSH 侧 recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向，WorkBuddy 第二宿主独立复现（gap 0.815、readCount 0.453 反向、span 级失效、指针索引存在率不足不接入）。gap-only 预注册影子回放 C2a 11,906 chars/needed、C3 63/81=77.8% FAIL → STOP；事后 D1/D2 诊断（C2a 降至 3,079 chars/needed 仅超门槛 2.6%、但 18/81 批违反 factor=2；C2b 三口径均 PASS）确认瓶颈为固定 tailChars + 多段墓碑的摊销账目结构，微调阈值等于事后改判据，原 STOP 不变。独立只读复审的 P0/P1 已分阶段修复（真实 DSH 退出码硬证据、证据账本持久化与引用感知淘汰、overflow 摘要回退保护、外部候选 brief 隔离、risk_tier 用户级降级、文档/配置契约、prune 工具名解析与刷新代次），代码基线推进至 b00bfad；干净检出可复现 500 项断言与夹具。12 个 Phase-2 门控原型 WIP 仍隔离在本地分支 wip/phase2-shared-gate，不属于收口范围；main 工作树干净。",
+  "summary": "正式收口（方案 A，维持 STOP、不接门控）：G1 C-A 81/81、C-B 112/112 固化；G2 DSH 侧 recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向，WorkBuddy 第二宿主独立复现（gap 0.815、readCount 0.453 反向、span 级失效、指针索引存在率不足不接入）。gap-only 预注册影子回放 C2a 11,906 chars/needed、C3 63/81=77.8% FAIL → STOP；事后 D1/D2 诊断（C2a 降至 3,079 chars/needed 仅超门槛 2.6%、但 18/81 批违反 factor=2；C2b 三口径均 PASS）确认瓶颈为固定 tailChars + 多段墓碑的摊销账目结构，微调阈值等于事后改判据，原 STOP 不变。独立只读复审的 P0/P1 已分阶段修复（真实 DSH 退出码硬证据、证据账本持久化与引用感知淘汰、overflow 摘要回退保护、外部候选 brief 隔离、risk_tier 用户级降级、文档/配置契约、prune 工具名解析与刷新代次），独立复审第二节的中优先级清单亦已分阶段修复（stale artifact 重 promote 新鲜证据与 Host hash、pending 队列自动消解、brief 预算激活与前缀截断、分句否定完成守卫与诚实绕过审计、/compact 空结果摘要回退、durable surface intent 与对账审计、tokenMeter 阴影价格、动作门禁脚本块递归扫描）；代码基线推进至 5d73f24；干净检出可复现 523 项断言与夹具。12 个 Phase-2 门控原型 WIP 仍隔离在本地分支 wip/phase2-shared-gate，不属于收口范围；main 工作树干净。",
   "closure": {
     "decision": "A: formal closure; maintain STOP; no gate integration; no threshold retuning",
     "closedAt": "2027-01-01T19:30:00+08:00",
-    "codeBaseline": "b00bfad2491a7c697f7a1e0b46f5f771d3d9f08d",
+    "codeBaseline": "5d73f24538d808f93d2bd91149a6b4ff923ab42c",
     "previousBaselines": ["e20c5e92837466d5dc44d9ea2c540e6eba4ee528", "5fb520ecd9f58d8cbc6d6ec85dd96f71e3fcce2b"],
     "baselineLineage": {
       "pruneValidationCommit": "e20c5e92837466d5dc44d9ea2c540e6eba4ee528",
       "isAncestor": true,
       "commitsAfterPruneValidationTo5fb520e": 36,
       "pruneExecutorUnchangedTo5fb520e": "e20c5e9..5fb520e 对 lib/prune.js、lib/amortization.js、lib/context.js、lib/core.js、lib/usage.js、cordis.patch.yml 零变更；5fb520e 保留 e20c5e9 已验证通过的 Prune 执行器（check-prune.mjs 8/8、官方协议 13/13、tests 15/15 + 389）",
-      "auditFixDeltas": "5fb520e..b00bfad 仅修复独立只读复审确认的 P0/P1：真实 DSH 退出码硬证据、证据账本独立追加日志与引用感知淘汰、overflow 摘要回退动态分派保护、外部候选 brief 隔离、risk_tier 用户级降级、README/配置契约、prune 真实工具名解析与 provider 刷新代次；不改变 G2/gap-only STOP 或 Phase-2 WIP 归属",
-      "closureBaselineMeaning": "Prune 执行器（e20c5e9 验证通过 + 真实工具名解析回归）+ G1/G2 观测与诊断（只观测不门控）+ 独立复审 P0/P1 正确性修复 + 文档收口"
+      "auditFixDeltas": "5fb520e..5d73f24 仅修复独立只读复审确认的 P0/P1 与第二节中优先级清单，不改变 G2/gap-only STOP 或 Phase-2 WIP 归属",
+      "closureBaselineMeaning": "Prune 执行器（e20c5e9 验证通过 + 真实工具名解析回归）+ G1/G2 观测与诊断（只观测不门控）+ 独立复审 P0/P1 与 M1-M3 正确性修复 + 文档收口"
     },
     "reproducibleTree": "clean main, zero uncommitted changes",
     "reproduction": {
-      "environment": "plain Node 22.23.4, Windows; clean checkout of b00bfad (or the doc-only commit on top of it)",
+      "environment": "plain Node 22.23.4, Windows; clean checkout of 5d73f24 (or the doc-only commit on top of it)",
       "ciEquivalent": "见 .github/workflows/ci.yml test job（含 engine-smoke 以外的全部命令）",
-      "localVerified": "406 (test/run.mjs) + 11+15+14+6+1 (DSH node-test) + 8+10+5+3 (WorkBuddy node-test) + 2+6+4 (DSH synthetic) + 4+5 (WorkBuddy synthetic) = 500 passed, 0 failed",
-      "verifiedAt": "2027-01-01T20:18:00+08:00"
+      "localVerified": "429 (test/run.mjs) + 11+15+14+6+1 (DSH node-test) + 8+10+5+3 (WorkBuddy node-test) + 2+6+4 (DSH synthetic) + 4+5 (WorkBuddy synthetic) = 523 passed, 0 failed",
+      "verifiedAt": "2027-01-01T20:40:00+08:00"
     },
     "independentAuditFixes": [
       "P0: shellOutcomeOf parses result.value (kind=foreground, exitCode=0, !timedOut/aborted/stopped); meta-only exit code is never hard evidence",
@@ -35,7 +35,9 @@
       "P1-6: README/DEFAULT_CONFIG/cordis.patch.yml 29-key contract enforced by test/run.mjs; Phase-2 WIP fields marked unimplemented",
       "P1-7: tool/call.callId -> name index for excludeTools with conservative skip on unresolved name",
       "P1/P2-8: monotonic providerAttemptGen prevents stale failure from swallowing newer refresh success",
-      "Remaining medium items (section 二 of the audit) are documented follow-ups, not part of the P0/P1 closure"
+      "M1: stale re-promote requires fresh evidence at/after stale_at, Host computes artifact hash; successful retry resolves matching pending promoteQueue entries; briefBudgetChars flows from resolveConfig into newState, brief prefix-truncates long items by priority and keeps newest 6 decisions",
+    "M2: clause-level completion negation removes honest '未全部通过/不能宣称' false positives; second stopping rechecks final text (unfinished_after_nudge); manual /compact falls back to guarded base summary on empty forgetNow and classifies busy/cancel/persistence/commit errors",
+    "M3: durable direction/surface-intent & surface-reconciled audit records with honest failure text; prune shadow price uses ctx.tokenMeter.estimateMessage; guard recursively scans shell/PowerShell blocks, substitutions and backticks while skipping --help and git dry-run"
     ],
     "c2aReading": "D2 3,079 vs 3,000 chars/needed (+2.6%) is a distribution problem: 18/81 batches violate the pre-registered factor=2 single-batch constraint; tuning a threshold lowers the mean without changing the distribution and constitutes post-hoc criterion change",
     "isolatedWip": {
@@ -68,18 +70,18 @@
       "12 个本轮之前存在的 Phase-2 门控原型 WIP 已隔离在本地分支 wip/phase2-shared-gate（3fce162），未验证、未合并、不属于收口范围；main 无未提交改动",
       "200k 部署对照只有 F/PF 两臂，不能分离 prune 单独效应",
       "cache.startTokenOffset 不可跨实现对账（G1 C-C 69/81，12 例偏差均在 start 之前，不影响 release/tail 结论）",
-      "独立只读复审的中优先级清单（stale artifact 重 promote 时间检查、pending 队列消解、brief 预算与截断策略、turn-stopping 误报与绕过审计、双日志原子提交、prune shadow price、动作门禁脚本块递归）仍为后续待办，不属于 P0/P1 收口范围"
+      "独立复审中优先级清单已按 M1–M3 修复；但双日志（DSH session surface 与插件 JSONL）仍非原子提交：已补 durable surface-intent / surface-reconciled 审计与诚实失败文案（不再虚报「会话保持不变」），自动幂等恢复尚未实现；动作门禁仍为启发式，DSH sandbox 是真正安全边界"
     ]
   },
   "tests": {
-    "verifiedOn": "clean checkout at b00bfad (closure code baseline), plain Node 22.23.4, Windows",
+    "verifiedOn": "clean checkout at 5d73f24 (closure code baseline), plain Node 22.23.4, Windows",
     "allPass": true,
     "suites": [
       {
         "file": "test/run.mjs",
         "kind": "checks",
-        "count": 406,
-        "passed": 406,
+        "count": 429,
+        "passed": 429,
         "failed": 0
       },
       {
@@ -215,7 +217,7 @@
       },
       "includesTimingTests": true,
       "remoteHeadShaNote": "远端 CI 成功记录对应 f605034；5fb520e 收口代码基线已在本地干净检出复核",
-      "note": "CI test job 含 timing/G2/WorkBuddy 全部套件；除 engine-smoke 外的 453 项基础断言 + 26 项 WorkBuddy 断言 + 21 组合成夹具 = 500 项均为普通 Node 可复现"
+      "note": "CI test job 含 timing/G2/WorkBuddy 全部套件；除 engine-smoke 外的 476 项基础断言 + 26 项 WorkBuddy 断言 + 21 组合成夹具 = 523 项均为普通 Node 可复现"
     }
   },
   "experiments": {
@@ -496,8 +498,8 @@
     "C2a 按节点拆分口径重跑（D2 诊断）：3,079 chars/needed（留出 2,579，仅超门槛 2.6%），额外保留降 63.7%、误忘 32→45，但 18/81 批违反 factor=2；原 STOP 判定不变",
     "C2b 按 D2 口径重跑：释放牺牲 8.49%（留出 6.80%）、81/81 恒等式零差，4 批逐批 >50%、净收益牺牲 19.96%；C2b 三口径均 PASS，原 STOP 判定不变",
     "正式收口（方案 A）：维持 STOP，不接门控、不微调阈值重试（18/81 批违反 factor=2 属分布问题，微调等于事后改判据）；三条未达里程碑统一标为 blocked-on-criterion；G3/Phase-2/统计功效均不启动，B 仅在重新预注册换问题定义时才可评估",
-    "独立只读复审 P0/P1 分阶段修复完成，代码基线推进至 b00bfad：P0 真实 DSH 退出码（result.value）硬证据判定 + 真实形状回归；P1 证据账本独立追加日志/重启恢复/引用感知淘汰、overflow 摘要回退显式基类调用与 explicitRangeGuard、外部候选 brief 隔离、risk_tier 仅用户降级（新增 /direction risk）、README/配置 29 项契约、prune excludeTools 真实工具名索引、provider 刷新代次隔离",
-    "b00bfad 干净检出复核：406+47+26+21=500 项断言/夹具全过、语法扫描 0 失败、任务校验器全过、凭据扫描 0；engine-smoke 11 项仍需 Electron Node，本地未重跑"
+    "独立只读复审 P0/P1 与 M1-M3 分阶段修复完成，代码基线推进至 5d73f24：P0 真实 DSH 退出码硬证据判定；P1 证据账本持久化/引用感知淘汰、overflow 摘要回退保护、外部候选 brief 隔离、risk_tier 用户级降级、README/配置 29 项契约、prune 工具名索引、provider 刷新代次；M1 stale 重 promote 新鲜证据与 Host hash、pending 自动消解、brief 预算与截断；M2 分句否定守卫与诚实绕过审计、/compact 摘要回退与错误分类；M3 durable surface intent/对账审计、tokenMeter 阴影价格、动作门禁脚本块递归扫描",
+    "5d73f24 干净检出复核：429+47+26+21=523 项断言/夹具全过、语法扫描 0 失败、任务校验器全过、凭据扫描 0；engine-smoke 11 项仍需 Electron Node，本地未重跑；G2/gap-only STOP、三条 blocked-on-criterion 与 Phase-2 WIP 归属均不变"
   ],
   "futureExpectations": {
     "direction": "JIT-Forget 时机判据优先，摊销门退居兜底与计量；先验证预测力，再接入门控，再做剂量梯",

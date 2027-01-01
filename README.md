@@ -4,7 +4,7 @@
 >
 > **当前状态（2027-01-01 正式收口）**：「时机判据优先」方向已完成 DSH 与 WorkBuddy 双宿主验证及 gap-only 预注册影子回放，结论为 **STOP——不接门控、不改执行器、不扩观测**。`gap` 有强预测力（DSH AUC 0.933，留出 0.951），`readCount` 结构性反向（0.328，留出 0.310）；gap-only 节点拆分把误忘降低 91.6%，但 C2a（预注册 11,906 chars/needed；D2 诊断 3,079 仍有 18/81 批违反 `factor=2`）与 C3（77.8%）未过，瓶颈是固定 `tailChars` + 多段墓碑的摊销账目结构。G3、Phase-2 共享门控与统计功效补强统一标为 `blocked-on-criterion`；B 选项仅在重新预注册、更换问题定义并完成执行器事务与缓存前缀语义离线验证后才可评估。
 >
-> **收口基线与复现**：代码基线 `5fb520e`（完整保留 `e20c5e9` 已验证通过的 Prune 执行器与摊销门，之后仅新增只观测不门控的 timing 审计字段），文档收口 `8ba48d3`；干净检出可复现 **483 项断言与夹具**。详见 [docs/DIRECTION-20270101.md](docs/DIRECTION-20270101.md)、[STATUS.json](STATUS.json)。
+> **收口基线与复现**：代码基线 `5d73f24`（完整保留 `e20c5e9` 已验证通过的 Prune 执行器与摊销门，并在 `5fb520e` 之后按独立只读复审分阶段修复了证据正确性、安全边界与中优先级缺陷；均不接入时机门控），干净检出可复现 **523 项断言与夹具**。详见 [docs/DIRECTION-20270101.md](docs/DIRECTION-20270101.md)、[STATUS.json](STATUS.json)。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 ![DSH](https://img.shields.io/badge/DSH-%5E0.4.0--rc.1-blue)
@@ -98,7 +98,7 @@
 - **gap-only 预注册影子回放已完成并 STOP（2027-01-01，81 条 forget，零模型调用）**：节点级 `gap<=16` 保护 + 可遗忘段拆分使 G2 `needed` 误忘从 379 降至 32（降幅 91.6%，留出 88.7%），连带保护非 needed 节点 0 条；但额外保留上下文 2,833,635 chars（≈708,409 token 代理），单位成本 11,906 chars/存活 needed > 预注册门槛 3,000，残余摊销门通过率 63/81 = 77.8% < 80%。成本主要来自 18 个残余门失败批的整批兜底拒绝（2,267,722 chars / 80.0%；已执行拆分批本身仅 2,378 chars/needed），C2a、C3 未过 → **不进入 Phase-2 门控实现，timing 保持只观测**。报告见 `experiments/ab/results/g2-gap-only-split-20270101.{json,md}`。事后把这 18 个失败批按节点降级拆开重跑：剔除 446 个低效率节点后仅 1/18 批成功遗忘 5 个节点，额外保留仅降至 2,701,263 chars（-4.7%），C2a 仍为 11,162（字面）/ 7,785（可比）FAIL，单节点独立过门 0/451（最大比值 1.643 < 2.000）；属诊断性敏感性分析，不改原 STOP 判定。报告见 `experiments/ab/results/g2-gap-only-node-degrade-20270101.{json,md}`。进一步把 C2a 本身按同一节点级拆分口径重跑（81 批全部执行 `gap<=16` 拆分、残余摊销门只计量不拦截）：C2a 降至 **3,079 chars/needed**（字面与可比一致，留出 2,579），仅高出 3,000 门槛 2.6%，额外保留 1,028,361 chars（-63.7%）、误忘 32→45（降幅 88.1%）、释放牺牲 8.5%，但有 **18/81 批违反 factor=2**，故仍不构成可接入方案，原 STOP 判定不变。报告见 `experiments/ab/results/g2-gap-only-c2a-20270101.{json,md}`。再按同一 D2 口径单独重跑 C2b：释放牺牲从 23.40% 降至 **8.49%**（留出 6.80%，token 代理 8.49%），81/81 批「额外保留 = 净释放损失」恒等式零差；但逐批有 4 批 >50%（最高 56.55%）、18 批 >10%，且计入重写成本增量 1,028,361 chars 后净缓存收益牺牲达 19.96%。C2b 在 D0/D1/D2 下均 PASS，从未是 STOP 的原因；结合 D2 下 C2a 仍 FAIL 与 18/81 批违反 factor=2，原 STOP 判定不变。报告见 `experiments/ab/results/g2-gap-only-c2b-20270101.{json,md}`。
 - **开源互补性分析**：`docs/OPEN-SOURCE-COMPLEMENTARITY-20270101.md` 审查 `gosutry/dsh-message-amend`（受保护日志写入/活会话同步/回滚）、`gosutry/dsh-preset-freehand-like`（项级裁剪计划校验与事务）、`HZDF-2026/ctxfold`（确定性零模型压缩与锚点保真）、`microsoft/FreeHand`；互补点全在实现层，不构成时机判据或本轮 STOP 的豁免。
 - **收口判定**：不接门控、不改执行器、不微调阈值重试（18/81 批违反 `factor=2` 属分布问题，微调等于事后改判据）、不扩观测；G3、Phase-2 共享门控、统计功效补强均为 `blocked-on-criterion`。若未来启动 B，前置是重新预注册 + 换问题定义（18 个残余门失败批的重写成本结构）+ 执行器事务与缓存前缀语义离线验证，当前不启动。12 个本轮之前存在的 Phase-2 门控原型 WIP 已隔离至本地分支 `wip/phase2-shared-gate`，不属于收口范围。
-- **测试基线**（代码基线 `5fb520e`、文档收口 `8ba48d3` 干净检出，Node 22.23.4 / Windows）：`test/run.mjs` 389 + `amortization` 11 + `prune` 15 + `forget-gate-calibration` 14 + `forget-timing` 6 + `forget-timing-runtime` 1 + WorkBuddy 26 + 合成夹具 21 = **483 项断言与夹具全部通过**；远端 CI run `53101804763`（`f605034`）为 success（engine-smoke 未配置 runner 被跳过）。完整数据见 [STATUS.json](STATUS.json)。
+- **测试基线**（代码基线 `5d73f24` 干净检出，Node 22.23.4 / Windows）：`test/run.mjs` 429 + `amortization` 11 + `prune` 15 + `forget-gate-calibration` 14 + `forget-timing` 6 + `forget-timing-runtime` 1 + WorkBuddy 26 + 合成夹具 21 = **523 项断言与夹具全部通过**；远端 CI run `53101804763`（`f605034`）为 success（engine-smoke 未配置 runner 被跳过）。历史代码基线 `5fb520e` 为 483 项，独立复审修复后推进至 523 项；完整数据见 [STATUS.json](STATUS.json)。
 
 ---
 
@@ -282,7 +282,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 
 ### 8.2 破坏性命令审批门禁
 
-`lib/guard.js` 对命令做规范化、shell 分段、命令词识别（避免引号内文字误报）与嵌套 shell 递归检查；命中危险模式且宿主允许时返回 `ask`，由 DSH 审批机制决定。它只是**保守启发式**，不是安全沙箱；真正的安全边界是 DSH 的 sandbox/approval 配置。
+`lib/guard.js` 对命令做规范化、shell 分段、命令词识别（避免引号内文字误报）与嵌套 shell、脚本块、命令替换/反引号的递归检查，并跳过 `--help` 与 git dry-run；命中危险模式且宿主允许时返回 `ask`，由 DSH 审批机制决定。它只是**保守启发式**，不是安全沙箱；真正的安全边界是 DSH 的 sandbox/approval 配置。
 
 ### 8.3 审计与用量
 
@@ -472,7 +472,7 @@ $env:ELECTRON_RUN_AS_NODE = '1'
 & $env:DSH_NODE_EXECUTABLE test/engine-smoke.mjs   # 11 checks passed
 ```
 
-CI（`.github/workflows/ci.yml`）：普通 Node job 运行语法检查 + 全部 DSH/WorkBuddy 单测与合成夹具（共 483 项断言/夹具）+ A/B `validate-tasks.mjs` + H1 scoping `selftest.mjs` + H1/P1 任务契约校验；`engine-smoke` 作为可选 self-hosted job，仅在配置 `DSH_NODE_EXECUTABLE`/`DSH_INSTALL_DIR` 时运行。
+CI（`.github/workflows/ci.yml`）：普通 Node job 运行语法检查 + 全部 DSH/WorkBuddy 单测与合成夹具（共 523 项断言/夹具）+ A/B `validate-tasks.mjs` + H1 scoping `selftest.mjs` + H1/P1 任务契约校验；`engine-smoke` 作为可选 self-hosted job，仅在配置 `DSH_NODE_EXECUTABLE`/`DSH_INSTALL_DIR` 时运行。
 
 ### 开源
 
