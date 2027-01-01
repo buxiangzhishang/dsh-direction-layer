@@ -20,6 +20,11 @@
  *        cacheRewriteTokens of every context/prune audit
  *   C-C  round(cum[startIdx]/4) == audit cache.startTokenOffset
  *
+ * G1 follow-up timing signals reported per forget and in aggregate
+ * (overall / byArm): readCount (hottest shadowed node) and lastReferencedSeq /
+ * lastReferencedGap, see lib/forget-gate-replay.mjs and
+ * docs/PHASE2-SHARED-AMORTIZATION-GATE.md §8.2.
+ *
  * Usage:
  *   node experiments/ab/recompute-forget-gate.mjs [--json=out.json]
  *        [--md=out.md] [--quiet]
@@ -136,6 +141,9 @@ for (const a of ['B', 'P', 'F', 'PF']) {
     rewriteTokens: dist(fs2.map((f) => f.rewriteTokens)),
     consistentRewriteTokens: dist(fs2.map((f) => f.consistentRewriteTokens)),
     tailChars: dist(fs2.map((f) => f.tailChars)),
+    readCount: dist(fs2.map((f) => f.readCount)),
+    referencedForgets: fs2.filter((f) => f.lastReferencedSeq != null).length,
+    lastReferencedGap: dist(fs2.map((f) => f.timing.lastReferencedGap)),
   };
 }
 
@@ -164,12 +172,19 @@ const overall = {
   tombstoneChars: dist(forgets.map((f) => f.tombstoneChars)),
   tailChars: dist(forgets.map((f) => f.tailChars)),
   tailNodes: dist(forgets.map((f) => f.tailNodes)),
+  // timing signals (G1 follow-up; pre-plan only, observable at decision time)
+  readCount: dist(forgets.map((f) => f.readCount)),
+  referencedForgets: forgets.filter((f) => f.lastReferencedSeq != null).length,
+  referencedNodes: forgets.reduce((a, f) => a + f.timing.referencedNodes, 0),
+  shadowedNodes: forgets.reduce((a, f) => a + f.shadowedNodes, 0),
+  lastReferencedGap: dist(forgets.map((f) => f.timing.lastReferencedGap)),
 };
 
 const report = {
   generatedAt: new Date().toISOString(),
   scope: 'H1 88 valid runs (80 x 120k + 8 x 200k-dep)',
   formula: 'releaseTokens = ceil((shadowedChars - tombstoneChars)/4); cacheRewriteTokens = ceil(sum(nodeChars from start node to surface tail)/4); pass = releaseTokens >= factor * cacheRewriteTokens',
+  timingFormula: 'readCount = max over shadowed nodes of #{assistant/message seq in (nodeSeq, planSeq)}; lastReferencedSeq = max seq in (nodeSeq, planSeq) of a later tool/call or visible message text matching the node resource key (normalized file path / basename / command, >= 6 chars), null if none',
   calibration: cal,
   overall,
   byArm,
@@ -210,6 +225,14 @@ lines.push(`  tombstoneChars median=${f2(overall.tombstoneChars.median)}  tailCh
 lines.push('');
 for (const [arm, v] of Object.entries(byArm)) {
   lines.push(`arm ${arm}: forgetEvents=${v.forgetEvents} runs=${v.runsWithForget} | A ratio med=${f2(v.ratioDraft.median)} pass@2=${v.draftPass_f2}/${v.forgetEvents} | B ratio med=${f2(v.ratioConsistent.median)} min=${f2(v.ratioConsistent.min)} pass@2=${v.consPass_f2}/${v.forgetEvents} pass@1.5=${v.consPass_f15}/${v.forgetEvents} pass@1=${v.consPass_f1}/${v.forgetEvents}`);
+}
+lines.push('');
+lines.push('C. timing signals (G1 follow-up; pre-plan only, observable at decision time)');
+lines.push(`  readCount (hottest shadowed node)  n=${overall.readCount.n} min=${f2(overall.readCount.min)} p25=${f2(overall.readCount.p25)} median=${f2(overall.readCount.median)} p75=${f2(overall.readCount.p75)} max=${f2(overall.readCount.max)}`);
+lines.push(`  referenced forgets: ${overall.referencedForgets}/${overall.ratioConsistent.n} (${pct(overall.referencedForgets, overall.ratioConsistent.n)}) | referenced nodes: ${overall.referencedNodes}/${overall.shadowedNodes} (${pct(overall.referencedNodes, overall.shadowedNodes)})`);
+lines.push(`  lastReferencedGap (planSeq - lastReferencedSeq)  n=${overall.lastReferencedGap.n} min=${f2(overall.lastReferencedGap.min)} p25=${f2(overall.lastReferencedGap.p25)} median=${f2(overall.lastReferencedGap.median)} p75=${f2(overall.lastReferencedGap.p75)} max=${f2(overall.lastReferencedGap.max)}`);
+for (const [arm, v] of Object.entries(byArm)) {
+  lines.push(`  arm ${arm}: readCount med=${f2(v.readCount.median)} p75=${f2(v.readCount.p75)} max=${f2(v.readCount.max)} | referenced=${v.referencedForgets}/${v.forgetEvents} | gap med=${f2(v.lastReferencedGap.median)} max=${f2(v.lastReferencedGap.max)}`);
 }
 
 if (!args.quiet) {

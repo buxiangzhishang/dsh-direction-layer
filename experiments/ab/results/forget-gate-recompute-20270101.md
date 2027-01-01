@@ -20,3 +20,10 @@ B. prune-consistent rewrite (tombstone + retained tail, originals skipped — sa
 
 arm F: forgetEvents=43 runs=19 | A ratio med=0.93 pass@2=0/43 | B ratio med=14.31 min=2.05 pass@2=43/43 pass@1.5=43/43 pass@1=43/43
 arm PF: forgetEvents=38 runs=19 | A ratio med=0.92 pass@2=0/38 | B ratio med=12.05 min=1.95 pass@2=37/38 pass@1.5=38/38 pass@1=38/38
+
+C. timing signals (G1 follow-up; pre-plan only, observable at decision time)
+  readCount (hottest shadowed node)  n=81 min=3.00 p25=6.00 median=8.00 p75=12.00 max=22.00
+  referenced forgets: 81/81 (100.0%) | referenced nodes: 503/2033 (24.7%)
+  lastReferencedGap (planSeq - lastReferencedSeq)  n=81 min=3.00 p25=5.00 median=8.00 p75=11.00 max=33.00
+  arm F: readCount med=7.00 p75=8.00 max=15.00 | referenced=43/43 | gap med=10.00 max=14.00
+  arm PF: readCount med=12.00 p75=15.00 max=22.00 | referenced=38/38 | gap med=8.00 max=33.00

@@ -12,6 +12,12 @@
  *   T-011 cache-consistency PF-01  PF arm, contains the sole factor=2 reject (seq 33)
  *   T-009 token-bucket PF-02       PF arm, 4 forget + 6 prune, ratio boundary band
  *
+ * G1 follow-up timing signals (readCount / lastReferencedSeq) are replayed by
+ * the same core and locked here too: readCount = number of assistant/message
+ * steps in (nodeSeq, planSeq); lastReferencedSeq = latest seq in
+ * (nodeSeq, planSeq) of a later tool/call or visible message text pointing at
+ * the node's resource key (path / basename / command, >= 6 chars), null if never.
+ *
  * Pure Node: reads only the committed fixtures, no DSH runtime and no raw
  * archive needed. Run: node test/forget-gate-calibration.test.mjs
  */
@@ -151,6 +157,75 @@ test('§8 anchors: sole factor=2 reject (T-011 PF-01 seq 33) and boundary band (
   for (const g of golden.runs) {
     for (const f of g.forget) {
       assert.equal(f.pass.f2, false, `${g.runId} seq ${f.auditSeq}: draft-literal formula rejects at factor=2`);
+    }
+  }
+});
+
+test('timing signals: structure and bounds for every golden forget audit', () => {
+  for (const g of golden.runs) {
+    const eventSeqs = new Set(loaded.get(g.runId).events.map((e) => e.seq));
+    for (const f of g.forget) {
+      const t = f.timing;
+      assert.ok(t, `forget seq ${f.auditSeq}: timing present`);
+      assert.equal(t.perNode.length, f.shadowedNodes, 'one timing entry per shadowed node');
+      assert.equal(t.readCount.min, Math.min(...t.perNode.map((p) => p.readCount)));
+      assert.equal(t.readCount.max, Math.max(...t.perNode.map((p) => p.readCount)));
+      assert.equal(f.readCount, t.readCount.max, 'top-level readCount is the hottest shadowed node');
+      const referenced = t.perNode.filter((p) => p.lastReferencedSeq != null);
+      assert.equal(t.referencedNodes, referenced.length, 'referencedNodes counts nodes with a pre-plan reference');
+      for (const p of t.perNode) {
+        assert.ok(Number.isInteger(p.readCount) && p.readCount >= 0, `node ${p.seq}: readCount non-negative integer`);
+        assert.ok(p.readCount <= t.perNode.length + 1000);
+        if (p.lastReferencedSeq != null) {
+          assert.ok(p.lastReferencedSeq > p.seq && p.lastReferencedSeq < t.planSeq, `node ${p.seq}: reference strictly inside (node, plan)`);
+          assert.ok(p.key, `node ${p.seq}: a referenced node carries a resource key`);
+          assert.ok(eventSeqs.has(p.lastReferencedSeq), `node ${p.seq}: lastReferencedSeq is a real event seq`);
+        }
+      }
+      if (referenced.length) {
+        assert.equal(t.lastReferencedSeq, Math.max(...referenced.map((p) => p.lastReferencedSeq)));
+        assert.equal(t.lastReferencedGap, t.planSeq - t.lastReferencedSeq);
+        assert.equal(f.lastReferencedSeq, t.lastReferencedSeq);
+      } else {
+        assert.equal(t.lastReferencedSeq, null);
+        assert.equal(t.lastReferencedGap, null);
+        assert.equal(f.lastReferencedSeq, null);
+      }
+    }
+  }
+});
+
+test('timing signals: golden anchors (readCount / lastReferencedSeq / gap)', () => {
+  const t008 = golden.runs.find((r) => r.runId.includes('-t008-')).forget[0];
+  assert.deepEqual(
+    { planSeq: t008.timing.planSeq, readCount: t008.readCount, referencedNodes: t008.timing.referencedNodes, lastReferencedSeq: t008.lastReferencedSeq, gap: t008.timing.lastReferencedGap },
+    { planSeq: 170, readCount: 12, referencedNodes: 6, lastReferencedSeq: 160, gap: 10 },
+    'T-008 F-01 (forget-only path)',
+  );
+
+  const t011 = golden.runs.find((r) => r.runId.includes('-t011-'));
+  const f33 = t011.forget.find((f) => f.auditSeq === 33);
+  assert.deepEqual(
+    { planSeq: f33.timing.planSeq, readCount: f33.readCount, referencedNodes: f33.timing.referencedNodes, lastReferencedSeq: f33.lastReferencedSeq, gap: f33.timing.lastReferencedGap },
+    { planSeq: 710, readCount: 11, referencedNodes: 3, lastReferencedSeq: 703, gap: 7 },
+    'T-011 PF-01 sole reject (seq 33)',
+  );
+
+  const t009 = golden.runs.find((r) => r.runId.includes('-t009-'));
+  const f9 = t009.forget.find((f) => f.auditSeq === 9);
+  assert.deepEqual(
+    { planSeq: f9.timing.planSeq, readCount: f9.readCount, referencedNodes: f9.timing.referencedNodes, lastReferencedSeq: f9.lastReferencedSeq, gap: f9.timing.lastReferencedGap },
+    { planSeq: 199, readCount: 12, referencedNodes: 4, lastReferencedSeq: 191, gap: 8 },
+    'T-009 PF-02 boundary-band forget (seq 9)',
+  );
+
+  // References only exist for tool/result nodes (the only nodes with a
+  // resource key); assistant/user/system nodes always report null.
+  for (const g of golden.runs) {
+    for (const f of g.forget) {
+      for (const p of f.timing.perNode) {
+        if (p.type !== 'tool/result') assert.equal(p.lastReferencedSeq, null, `node ${p.seq} (${p.type}) has no resource reference`);
+      }
     }
   }
 });

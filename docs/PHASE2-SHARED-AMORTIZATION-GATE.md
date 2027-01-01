@@ -201,8 +201,36 @@ amortization: { allow: true, releaseTokens, cacheRewriteTokens, ratio, factor, b
   | `h1-3arm-120k-t009-T-009-token-bucket-PF-02` | PF | forget+prune 混合、ratio 临界带 2.14–2.33 | 4（C-A 4/4） | 6（C-B 6/6） |
 
 - 覆盖汇总：3 run / 9 条 forget（C-A **9/9**，`shadowedComputed === shadowedChars` 精确到 0 字节、span 连续）+ 10 条 prune（C-B **10/10**，`ceil(reSendChars/4) === recorded`）。锚点：T-011 seq 33（shadowed 124,648 / tombstone 1,392 / tail 61,800 chars、7 节点 / consistentRatio 1.95 / @2 拒绝）；T-008 无 prune 审计；9 条 forget 按初稿字面公式 @2 全拒（结果 1）。
-- 测试 `test/forget-gate-calibration.test.mjs`（12 项，纯 Node、不读 raw 归档）：fixture 摘要完整性 → 每 run 的 C-A / C-B / golden 逐条深比较 → 聚合 9/9 与 10/10 → §8 锚点。已加入 `.github/workflows/ci.yml` test job。变异校验：破坏 `nodeCharsOf` 的 `user/message` 分支 → 7 项红；破坏 prune 文本尺寸 → 5 项红；还原后 12/12。
+- 测试 `test/forget-gate-calibration.test.mjs`（14 项，纯 Node、不读 raw 归档）：fixture 摘要完整性 → 每 run 的 C-A / C-B / golden 逐条深比较 → 聚合 9/9 与 10/10 → §8 锚点 → timing 结构与锚点（§8.2）。已加入 `.github/workflows/ci.yml` test job。变异校验：破坏 `nodeCharsOf` 的 `user/message` 分支 → 7 项红；破坏 prune 文本尺寸 → 5 项红；还原后全绿。
 - 修改回放核心后重生成夹具：`node experiments/ab/snapshot-forget-gate-fixtures.mjs`（需本机存在 raw 归档；raw 目录仍 gitignored，测试不依赖它）。
+
+### 8.2 时机信号回算（G1 follow-up：readCount / lastReferencedSeq，2027-01-01）
+
+**口径**（实现在 `experiments/ab/lib/forget-gate-replay.mjs`；对每条 `context/forget` 审计，plan 时刻 = 该 compaction 的 `compaction/start` 事件 seq；**只回看 plan 之前的事件**，决策时即可观测，无未来泄漏）：
+
+- **readCount**（节点级）= 事件 seq 落在开区间 `(nodeSeq, planSeq)` 的 `assistant/message` 数——每个模型步都把当前 surface 读一遍，即该节点被模型"读"过多少次。forget 记录顶层 `readCount` = 被 shadow 节点的最大值（最热节点）；`timing.readCount` 给 `{min, median, max}`，`timing.perNode` 给逐节点值。
+- **lastReferencedSeq**（节点级）= 该节点"资源键"在 `(nodeSeq, planSeq)` 内最后一次被后续事件再次指向的 seq；无匹配为 `null`。
+  - 资源键（取自 tool/call 的 `arguments`）：`file_path|path|target_file|file` 归一化路径 → 否则 `command` 文本 → 否则 `apply_patch` 的第一个 `*** Add|Update|Delete File:` 目标；短于 6 字符不参与（避免碰撞）。tool/result 节点经 `toolCallId → callId` 继承来源调用的键；**只有 tool/result 节点有键**，assistant/user/system 节点恒 `null`。
+  - 引用事件：后续 `tool/call` 的全部字符串参数，或后续 `assistant/message` / `user/message` 的可见 text 块（不含 reasoning），小写化并统一路径分隔符后包含该键或文件 basename（≥6 字符）。纯字符串匹配（非语义判定），是"仍被使用"的代理量。
+  - forget 记录顶层 `lastReferencedSeq` = span 内各节点值的最大者；`timing.referencedNodes` = 有引用的节点数；`timing.lastReferencedGap = planSeq − lastReferencedSeq`。
+
+**全量结果**（88 run / 81 条 forget；产物 `results/forget-gate-recompute-20270101.{json,md}`，字段 `overall` / `byArm.*`）：
+
+| 指标 | 分布 |
+|---|---|
+| readCount（span 最热节点） | n=81，min 3 / p25 6 / **中位 8** / p75 12 / max 22 |
+| referenced forgets（span 级：任一节点被引用） | 81/81 = 100% |
+| referenced nodes（节点级） | 503/2033 = 24.7%（全部为 tool/result，占 tool/result 节点 503/902 = 55.8%） |
+| lastReferencedGap（事件 seq 距离） | n=81，min 3 / p25 5 / **中位 8** / p75 11 / max 33 |
+| 按臂 | F：readCount 中位 7 / p75 8 / max 15，referenced 43/43，gap 中位 10 / max 14；PF：readCount 中位 12 / p75 15 / max 22，referenced 38/38，gap 中位 8 / max 33 |
+
+**读法**
+
+1. **span 级"是否被引用"无区分度（81/81）**，不能做门；可用区分度在节点级（24.7%）与 gap 上。
+2. gap 中位 8 个事件（约 2–4 个模型步）：遗忘时点前一刻仍被提及的引用很常见——时机判据须落到**节点过滤**，不能因 span 内个别近引用就整批拒绝。
+3. PF 的 readCount 中位（12）高于 F（7）：prune 后节点以替换文本形式驻留更久，被读步数更多。
+4. 这两个字段是"决策输入"；它们的**预测力**（能否预测遗忘后的再引用 / recall / 重读）待 G2 再引用任务检验，本轮不下结论。
+
 
 ## 9. 风险与回滚
 
