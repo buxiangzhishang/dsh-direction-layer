@@ -164,7 +164,7 @@ function main() {
       usablePointerCoverage: raw.nodes.total ? raw.nodes.withExistingPointer / raw.nodes.total : 0,
       usablePointerCoverageOfCovered: raw.nodes.withPointer
         ? raw.nodes.withExistingPointer / raw.nodes.withPointer : 0,
-      caveat: 'Point-in-time local filesystem check on canonical normalized paths. Relative pointers are resolved against every cwd recorded on the cold entries that emitted them; Git Bash /tmp paths are mapped to the host temp dir. Deletion or rename after the transcript was recorded yields a false negative, and cd-chained shell commands can make the recorded cwd differ from the effective shell cwd, so existence is a lower bound at recording time, not a compression-time measurement.',
+      caveat: 'Point-in-time local filesystem check on canonical normalized paths. Relative pointers are resolved against every cwd recorded on the cold entries that emitted them; Git Bash /tmp paths are mapped to the host temp dir. Deletion or rename after the transcript was recorded yields a false negative, so absolute existence is a lower bound for recording time, not a compression-time measurement. For relative pointers, cd-chained shell commands and historical sessions can make the recorded cwd differ from the effective shell cwd: the relative existence rate is an upper bound under recorded cwd, not a cwd-resolution bug, and real usability may be lower.',
     };
   }
 
@@ -282,6 +282,16 @@ function main() {
               + `（占可生成指针节点 ${num(d.nodes.withPointer)} 条的 ${pct(d.usablePointerCoverageOfCovered)}）。`
               + `按类型：path ${num(d.nodes.byKind.path?.usable ?? 0)}/${num(d.nodes.byKind.path?.total ?? 0)}，`
               + `command ${num(d.nodes.byKind.command?.usable ?? 0)}/${num(d.nodes.byKind.command?.total ?? 0)}。`,
+            '',
+            `节点级命中来源交叉分解（${num(d.nodes.withExistingPointer)} 条可用节点）：`
+              + `仅绝对路径命中 ${num(d.nodes.hitSource.absoluteOnly)}、`
+              + `仅相对路径命中 ${num(d.nodes.hitSource.relativeOnly)}、`
+              + `两种均命中 ${num(d.nodes.hitSource.both)}、`
+              + `无可用指针 ${num(d.nodes.hitSource.none)}；`
+              + `含绝对路径命中 ${num(d.nodes.withAbsoluteHit)}，含相对路径命中 ${num(d.nodes.withRelativeHit)}。`
+              + `节点级 ${pct(d.usablePointerCoverage)} 主要是绝对路径命中在同一节点多形态冗余下的节点级投影，不代表相对路径恢复可用；仍有 ${num(d.nodes.hitSource.none)} 条（${pct(d.nodes.hitSource.none / (d.nodes.total || 1))}）无可用指针。`,
+            '',
+            `相对路径 ${num(d.relative)} 条中仅 ${num(d.relativeExisting)} 条存在（${pct(d.relativeExisting / (d.relative || 1))}）不是 cwd 解析错误：每条指针的 cwd 均取自其冷节点调用记录，但 \`cd\` 串联命令与历史会话会使记录 cwd 与 shell 实际工作目录不一致，故 ${pct(d.relativeExisting / (d.relative || 1))} 应理解为「按记录 cwd 解析的存在率上界」，实际可用率可能更低。`,
             '',
             '按指针形式：',
             '',

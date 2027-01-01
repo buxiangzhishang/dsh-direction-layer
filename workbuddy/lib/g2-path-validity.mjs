@@ -169,11 +169,24 @@ export function aggregateDiskValidity({ pointerList, pointerCwds, entries, exist
   }
 
   // Node-level usability: a node is usable iff >=1 of its pointers exists now.
+  // Cross-tab by hit source (absolute vs relative) so node-level coverage
+  // cannot be misread as "relative pointers are usable too".
   const nodeByKind = {};
+  const hitSource = { absoluteOnly: 0, relativeOnly: 0, both: 0, none: 0 };
   let nodesWithExisting = 0;
+  let nodesWithAbsoluteHit = 0;
+  let nodesWithRelativeHit = 0;
   for (const e of entries) {
-    const usable = e.pointers.some((p) => byPointer.get(p)?.exists);
+    const absHit = e.pointers.some((p) => byPointer.get(p)?.exists && byPointer.get(p).form !== 'relative');
+    const relHit = e.pointers.some((p) => byPointer.get(p)?.exists && byPointer.get(p).form === 'relative');
+    const usable = absHit || relHit;
     if (usable) nodesWithExisting += 1;
+    if (absHit) nodesWithAbsoluteHit += 1;
+    if (relHit) nodesWithRelativeHit += 1;
+    if (absHit && relHit) hitSource.both += 1;
+    else if (absHit) hitSource.absoluteOnly += 1;
+    else if (relHit) hitSource.relativeOnly += 1;
+    else hitSource.none += 1;
     const k = e.keyKind ?? 'unknown';
     const v = nodeByKind[k] ??= { total: 0, withPointer: 0, usable: 0 };
     v.total += 1;
@@ -200,6 +213,9 @@ export function aggregateDiskValidity({ pointerList, pointerCwds, entries, exist
       total: entries.length,
       withPointer: entries.filter((e) => e.pointers.length > 0).length,
       withExistingPointer: nodesWithExisting,
+      withAbsoluteHit: nodesWithAbsoluteHit,
+      withRelativeHit: nodesWithRelativeHit,
+      hitSource,
       byKind: nodeByKind,
     },
     _byPointer: byPointer,

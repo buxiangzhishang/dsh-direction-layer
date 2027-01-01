@@ -152,9 +152,10 @@ assert.equal(checkPointerExists('check.py', ['c:/work/proj'], {
 assert.equal(checkPointerExists('missing.py', [], { exists: () => false }).undetermined, true);
 
 const disk = aggregateDiskValidity({
-  pointerList: ['c:/work/proj/audit.py', 'check.py', 'lp=np.log'],
+  pointerList: ['c:/work/proj/audit.py', 'c:/work/proj/check.py', 'check.py', 'lp=np.log'],
   pointerCwds: new Map([
     ['c:/work/proj/audit.py', new Set()],
+    ['c:/work/proj/check.py', new Set()],
     ['check.py', new Set(['c:/work/proj'])],
     ['lp=np.log', new Set(['c:/work/proj'])],
   ]),
@@ -164,10 +165,14 @@ const disk = aggregateDiskValidity({
   ],
   exists: (p) => p === 'c:/work/proj/audit.py' || p === 'c:/work/proj/check.py',
 });
-assert.equal(disk.absoluteExisting, 1);
+assert.equal(disk.absoluteExisting, 2);
 assert.equal(disk.relativeExisting, 1);
 assert.equal(disk.extractionNoise.noise.total, 1);
 assert.equal(disk.nodes.withExistingPointer, 2);
-assert.equal(disk.withinObservedProjectRoot.exists, 2);
+assert.equal(disk.nodes.hitSource.absoluteOnly, 1);
+assert.equal(disk.nodes.hitSource.relativeOnly, 0);
+assert.equal(disk.nodes.hitSource.both, 1);
+assert.equal(disk.nodes.hitSource.none, 0);
+assert.equal(disk.withinObservedProjectRoot.exists, 3);
 
 console.log('g2-path-index synthetic tests: 5 groups passed');
