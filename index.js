@@ -89,15 +89,16 @@ export const inject = ['commands', 'tools', 'systemPrompt', 'agents'];
 const AUTO_PRESET_ID = 'direction';
 
 // Very small, deliberately conservative completion-claim detector for the
-// turn-stopping nudge. Negative phrases are removed first so "未完成/尚未通过"
-// and "not done/incomplete" do not count as a claim. A false negative only
-// means no nudge; a false positive costs one short reminder step.
+// turn-stopping nudge. Evaluate clause by clause so negations that are not
+// directly adjacent to the keyword ("测试未全部通过", "不能宣称全部通过")
+// cancel the claim instead of being missed by phrase-level stripping.
 const COMPLETION_CLAIM_RE = /(?:已完成|完成了|全部完成|任务完成|工作完成|全部通过|全部测试通过|所有测试通过|测试(?:已)?通过|检查(?:已)?通过|验证(?:已)?通过|全部验证通过|修复完成|已修复|已解决|问题解决|搞定|大功告成|(?:all\s+)?(?:tests?|checks?)\s+(?:all\s+)?pass(?:ed)?|all\s+done|\b(?:done|completed|finished|fixed|resolved)\b)/i;
-const NEGATED_CLAIM_RE = /(?:尚未|还未|还没|还没有|并未|没有|还不能|尚不能|不能|无法|不算|不宣称|不声称|不要宣称|未能|未)(?:完全)?(?:完成|通过|修复|解决)|(?:not|never|no longer|can't|cannot|haven't|hasn't|isn't|aren't|wasn't|weren't)\s+(?:yet\s+)?(?:done|complete|completed|finished|fixed|resolved|pass(?:ed)?|all\s+(?:tests?|checks?)\s+pass(?:ed)?)|incomplete|unfinished|not\s+yet/gi;
+const CLAUSE_NEGATION_RE = /(?:尚未|还未|还没|还没有|并未|没有|不能|不可|不应|无法|不算|不宣称|不声称|不要宣称|未能|未|not|never|no longer|can't|cannot|haven't|hasn't|isn't|aren't|wasn't|weren't|incomplete|unfinished)/i;
 function looksLikeCompletionClaim(text) {
   const value = typeof text === 'string' ? text : '';
   if (!value.trim()) return false;
-  return COMPLETION_CLAIM_RE.test(value.replace(NEGATED_CLAIM_RE, ' '));
+  const clauses = value.split(/[，,。；;！!？?、\n\r]+/u).map((s) => s.trim()).filter(Boolean);
+  return clauses.some((clause) => !CLAUSE_NEGATION_RE.test(clause) && COMPLETION_CLAIM_RE.test(clause));
 }
 
 const PROPOSE_PARAMETERS = {
@@ -1303,7 +1304,12 @@ export function apply(ctx, rawConfig = {}) {
       if (!guard.bypassed) {
         guard.bypassed = true;
         completionGuardByTurn.set(key, guard);
-        recordCompletionBypass(agent, agentState, turn, 'claimed_without_check_after_nudge');
+        // Recheck the final reply: a model that retracts its claim and keeps
+        // working ("尚未完成，我继续排查") is not a bypass of the completion
+        // check, even though it was nudged earlier in the same turn.
+        const stillClaiming = looksLikeCompletionClaim(last.text);
+        recordCompletionBypass(agent, agentState, turn,
+          stillClaiming ? 'claimed_without_check_after_nudge' : 'unfinished_after_nudge');
       }
     } catch {
       // Soft gate only; it must never break turn teardown.

@@ -2510,6 +2510,52 @@ function testMidPriorityMemoryLifecycle() {
     decBrief.includes('- D3') && decBrief.includes('- D8') && !decBrief.includes('- D1') && !decBrief.includes('- D2'));
 }
 
+async function testMidPriorityCompletionGuard() {
+  const dir = tempDir('m2-completion-guard');
+  const a = makeAgent('s-m2-guard', 'direction');
+  currentAgent = a.agent;
+  a.setMessages([userMessage('u-m2', '实现并验证')]);
+  const h = makeHarness({ dataDir: dir, cooldownMs: 0, autoRefreshOnUserInput: false, providerBaseUrl: '', providerModel: '', keyMode: 'environment' }, [a.agent]);
+  const stream = h.listeners.get('agent/assistant-stream')[0];
+  const requestFinish = h.listeners.get('agent/request-finish')[0];
+  const turnStopping = h.listeners.get('agent/turn-stopping')[0];
+  let attemptNo = 0;
+  const feedAssistant = async (turn, text) => {
+    attemptNo += 1;
+    const attemptId = `att-m2-${attemptNo}`;
+    stream({ agent: a.agent, frame: { type: 'start', attemptId, revision: 1, turn, step: 1 } });
+    stream({ agent: a.agent, frame: { type: 'chunk', attemptId, revision: 2, index: 0, time: 1, chunk: { type: 'text-delta', index: 0, text } } });
+    await requestFinish({
+      agent: a.agent, turn, step: 1, attemptId, reason: { kind: 'stop' }, usage: null,
+      startTime: 1000, endTime: 1200,
+    }, async () => undefined);
+  };
+  try {
+    await h.command('on code_change');
+    await h.tool('direction_propose', { leading_item: '实现并验证', next_verification_action: '运行测试', reason_code: 'start', reason: '建立方向' });
+    for (const [turn, text] of [
+      [1, '测试未全部通过，我继续修复。'],
+      [2, '不能宣称全部通过，仍需排查。'],
+      [3, 'Not all checks passed; still investigating.'],
+    ]) {
+      await feedAssistant(turn, text);
+      await turnStopping({ agent: a.agent, turn });
+    }
+    ok('M2: clause-level negations do not trigger completion nudge', a.calls.steer.length === 0);
+    await feedAssistant(4, '已完成全部修改，测试全部通过。');
+    await turnStopping({ agent: a.agent, turn: 4 });
+    ok('M2: genuine completion claim still nudges once', a.calls.steer.length === 1);
+    // Same turn: model retracts the claim and continues working.
+    await feedAssistant(4, '尚未完成，我继续排查具体问题。');
+    await turnStopping({ agent: a.agent, turn: 4 });
+    const bypasses = readAudit({ sessionId: a.agent.id }, dir).filter((r) => r.type === 'direction/completion-bypassed');
+    ok('M2: retracted claim after nudge is audited as unfinished_after_nudge',
+      bypasses.length === 1 && bypasses[0].detail?.reason === 'unfinished_after_nudge');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 async function main() {
   await testCoreAndParser();
   await testConfigContract();
@@ -2535,6 +2581,7 @@ async function main() {
   await testV05MemoryAndContext();
   await testEvidenceCorrectness();
   await testMidPriorityMemoryLifecycle();
+  await testMidPriorityCompletionGuard();
   await testBoundaryFixes();
   await testStage3Fixes();
   await testV06DirectionAwareForgetAndBrief();
