@@ -54,6 +54,7 @@ G1 离线回算证明：在 forget 路径上，摊销门（`releaseTokens ≥ fa
 - **协议（运行前固定）**：遮蔽节点中有键且 `gap<=16` 者保留，其余拆成最大连续可遗忘段、每段按原完整 `tombstoneChars` 计费；对残余子集调用共享 `amortizationGate(factor=2)`，不通过则整批拒绝。判据 C1a 误忘降幅 ≥75%、C1b 存活 needed 召回 ≥0.80、C2a 单位成本 ≤3,000 chars/存活 needed、C2b 释放牺牲 ≤50%、C3 残余门通过 ≥80%。
 - **实测（81 条 forget / 2,033 遮蔽节点 / 859 有键 / 379 needed，零模型调用）**：误忘 379→32（降幅 91.6%，留出 88.7%）；存活 347/379（91.6%）；额外保留 2,833,635 chars（≈708,409 token 代理），单位成本 **11,906 chars/needed（FAIL）**，释放牺牲 23.4%（PASS），残余门通过 63/81 = **77.8%（FAIL）**。成本 80.0% 来自 18 个残余门失败批的整批兜底拒绝；已执行拆分批本身为 2,378 chars/needed。
 - **判定**：C2a、C3 未过 → **不进入 Phase-2 实现，不接门控，不扩观测**。报告：`experiments/ab/results/g2-gap-only-split-20270101.{json,md}`；回归夹具：`test/g2-gap-only-split.test.mjs`。开源互补性审查见 `docs/OPEN-SOURCE-COMPLEMENTARITY-20270101.md`（实现层储备，不构成豁免）。
+- **失败批节点级拆分诊断（2027-01-01，事后敏感性分析，不改判）**：对 18 个残余门失败批不再整批拒绝，改为按 `chars/tombstoneChars` 升序逐个剔除低效率可遗忘节点直到完整账目过 `amortizationGate(factor=2)`。结果：剔除 446 个节点后仅 1/18 批（T-006/F @10，原 ratio 1.9950）执行了 5 个节点的遗忘，其余 17 批全部剔除仍不过门；误忘仍为 32，额外保留 2,833,635 → **2,701,263 chars（-4.7%）**，C2a 字面 11,162 / 可比 7,785 仍 **FAIL**。单节点独立过门诊断为 **0/451**（最大单节点 release/rewrite 比值 1.643 < 2.000）——瓶颈在固定 `tailChars` 与逐段墓碑构成的摊销账目结构，不在节点拆分粒度。C3 在降级下按构造恒可满足，不作独立判据；原 STOP 判定不变。报告：`experiments/ab/results/g2-gap-only-node-degrade-20270101.{json,md}`。
 
 ### 4.2 G3：阈值剂量梯
 

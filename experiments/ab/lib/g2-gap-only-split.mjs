@@ -17,7 +17,13 @@
  *   runs, each replaced by its own tombstone (conservative cost upper bound:
  *   every run pays the full observed tombstoneChars of the original single
  *   tombstone). Apply the shared amortizationGate(factor=2) to the residual
- *   evictable subset; if it fails, reject the whole batch (no forget).
+ *   evictable subset. Two fallback modes on gate failure:
+ *     - WHOLE_REJECT: reject the whole batch (original pre-registered policy)
+ *     - DEGRADE_NODE: deterministically drop the least efficient evictable
+ *       nodes (ascending chars/tombstoneChars, ties by surface order, mirroring
+ *       lib/amortization.js degradeToViableSubset) until the FULL residual
+ *       accounting passes amortizationGate(factor=2); keep the surviving nodes
+ *       forgotten. Diagnostic sensitivity only — NOT the pre-registered policy.
  *
  * Nothing here is wired into any runtime gate.
  */
@@ -25,6 +31,10 @@ import { amortizationGate, AMORTIZATION_FACTOR } from '../../../lib/amortization
 
 export const GAP_PROTECT = 16;
 export const TOKEN_CHARS = 4;
+export const FALLBACK_MODE = Object.freeze({
+  WHOLE_REJECT: 'whole-reject',
+  DEGRADE_NODE: 'degrade-node',
+});
 
 export function charsToTokens(chars) {
   return Math.ceil(Math.max(0, chars) / TOKEN_CHARS);
@@ -54,11 +64,57 @@ export function contiguousRuns(slice, evictableSet) {
  * @param {number} [p.gapThreshold]
  * @param {number} [p.factor]
  */
+/** Full prune-consistent accounting for a chosen evictable subset. */
+function accountEvictable({ slice, c, protectedSeqs, keepEvictable, tombstoneChars, tailChars, factor }) {
+  const runs = contiguousRuns(slice, keepEvictable);
+  const evictedChars = slice.filter((s) => keepEvictable.has(s)).reduce((a, s) => a + c(s), 0);
+  const runTombChars = runs.length * tombstoneChars;
+  const firstEvictIdx = slice.findIndex((s) => keepEvictable.has(s));
+  const protectedCharsInRewrite = firstEvictIdx < 0
+    ? 0
+    : slice.slice(firstEvictIdx).filter((s) => protectedSeqs.has(s)).reduce((a, s) => a + c(s), 0);
+  const releaseChars = Math.max(0, evictedChars - runTombChars);
+  const rewriteChars = runTombChars + protectedCharsInRewrite + tailChars;
+  const releaseTokens = charsToTokens(releaseChars);
+  const rewriteTokens = charsToTokens(rewriteChars);
+  const gate = amortizationGate([{ releaseTokens, cacheRewriteTokens: rewriteTokens }], { factor });
+  return {
+    runs, evictedChars, runTombChars, protectedCharsInRewrite,
+    releaseChars, rewriteChars, releaseTokens, rewriteTokens, gate,
+  };
+}
+
+/**
+ * Deterministic node-level degradation mirroring lib/amortization.js
+ * degradeToViableSubset (drop lowest release/rewrite efficiency first, ties by
+ * surface order), but evaluated against the FULL split accounting that includes
+ * tailChars and protectedCharsInRewrite.
+ */
+export function degradeEvictableToViable({ slice, c, protectedSeqs, evictableSet, tombstoneChars, tailChars, factor }) {
+  let keep = new Set(evictableSet);
+  const order = slice.filter((s) => evictableSet.has(s)).sort((a, b) => {
+    const ra = c(a) / Math.max(1, tombstoneChars);
+    const rb = c(b) / Math.max(1, tombstoneChars);
+    return ra !== rb ? ra - rb : a - b;
+  });
+  let acc = accountEvictable({ slice, c, protectedSeqs, keepEvictable: keep, tombstoneChars, tailChars, factor });
+  while (!acc.gate.allow && keep.size > 0) {
+    const victim = order.find((s) => keep.has(s));
+    keep.delete(victim);
+    acc = accountEvictable({ slice, c, protectedSeqs, keepEvictable: keep, tombstoneChars, tailChars, factor });
+  }
+  return { keep, dropped: new Set([...evictableSet].filter((s) => !keep.has(s))), acc };
+}
+
 export function splitForgetBatch(p) {
   const {
     slice, charsBySeq, labelNodes, tombstoneChars, tailChars,
     gapThreshold = GAP_PROTECT, factor = AMORTIZATION_FACTOR,
+    fallbackMode = FALLBACK_MODE.WHOLE_REJECT,
   } = p;
+  if (!Object.values(FALLBACK_MODE).includes(fallbackMode)) {
+    throw new TypeError(`unknown fallbackMode: ${String(fallbackMode)}`);
+  }
   const c = (seq) => charsBySeq.get(seq) ?? 0;
   const shadowedChars = slice.reduce((a, s) => a + c(s), 0);
   const bySeq = new Map((labelNodes ?? []).map((n) => [n.seq, n]));
@@ -81,63 +137,71 @@ export function splitForgetBatch(p) {
     keyedNodes.filter((n) => n.gap != null && n.gap <= gapThreshold).map((n) => n.seq),
   );
   const evictableSet = new Set(slice.filter((s) => !protectedSeqs.has(s)));
-  const runs = contiguousRuns(slice, evictableSet);
-  const evictedChars = slice.filter((s) => evictableSet.has(s)).reduce((a, s) => a + c(s), 0);
+  const initialAcc = accountEvictable({ slice, c, protectedSeqs, keepEvictable: evictableSet, tombstoneChars, tailChars, factor });
+
+  let keepEvictable = initialAcc.gate.allow ? evictableSet : new Set();
+  let acc = initialAcc;
+  let degradedNodes = 0;
+  let applied = evictableSet.size > 0 && initialAcc.gate.allow;
+
+  if (!initialAcc.gate.allow && fallbackMode === FALLBACK_MODE.DEGRADE_NODE) {
+    const deg = degradeEvictableToViable({ slice, c, protectedSeqs, evictableSet, tombstoneChars, tailChars, factor });
+    keepEvictable = deg.keep;
+    acc = deg.acc;
+    degradedNodes = deg.dropped.size;
+    applied = keepEvictable.size > 0 && acc.gate.allow;
+  }
+
   const protectedChars = slice.filter((s) => protectedSeqs.has(s)).reduce((a, s) => a + c(s), 0);
-  const runTombChars = runs.length * tombstoneChars;
-  const firstEvictIdx = slice.findIndex((s) => evictableSet.has(s));
-  const protectedCharsInRewrite = firstEvictIdx < 0
-    ? 0
-    : slice.slice(firstEvictIdx).filter((s) => protectedSeqs.has(s)).reduce((a, s) => a + c(s), 0);
-
-  const splitReleaseChars = Math.max(0, evictedChars - runTombChars);
-  const splitRewriteChars = runTombChars + protectedCharsInRewrite + tailChars;
-  const splitReleaseTokens = charsToTokens(splitReleaseChars);
-  const splitRewriteTokens = charsToTokens(splitRewriteChars);
-  const splitGate = amortizationGate(
-    [{ releaseTokens: splitReleaseTokens, cacheRewriteTokens: splitRewriteTokens }],
-    { factor },
-  );
-  const applied = runs.length > 0 && splitGate.allow;
-
   // Extra surface chars kept relative to full execution:
-  //   protected nodes stay + (m - 1) extra tombstone nodes.
-  // If rejected, the entire slice stays verbatim instead of one tombstone.
+  //   retained nodes (protected + fallback-rejected / gate-degraded) stay,
+  //   plus (m - 1) extra tombstone nodes; m = 0 when nothing is forgotten.
+  const retainedChars = shadowedChars - acc.evictedChars;
+  const extraTombstoneChars = applied ? (acc.runs.length - 1) * tombstoneChars : 0;
   const extraProtectedChars = applied ? protectedChars : 0;
-  const extraTombstoneChars = applied ? (runs.length - 1) * tombstoneChars : 0;
   const extraFallbackChars = applied ? 0 : shadowedChars - tombstoneChars;
-  const extraContextChars = extraProtectedChars + extraTombstoneChars + extraFallbackChars;
+  const extraContextChars = applied
+    ? retainedChars + extraTombstoneChars
+    : extraFallbackChars;
   const protectedNeeded = applied
     ? needed.filter((n) => protectedSeqs.has(n.seq)).length
+    : 0;
+  const degradedNeeded = applied && fallbackMode === FALLBACK_MODE.DEGRADE_NODE
+    ? needed.filter((n) => !protectedSeqs.has(n.seq) && !keepEvictable.has(n.seq)).length
     : 0;
   const protectedNonNeeded = applied
     ? keyedNodes.filter((n) => !n.needed && protectedSeqs.has(n.seq)).length
     : 0;
   const falseForgetsSplit = applied
-    ? needed.filter((n) => evictableSet.has(n.seq)).length
+    ? needed.filter((n) => keepEvictable.has(n.seq)).length
     : 0;
 
   return {
+    fallbackMode,
     shadowedNodes: slice.length,
     keyedNodes: keyedNodes.length,
     neededNodes: needed.length,
     protectedNodes: applied ? protectedSeqs.size : 0,
     evictableNodes: evictableSet.size,
-    evictedNodes: applied ? evictableSet.size : 0,
-    tombstoneRuns: runs.length,
+    evictedNodes: applied ? keepEvictable.size : 0,
+    degradedNodes,
+    tombstoneRuns: acc.runs.length,
+    executedRuns: applied ? acc.runs.length : 0,
     applied,
     fullReleaseChars, fullReleaseTokens, fullRewriteChars, fullRewriteTokens,
     fullGateAllow: fullGate.allow,
     fullRatio: fullGate.ratio,
-    splitReleaseChars, splitReleaseTokens, splitRewriteChars, splitRewriteTokens,
-    splitGateAllow: splitGate.allow,
-    splitRatio: splitGate.ratio,
+    tailChars, initialRunTombChars: initialAcc.runTombChars,
+    splitReleaseChars: acc.releaseChars, splitReleaseTokens: acc.releaseTokens,
+    splitRewriteChars: acc.rewriteChars, splitRewriteTokens: acc.rewriteTokens,
+    splitGateAllow: acc.gate.allow,
+    splitRatio: acc.gate.ratio,
     extraContextChars,
     extraProtectedChars, extraTombstoneChars, extraFallbackChars,
     falseForgetsFull, falseForgetsSplit,
-    protectedNeeded, protectedNonNeeded,
-    // Needed nodes that survive under the full split policy = node-protected
+    protectedNeeded, degradedNeeded, protectedNonNeeded,
+    // Needed nodes that survive under the policy = node-protected + gate-degraded
     // in applied batches + all needed nodes in batches rejected by the fallback.
-    savedNeeded: protectedNeeded + (applied ? 0 : needed.length),
+    savedNeeded: protectedNeeded + degradedNeeded + (applied ? 0 : needed.length),
   };
 }

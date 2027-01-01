@@ -73,4 +73,56 @@ assert.equal(keep.falseForgetsSplit, 0);
 assert.equal(keep.savedNeeded, 5);
 assert.equal(keep.extraContextChars, 20000 - 500);
 
-console.log('g2-gap-only-split synthetic tests: 4 groups passed');
+// 5. degrade-node fallback on the C2a/C3 failing batches (diagnostic mode)
+assert.equal(rej.fallbackMode, 'whole-reject');
+const degReject = splitForgetBatch({
+  slice, charsBySeq, labelNodes, tombstoneChars, tailChars: bigTail,
+  fallbackMode: 'degrade-node',
+});
+assert.equal(degReject.fallbackMode, 'degrade-node');
+assert.equal(degReject.applied, false);
+assert.equal(degReject.degradedNodes, 3);
+assert.equal(degReject.evictedNodes, 0);
+assert.equal(degReject.savedNeeded, 3);
+assert.equal(degReject.extraContextChars, rej.extraContextChars);
+
+// Fixture where dropping 2 isolated low-efficiency nodes eliminates 2 whole
+// runs (m: 4 -> 2) and makes the full residual accounting pass factor=2.
+const dSlice = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+const dChars = new Map([[1, 6000], [2, 6000], [3, 1000], [4, 500], [5, 1000], [6, 500], [7, 1000], [8, 6000], [9, 6000]]);
+const dLabels = [
+  { seq: 1, gap: 90, needed: false },
+  { seq: 2, gap: 90, needed: true },
+  { seq: 3, gap: 8, needed: true },
+  { seq: 4, gap: 90, needed: false },
+  { seq: 5, gap: 8, needed: true },
+  { seq: 6, gap: 90, needed: false },
+  { seq: 7, gap: 8, needed: true },
+  { seq: 8, gap: 90, needed: true },
+  { seq: 9, gap: 90, needed: false },
+];
+const degWhole = splitForgetBatch({ slice: dSlice, charsBySeq: dChars, labelNodes: dLabels, tombstoneChars: 500, tailChars: 7000 });
+assert.equal(degWhole.applied, false);
+assert.equal(degWhole.splitGateAllow, false);
+assert.equal(degWhole.tombstoneRuns, 4);
+const degOk = splitForgetBatch({
+  slice: dSlice, charsBySeq: dChars, labelNodes: dLabels, tombstoneChars: 500, tailChars: 7000,
+  fallbackMode: 'degrade-node',
+});
+assert.equal(degOk.applied, true);
+assert.equal(degOk.degradedNodes, 1);
+assert.equal(degOk.evictedNodes, 5);
+assert.equal(degOk.tombstoneRuns, 3);
+assert.equal(degOk.executedRuns, 3);
+assert.equal(degOk.splitGateAllow, true);
+assert.equal(degOk.falseForgetsFull, 5);
+assert.equal(degOk.falseForgetsSplit, 2);
+assert.equal(degOk.protectedNeeded, 3);
+assert.equal(degOk.degradedNeeded, 0);
+assert.equal(degOk.savedNeeded, 3);
+// retained = seq3 + seq4 + seq5 + seq7 = 3500 chars, + (3 - 1) * 500 = 4500
+assert.equal(degOk.extraContextChars, 4500);
+assert.equal(degOk.extraProtectedChars, 3000);
+assert.equal(degOk.extraTombstoneChars, 1000);
+
+console.log('g2-gap-only-split synthetic tests: 5 groups passed');

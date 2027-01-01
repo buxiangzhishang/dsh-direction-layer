@@ -1,6 +1,6 @@
 {
   "schema": "dsh-direction-layer/status@1",
-  "updatedAt": "2027-01-01T18:05:00+08:00",
+  "updatedAt": "2027-01-01T18:12:00+08:00",
   "repository": "buxiangzhishang/dsh-direction-layer",
   "branch": "main",
   "commit": "f60503438dbde2a97a04e5c821d7749088847de0",
@@ -310,6 +310,27 @@
       "noGate": true,
       "modelCalls": 0,
       "dshTokens": 0
+    },
+    "gapOnlyNodeDegradeDiagnostic": {
+      "source": "experiments/ab/results/g2-gap-only-node-degrade-20270101.json",
+      "status": "post-hoc diagnostic sensitivity, not pre-registered; original STOP unchanged",
+      "failingBatches": 18,
+      "droppedNodes": 446,
+      "executedBatches": 1,
+      "evictedNodes": 5,
+      "falseForgetsFull": 379,
+      "falseForgetsSplit": 32,
+      "extraContextCharsWholeReject": 2833635,
+      "extraContextCharsDegrade": 2701263,
+      "c2aLiteral": 11162,
+      "c2aComparable": 7785,
+      "stillFail": true,
+      "standaloneGatePassNodes": 0,
+      "standaloneMaxNodeRatio": 1.643,
+      "interpretation": "fixed tailChars + multi-run tombstone cost, not node split granularity, is the bottleneck",
+      "noGate": true,
+      "modelCalls": 0,
+      "dshTokens": 0
     }
   },
   "currentState": [
@@ -319,7 +340,8 @@
     "Phase-2 共享摊销门控仅有设计草案，代码未接入 forget 路径（prune 已接入）",
     "GitHub Actions 已在 f605034 上跑通 CI test job（run 53101804763，conclusion success；Forget timing signals 步骤 success），engine-smoke job 因未配置 self-hosted runner 被跳过",
     "G2 主宿主回算完成：recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向；gap<=16 总体/留出均 100% 精确率、88.1%/88.7% 召回率；联合预注册判据未全过，仍只观测不接门控",
-    "gap-only 预注册影子回放 STOP：误忘降 91.6%，但单位成本 11,906 chars/needed、残余门通过 77.8%（C2a/C3 FAIL）；不进入 Phase-2 门控实现"
+    "gap-only 预注册影子回放 STOP：误忘降 91.6%，但单位成本 11,906 chars/needed、残余门通过 77.8%（C2a/C3 FAIL）；不进入 Phase-2 门控实现",
+    "C2a/C3 失败批节点级拆分诊断（事后敏感性）：18 批剔除 446 节点后仅 1 批执行 5 节点遗忘，误忘仍 32、额外保留仅降 4.7%、C2a 仍 FAIL，单节点独立过门 0/451；原 STOP 判定不变"
   ],
   "futureExpectations": {
     "direction": "JIT-Forget 时机判据优先，摊销门退居兜底与计量；先验证预测力，再接入门控，再做剂量梯",
