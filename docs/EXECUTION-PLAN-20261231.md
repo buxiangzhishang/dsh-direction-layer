@@ -532,3 +532,12 @@ Scoping 验收：B / P / F PASS；**PF 的 forget=0**（naive 预期 >0 的 FAIL
 - 120k 全量 10 任务 × 4 臂 × 2 reps（80 run，644.5M tokens，全部 4/4）：B 9.33M/6.66M，P 5.14M/4.02M（均值 −45%、中位 −40%，9/10 任务低于 B），F 12.38M/11.46M（+33%），PF 5.38M/3.72M（均值 −42%、中位 −44%，8/10 任务低于 B）；PF 对 P 均值 +5%、中位 −7%（无叠加收益）；C1 18/20=90%，C2 3.5%，PF prune 激活 14/20、forget 激活 18/20；F 单开 forget 激活 16/20。B 臂 6 次原生摘要、F 臂 37 次、PF 36 次。
 - 200k 部署对照（T-002/T-007/T-009/T-011 的 F/PF × 1 rep = 8 run，78.0M tokens，全部 4/4）：F 均值 10.84M/中位 11.33M（forget 激活 3/4，6 次）；PF 均值 8.65M/中位 8.84M，prune 4/4 任务触发（21 次）、forget 仅 1/4 触发（T-011 2 次）→ 相对 120k 的 90% 触发率，**默认 200k 阈值下 forget 基本被抑制**，部署价值约等于仅 prune。200k 未跑 B/P 臂，不能分离单纯 prune 的效应（按原口径仅作部署方向性对照）。
 - 全家族 88 run 累计 722.5M tokens（cacheRead 92.0%）。结论仍为方向性：2 reps、跨路由混合、激活率受 agent 策略（子代理/过滤读取绕过大 dump）影响，不能下统计结论；Phase-2 共享门控（docs/PHASE2-SHARED-AMORTIZATION-GATE.md）尚未接入代码。
+
+### 21. G1 门控离线回算（2027-01-01，88 run / 81 条 forget）
+
+- 工具：`experiments/ab/recompute-forget-gate.mjs`（重放 `events.jsonl` 的 append/replace surface fold + 审计 `context/forget`）；产物 `experiments/ab/results/forget-gate-recompute-20270101.{json,md}`。范围：38 个 run 的 81 条 `context/forget`（F 43、PF 38）。
+- 重建设施校验：C-A `shadowedSeqs` 的 `Σ nodeChars` == `detail.shadowedChars` **81/81**；C-B 复算 `context/prune` 的 `cacheRewriteTokens` == 审计值 **112/112**；C-C `round(cum[start]/4)` == `cache.startTokenOffset` 69/81（12 例偏小 5.6k–83.5k chars，全在 start 之前，不影响 release/tail，该字段不可跨实现比对）。
+- **结果 A（初稿 §2 字面口径，rewrite 含被遮蔽 span）：ratio 0.66–0.98，门控 factor=1/1.5/2 均 0/81**——结构性恒拒（release < shadowed ≤ rewrite），照字面实现会让 F/PF 的 forget 全部失效、与现有 88 run 不可比。
+- **结果 B（与 prune 一致口径，rewrite = tombstone + endIdx 之后 tail）：ratio min 1.95 / p25 3.87 / 中位 13.17 / p75 17.43 / max 45.89；factor=2 通过 80/81=98.8%**（唯一拒绝：T-011 PF-01，ratio 1.95，tail 61.8k chars / 7 节点）；F 43/43、PF 37/38；边界带 ratio<2.5 集中在 T-006/T-009（tail ≈ 58–60k chars）。
+- 决定：§2/§3.1/§7 口径已按结果 B 修正（`rewriteChars = tombstoneChars + cum[n] − cum[endIdx+1]`），factor 维持 2；结论是**摊销门在 forget 路径近乎无约束（只拒 1/81 边界样本），不能替代 G1 的"时机判据"（读/引用计数）**。
+- 用户决定弃用阿里云百炼 API Key：已从 `experiments/ab/run.mjs` 移除 `--provider=bailian` 路由分支；此前经该路由完成的 8 个 run 保留为历史数据（跨 provider 口径限制不变）。

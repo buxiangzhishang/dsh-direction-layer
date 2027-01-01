@@ -31,12 +31,14 @@
 | 字段 | 定义 | 与 prune 的对应 |
 |---|---|---|
 | `releaseTokens` | 净释放：`ceil(max(0, shadowedChars − tombstoneChars) / 4)`；`shadowedChars` 取 planner 的 `plan.shadowedChars`；`tombstoneChars` 为按执行器同一文本构造器（tombstone 模板 + `extraText` 实际长度）算出的替换文本字符数，**不得以 0 代替**；无法预先精确取得时用上界（模板上限 + `briefBudgetChars`） | prune 的 `releasedChars = 原文本 − replacement.length` |
-| `cacheRewriteTokens` | 重写成本：`ceil(rewriteChars / 4)`，`rewriteChars = Σ nodeChars(surface nodes[i])`，`i` 从 `startIdx`（`plan.start` 所在节点）到 surface 末尾（含 tail）。即 tombstone 落点之后所有可见节点都视为被重写 | prune 的 `reSendChars`（从首个剪枝结果到 surface 末尾的重发字符） |
+| `cacheRewriteTokens` | 重写成本：`ceil(rewriteChars / 4)`，`rewriteChars = tombstoneChars + Σ nodeChars(surface nodes[i])`，`i` 从 `endIdx + 1` 到 surface 末尾（tail）；**不含被 tombstone 遮蔽的原节点**（它们已不再重发）。与 prune 的 `reSendChars` 一致：剪掉的原节点跳过，再补替换文本 | prune 的 `reSendChars`（从首个剪枝结果到 surface 末尾的重发字符，原节点不计） |
 | 单位 | 两侧统一 `chars/4` 估算，与 prune 一致 | 同 |
 
 **口径声明**：`chars/4` 对中文/代码混排只是相对比例，不是 tokenMeter 的真实计费 token；该门控只比较"释放 / 重写"的相对比值，不用于计费或剂量结论（与 §12.6/§1.2 的口径一致）。真实 tokenizer 下二者比值会变化，factor 需按 §8 标定后再定。
 
 **为什么 rewrite 覆盖到 tail**：tombstone 落在 `start`，此后模型的输入前缀在 `start` 处断裂，tail 侧缓存全部失效；与 prune 的 `reSendChars` 定义保持同一保守口径（只算 surface 可见节点，不计 system prompt 前缀）。连续执行多条 tombstone 时，后一条的重写在执行时点重新计算（只统计其自身落点之后的 tail），批级门控在**执行前**用同一快照评估，不做乐观递减。
+
+**2027-01-01 口径修正（见 §8）**：初稿把 `startIdx..surface 末尾` 全部计入 `rewriteChars`，包含被遮蔽的原节点，与被遮蔽 span（即 `release` 侧）双重计数，且与 `lib/prune.js` 的 `reSendChars`（原节点跳过、只补替换文本）不一致。按初稿字面公式，`release = shadowed − tombstone < shadowed ≤ rewrite`，ratio 恒小于 1，任何 factor≥1 都会拒绝全部 forget（离线回算 0/81）。已按上表修正，`rewriteChars = tombstoneChars + tail`；修正后 80/81 通过 factor=2（§8）。
 
 ## 3. 接入点与数据流
 
@@ -48,7 +50,8 @@
 // planDirectedForget 返回的 plan 中新增
 amortization: {
   releaseChars: shadowedChars,          // 替换文本长度在 performForget 侧扣除
-  rewriteChars: cum[nodes.length] - cum[startIdx],
+  tailChars: cum[nodes.length] - cum[endIdx + 1],   // 仅 endIdx 之后的重发节点
+  rewriteChars: tombstoneChars + (cum[nodes.length] - cum[endIdx + 1]),
   startIdx, endIdx,
 }
 ```
@@ -142,19 +145,45 @@ amortization: { allow: true, releaseTokens, cacheRewriteTokens, ratio, factor, b
 1. 通过：`release ≥ 2 × rewrite` → `allow: true`，`gate.ratio ≥ factor`；
 2. 拒绝：`release < 2 × rewrite` → `allow: false`，`reason: 'amortization_gate_denied'`，`shortfallTokens = ceil(2×rewrite − release)`；
 3. 边界：`release == 2 × rewrite` 精确通过；`rewrite == 0` 时 `allow = release > 0`（与共享模块语义一致）；
-4. 口径：planner 的 `amortization.rewriteChars` 等于 `cum[n] − cum[startIdx]`；`releaseTokens` 用净释放（扣 tombstone 文本），构造短 span 使"毛释放可通过、净释放不通过"以锁住扣减逻辑；
+4. 口径：planner 的 `amortization.rewriteChars` 等于 `tombstoneChars + (cum[n] − cum[endIdx+1])`（不含被遮蔽原节点，见 §2/§8 修正）；`releaseTokens` 用净释放（扣 tombstone 文本），构造短 span 使"毛释放可通过、净释放不通过"以锁住扣减逻辑；另加一例"tail 很大"使 ratio 跌破 factor 以锁住"只计 tombstone+tail"的边界；
 5. bypass：`maximize=true` / `actor='user'` / `range` 三类分别返回对应 `bypass` 且不改变 `allow` 判定语义（记录诊断但仍放行）；
 6. 集成（mock session，若 `test/run.mjs` 已有 mock 基建则复用）：门控拒绝时 `state` 不出现 tombstone、无 `compaction/start`、`lastForgetDecision.reason === 'amortization_gate_denied'`；放行时与现行为一致；
 7. 批级降级：多 item 批中低效率项被 `degradeToViableSubset` 丢弃、`kept` 保持原序；
 8. CI：`.github/workflows/ci.yml` test job 增加 `node test/forget-gate.test.mjs`。
 
-## 8. 上线前标定（必须先做，否则会改变现有实验口径）
+## 8. 上线前标定（已完成 2027-01-01，工具 `experiments/ab/recompute-forget-gate.mjs`，产物 `experiments/ab/results/forget-gate-recompute-20270101.{json,md}`）
 
-现有 47 个有效 run 的 forget 审计没有记录 `rewriteChars`。接入前用归档 raw（`experiments/ab/results/raw/*/events.jsonl` 与 `direction/` 审计）做一次离线回算：
+**范围**：88 个有效 run（80 × 120k 10 任务 + 8 × 200k 部署对照）的 raw 归档；共 38 个 run、81 条 `context/forget`（F 臂 43、PF 臂 38）。所有事件重放自 `events.jsonl`（append / replace surface fold），`nodeChars` 复刻 `lib/context.js#nodeChars`（`deriveEventMessage` + `JSON.stringify`；t002 PF-01 的 `shadowedChars=123311` 精确到 0 字节）。
 
-1. 取每个发生 forget 的 run，用其审计里的 `shadowedChars`、`policy.cache.startTokenOffset` 与事件流重建 tombstone 落点与 tail 长度，回算 `releaseTokens / cacheRewriteTokens` 比值分布；
-2. 若大量现有 forget 的比值 < 2（典型风险：120k 阈值下 tail 很厚、forget 落在旧前缀），则门控会把它们全部拒绝，F 臂与 PF 臂的 `forgetExec` 将从 14/16 降到接近 0，**改变三臂正交结论的可比性**。此时必须在以下三项中做取舍并记录理由：调整 `factor` 默认值（如 1 或 1.5）、把 rewrite 口径改为"仅到本批 end 而非 tail"（需同步改 prune 口径，不可只改一侧）、或把门控仅作用于 Phase-2 多事务批而不回溯单事务 auto-forget；
-3. 标定结论必须写回本文件 §8 与执行计划，再决定默认开启。
+**重建设施校验**
+
+| 校验 | 通过 |
+|---|---|
+| C-A 审计 `shadowedSeqs` 的 `Σ nodeChars` == `detail.shadowedChars` | **81/81** |
+| C-B 复算 `context/prune` 的 `cacheRewriteTokens`（lib/prune.js 的 reSendChars 口径）== 审计值 | **112/112** |
+| C-C `round(cum[start]/4)` == `detail.cache.startTokenOffset` | 69/81（12 例偏小 5.6k–83.5k chars，全在 start 之前，属 live projection 与日志字段差异；不影响 release 与 tail，仅说明该字段不可跨实现比对） |
+| `shadowedSeqs` 在重建 surface 上连续且顺序一致 | 81/81（0 非连续） |
+
+**结果 1：按初稿 §2 字面公式（rewrite = start 节点→surface 末尾，含被遮蔽 span）——不可行**
+
+- ratio = releaseTokens / cacheRewriteTokens ∈ [0.66, 0.98]，p25 0.79 / 中位 0.93 / p75 0.95；结构性原因：`release = shadowed − tombstone < shadowed ≤ rewrite`。
+- 门控通过率：factor=1 **0/81**、1.5 **0/81**、2 **0/81**。若照字面实现，所有 auto forget 都会被拒绝，F/PF 的 `forgetExec` 归零，与现有 88 run 不可比。
+
+**结果 2：按与 prune 一致口径（rewrite = tombstone 文本 + endIdx 之后 tail 节点）——可行**
+
+- ratio 分布：min **1.95** / p25 3.87 / 中位 **13.17** / p75 17.43 / max 45.89。
+- 通过率：factor=1 81/81、factor=1.5 81/81、factor=2 **80/81 = 98.8%**。
+- 唯一 factor=2 拒绝：`T-011 cache-consistency PF-01`（ratio 1.95，shadowed 124,648 / tombstone 1,392 / tail 61,800 chars、7 节点）。
+- 按臂：F 43 条，中位 14.31，pass@2 43/43；PF 38 条，中位 12.05，pass@2 37/38。
+- 边界带（ratio < 2.5）：T-006（中位 2.51）、T-009（中位 2.32）多个事件，tail ≈ 58k–60k chars 与释放量同级；factor 提到 ≥2.1 会开始成片拒绝。
+- 参照量： releaseTokens 中位 32,242；tombstoneChars 中位 1,148；tailChars 中位 9,112（tailNodes 中位 4，p75 5）。
+
+**结论（已写回 §2 与执行计划 §21）**
+
+1. **`rewriteChars` 必须改为 `tombstoneChars + Σ nodeChars(tail)`**，不得计入被遮蔽原节点（否则与 prune 的 `reSendChars` 双重计数、且任何 factor≥1 恒拒）。
+2. **factor 维持 2**。修正后门控在 forget 路径只拒 1/81（边界样本），**摊销门对 forget 近乎无约束**：它只拦 tail 与释放量同量级的极端情形。G1 的"时机判据"不能被摊销门替代，需要单独做（读/引用计数）。
+3. 接入按 §1/§3 方案走 auto 路径，bypass 白名单照旧；上线前把 C-A/C-B 的复算逻辑固化为回归夹具（取 2–3 个 run 的审计作为 golden）。
+4. 已知限制：C-C 的 12 例偏差（start 之前，5.6k–83.5k chars）不影响 release/rewrite，但请勿用 `cache.startTokenOffset` 做跨实现对账。
 
 ## 9. 风险与回滚
 
