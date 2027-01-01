@@ -1,0 +1,19 @@
+{
+  "name": "dsh-direction-layer-wb",
+  "version": "0.1.0",
+  "description": "Direction layer for WorkBuddy (port layer A): pins the direction card and hard constraints across context compaction, and prunes oversized tool outputs before they enter the prompt. Local hook scripts only; no network, no model calls.",
+  "author": {
+    "name": "dsh-direction-layer",
+    "email": ""
+  },
+  "homepage": "",
+  "repository": "",
+  "license": "MIT",
+  "keywords": [
+    "direction-layer",
+    "context",
+    "hooks",
+    "compaction"
+  ],
+  "hooks": "./hooks/hooks.json"
+}

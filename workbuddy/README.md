@@ -1,0 +1,132 @@
+# WorkBuddy 移植（dsh-direction-layer → WorkBuddy）
+
+目标：**在 WorkBuddy 上继续验证「遗忘时机」理论**，取得独立于 DSH 的第二个宿主样本。
+范围：层 B（离线回算，零模型调用）与层 A（hooks：约束固定 + 入口剪枝，纯本地脚本）。
+不包含：原样移植（WorkBuddy 无事件 surface / compaction 事务 / 缓存计量，见下表）、在线摊销门、G2 结果实验（下一步）。
+
+## 0. 能力边界（为什么是 B + A）
+
+| dsh 插件所需 | WorkBuddy 对应 | 判定 |
+|---|---|---|
+| 方向卡 / 约束注入 | `SessionStart` / `UserPromptSubmit` 的 `additionalContext`、`PreCompact` 的压缩指导 | 可行 → 层 A |
+| 工具输出剪枝 | `PostToolUse` 返回 `updatedToolOutput` 在**入上下文前**替换（不入库、UI 仍显示原文） | 可行 → 层 A，且没有缓存重写成本 |
+| 事后遗忘旧消息（表面改写） | 没有任何 hook 能改写历史消息 | 不可行（仅 `PreCompact` 指导可近似） |
+| 摊销门在线判决 | hook 入参无 token 用量；transcript 只有 `usage`（`cache_read_input_tokens` 是子集） | 不可在线；仅可离线估算 |
+| G1 时机信号回算 | transcript JSONL（`~/.workbuddy/projects/**/*.jsonl`）离线读取 | 可行 → 层 B |
+
+部署事实（2026-12 文档 + 本机实测）：桌面端 agent 运行 CodeBuddy Code，hook 配置在 `~/.workbuddy/settings.json` 的 `hooks` 键（项目级 `.workbuddy/settings.json`）；入参含 `session_id` / `transcript_path` / `cwd` / `hook_event_name`，**不含 token 用量**；hook 命令在 Windows 经 Git Bash 执行，插件内可用 `${CODEBUDDY_PLUGIN_ROOT}`。本机 `~/.workbuddy/settings.json` 当前**没有** `hooks` 键，本轮也**没有**改动它。
+
+## 1. 层 B：离线回算（已完成并产出真实数据）
+
+### 1.1 适配层
+
+`workbuddy/lib/transcript-adapter.mjs` 把 WorkBuddy transcript 记录归一成 `lib/forget-timing.js`（DSH 运行时与离线回放共用的那份实现）认识的 `{seq, type, data}` 事件流：
+
+| WorkBuddy 记录 | 归一事件 | 说明 |
+|---|---|---|
+| `message` role=user（文本以 `<cb_summary>` 开头或有 `logicalParentId` 无 `parentId`） | `compaction/summary` | **压缩边界**（plan 点），不进 `user/message`，摘要文本不参与引用匹配 |
+| `message` role=user | `user/message` | 可见文本块 |
+| `message` role=assistant | `assistant/message` | 每步一次，驱动 `readCount` |
+| `function_call` | `tool/call` | `callId` + 原始 JSON 字符串 `arguments` |
+| `function_call_result` | `tool/result` | 经 `callId` 继承资源键 |
+| `context-usage` | `context/usage` | `contextTokens` / `conversation` |
+| 其余（`reasoning`、`file-history-snapshot`、`acp-terminal-state`…） | 忽略 | `seq` 仍为非空行序号，保证锚点稳定 |
+
+口径：`seq` = 非空行序号；`planSeq` = `<cb_summary>` 记录 seq；被压缩窗口 = `(上一层 summary seq, planSeq)`；窗口内 `user/message` + `assistant/message` + `tool/result` 为节点；`readCount` / `lastReferencedSeq` / gap 完全沿用 `lib/forget-timing.js`，无第二套定义。由于窗口内节点 seq 恒大于窗口起点，只传窗口事件与传全前缀结果数学等价（测试 6 已断言）。
+
+### 1.2 运行方式
+
+```bash
+node workbuddy/tools/recompute-wb-timing.mjs \
+  --json=workbuddy/results/wb-timing-20270101.json \
+  --md=workbuddy/results/wb-timing-20270101.md
+```
+
+只读 `~/.workbuddy/projects/**/*.jsonl`，不调用模型，不写回 transcript。报告只含聚合计数与哈希后的 `sessionKey`，不含任何消息文本或资源键。本机 109 个 transcript、401 MB，全程约 4 秒。
+
+### 1.3 首次真实结果（2027-01-01，本机全部会话）
+
+范围：109 个 transcript，其中 **18 个**含自动压缩，共 **100 次压缩**、**18,225 个被压缩节点**（14,247 个工具结果）。
+
+| 指标 | 值 |
+|---|---|
+| 有键节点被再引用比例 | **52.0%**（占全部节点 35.0%） |
+| 节点 readCount 中位（p75 / max） | 11（47 / 325） |
+| 压缩事件 readMax 中位（p75 / max） | 12.5（29 / 325） |
+| 压缩事件 span 级 gap（plan − 最晚引用） | min 2 / **p25 4 / 中位 4 / p75 4** / max 12 |
+| 节点级 gap（被引用有键节点） | 中位 29（p25 6 / p75 164 / max 2024） |
+| 被再引用节点 readCount 中位 vs 未再引用 | **9 vs 7**（均值 30.2 vs 35.2，n=6447 / 6001） |
+| 被再引用节点 age 中位 vs 未再引用 | **271 vs 234**（age = plan − nodeSeq） |
+| plan 前 4 个事件内仍被引用的"热"节点 | 1,484（占有键节点 12.0%，占被引用节点 23.0%） |
+| 每次压缩释放 conversation tokens | 中位 54,215（p25 27,725 / p75 96,401） |
+| 压缩摘要字符数 | 中位 114,697 |
+
+**判读（三点，含两条负面结果）**
+
+1. **span 级 gap 没有区分度**：p25=中位=p75=4。WorkBuddy 压缩前的事件尾部是固定结构（末次 `tool/call` → 结果 → reasoning → assistant 文本 → `acp-terminal-state` → `context-usage` → `file-history-snapshot` → `<cb_summary>`），gap 反映的是尾部结构而非记忆冷热。与 DSH「span 级 81/81 全部被引用」同构：**判据只能在节点级**。
+2. **readCount 作为单字段预测力弱**：被再引用 9 vs 未再引用 7（中位），均值甚至反向（30.2 vs 35.2）。在 WorkBuddy 的压缩数据上，热节点不是"被读得更多"的节点。
+3. **age 的方向与直觉相反**：被再引用节点更老（271 vs 234）。可能的解释是大的旧工具结果（文件内容）更容易被后续 edit/read 重新指向——这只是待验证假设，**本轮不下因果结论**。
+
+结论：B 已完成，并给出独立于 DSH 的两个可复用事实（span 级信号失效在第二宿主复现；readCount/age 单字段在压缩数据上区分度弱）。它同时说明：**要把「时机」变成可用判据，需要 G2 式的结果指标（压缩/遗忘后是否真的再读、重查、失败），单靠决策前的历史信号不够**。这与 `docs/DIRECTION-20270101.md` 的「位置成立、结果不成立」一致。
+
+### 1.4 测试与产物
+
+- `workbuddy/test/adapter.test.mjs`：8 项（解析/归一/摘要识别/两处压缩的期望值/窗口等价/无文本泄露/容错）；夹具 `workbuddy/test/fixtures/synth-session.jsonl` 由 `workbuddy/tools/make-synth-transcript.mjs` 生成，**不含任何真实会话内容**。
+- 产物：`workbuddy/results/wb-timing-20270101.json`（48 KB，含 100 条压缩事件聚合行）与 `.md`。
+
+## 2. 层 A：WorkBuddy hooks 插件（已实现并测试，未写入本机设置）
+
+插件包：`workbuddy/plugin/`（`.codebuddy-plugin/plugin.json` + `hooks/hooks.json` + `hooks/*.mjs`）。**按项目 opt-in**：只有 `<project>/.workbuddy/direction-layer/state.json` 存在且含方向或约束时 hook 才生效，否则四个 hook 都是 `{continue:true}` 空操作，不建目录、不写审计。
+
+### 2.1 行为
+
+| Hook | 做什么 | 输出 |
+|---|---|---|
+| `SessionStart`（`startup|resume|clear`） | 注入方向卡 + 硬约束区块（`<direction-layer-wb>…</direction-layer-wb>`）；同一 session 已注入过则跳过 | `additionalContext` |
+| `UserPromptSubmit` | 仅在「本会话首次」或「上一次 `PreCompact` 之后」重新注入，避免每轮重复占 token；`SessionStart(compact)` 故意空操作，使压缩后的重注入只发生一次 | `additionalContext` |
+| `PreCompact`（`auto|manual`） | 输出「逐字保留以下约束区块」的压缩指导，并在会话状态记 `compactedAt` | `additionalContext`（作为压缩指导） |
+| `PostToolUse`（所有工具） | 输出超过 `triggerChars`（默认 50,000 字符）时，把发给模型的输出替换为 `头 4096 + 墓碑说明 + 尾 1024`，墓碑含原长、资源键（路径/命令）与「重新调用工具」提示 | `updatedToolOutput` |
+
+- 所有 hook 用 `try/catch` 包住：坏 stdin、坏配置、缺 transcript 都只返回 `{"continue":true}`，退出码 0，不破坏会话。
+- 没有网络调用、没有模型调用；单次开销是一次本地文件读 + JSON 序列化。
+- 配置（可选）：`<project>/.workbuddy/direction-layer/config.json`，可覆盖 `pin.{enabled,maxChars}`、`prune.{enabled,triggerChars,maxCharsPerResult,headChars,tailChars,minSavedChars,excludeTools}`、`audit.{enabled,usageLookbackBytes}`；数值会被钳制到安全范围。
+- 审计：`<project>/.workbuddy/direction-layer/audit.jsonl`（`session_start` / `user_prompt` / `pre_compact` / `post_tool_use`，含 `pinChars`、`origChars`、`savedChars`、`usage.{contextTokens,conversation}` 等；4 MB 轮转为 `.1`）。会话去重状态在 `sessions/<session_id>.json`。
+
+### 2.2 管理状态
+
+```bash
+node workbuddy/tools/direction-state.mjs init --dir=<project>
+node workbuddy/tools/direction-state.mjs set-direction "一句话方向" --dir=<project>
+node workbuddy/tools/direction-state.mjs pin add "硬约束原文" --dir=<project>
+node workbuddy/tools/direction-state.mjs pin add "第二条" --dir=<project>
+node workbuddy/tools/direction-state.mjs show --dir=<project>      # 渲染结果预览
+```
+
+### 2.3 接入 WorkBuddy（二选一，均未在本机执行）
+
+1. **本地插件**：把 `workbuddy/plugin/` 作为本地插件目录加入 WorkBuddy 插件市场/安装（插件只含 hooks，无 skill、无 MCP、无脚本依赖）。
+2. **写入 hooks 配置**：
+   ```bash
+   node workbuddy/tools/install-hooks.mjs --dry-run   # 先看合并结果
+   node workbuddy/tools/install-hooks.mjs             # 写 ~/.workbuddy/settings.json，自动生成 .bak-<时间戳>
+   node workbuddy/tools/install-hooks.mjs --uninstall # 仅移除本插件的 4 条命令，其它内容不动
+   ```
+   `install-hooks` 只改 `hooks` 键，保留其余键与既有 hook；WorkBuddy 对 hook 配置有 `/hooks` 面板审核，外部修改需在面板确认后生效。
+
+### 2.4 测试
+
+`workbuddy/test/hooks.test.mjs`：10 项，真实 spawn hook 脚本并喂 stdin JSON（与 WorkBuddy 调用方式一致）：manifest/hooks.json 结构与脚本存在性、注入与逐字保留、去重与压缩后重注入、`SessionStart(compact)` 空操作、未激活/禁用空操作、剪枝头尾/墓碑/上限/审计、小输出与排除工具与关闭开关不剪、坏输入容错、状态 CLI、install-hooks（dry-run 不落盘、写入备份、保留其它键、卸载干净）。
+
+## 3. 复现命令
+
+```bash
+node workbuddy/test/adapter.test.mjs        # 8 pass（层 B）
+node workbuddy/test/hooks.test.mjs          # 10 pass（层 A）
+node workbuddy/tools/recompute-wb-timing.mjs --json=workbuddy/results/wb-timing-20270101.json --md=workbuddy/results/wb-timing-20270101.md
+```
+
+两项测试已加入 `.github/workflows/ci.yml` 的普通 Node job。全部为本地计算，**不消耗任何模型 token**（WorkBuddy 与 DSH 都没有被调用）。
+
+## 4. 下一步（G2 on WorkBuddy，需真实会话，建议用 free 模型）
+
+层 A 落地后即可埋点测量「压缩后是否真的需要被丢掉的节点」：`PreCompact` 已记录 `planSeq` 级审计，`PostCompact`/下一轮 `PostToolUse` 可记录压缩后是否出现对同一资源键的重读（Read 同路径）、重查（Grep 命中）或任务失败。以「压缩后 5 步内是否重读」为结果标签，检验节点级 readCount / age / 是否被 PreCompact 前引用等信号的 AUC——这才是 DSH G1 意义上「时机判据」的 WorkBuddy 版本。当前建议只用 WorkBuddy 免费模型（本机 transcript 显示 `*-flash-free` 可用），不触碰 DSH 配额。
