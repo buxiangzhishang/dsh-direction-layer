@@ -1,6 +1,6 @@
 # WorkBuddy G2：压缩后再引用实测（离线，零模型调用）
 
-生成时间：2027-01-01T08:09:15.045Z
+生成时间：2027-01-01T08:16:06.587Z
 范围：`~/.workbuddy/projects` 下 110 个会话，其中 18 个含 ≥1 次自动压缩；共 100 个压缩事件、12507 个有资源键的被压缩节点。
 
 > 口径：压缩前信号全部来自 `lib/forget-timing.js` 的 `computeForgetTiming()`（与 DSH 运行时/离线回放同一份实现），只看 plan 之前；结果标签只看 `(planSeq, nextPlanSeq)` 压缩后窗口，按同源 `keyAliases`/`normalizeText` 做资源键匹配。只读 transcript，零模型调用、零 DSH token；仅观测，不接入门控。
@@ -65,11 +65,42 @@ needed 阳性/阴性中位 readCount：7 vs 9；均值 28.019 vs 34.732；中位
 
 仅统计节点之后同窗口内至少 4 次工具调用的节点：被压缩节点 12270 个，needed 35.1%；压缩后新产生并保留的节点 12013 个，needed 48.8%。
 
-## 5. 免费模型子集（WorkBuddy free models）
+## 5. 按资源键类型拆分（path vs command）
+
+拆分只用于诊断，不改变 `lib/forget-timing.js` 口径：`path` = 原工具返回归一化文件路径（Read/Edit/Grep/Write 等）；`command` = 原工具为 Bash/PowerShell，`resourceKeyOfCall` 返回整条归一化命令。
+
+| 类型 | 节点 | needed | neededRate | reread | research | rewrite | error | 冷但被需要 (gap=null ∧ needed) | 占该组 needed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| path | 5582 | 3486 | 62.5% | 3093 | 425 | 2758 | 414 | 173 | 5.0% |
+| command | 6925 | 825 | 11.9% | 681 | 23 | 228 | 8 | 244 | 29.6% |
+
+### 预测力拆分（AUC · needed）
+
+| 类型 | readCount | recencyGap | recencyAge | prePlanReferenced |
+|---|---:|---:|---:|---:|
+| path | 0.409 | 0.725 | 0.623 | 0.546 |
+| command | 0.506 | 0.806 | 0.529 | 0.788 |
+
+### 阈值召回拆分（needed）
+
+| 类型 / 规则 | 保留节点 | 占比 | 召回 needed | 召回率 | 精确率 | 提升倍数 |
+|---|---:|---:|---:|---:|---:|---:|
+| path · gap<=4 | 1392 | 24.9% | 1081 | 31.0% | 77.7% | 1.24× |
+| path · gap<=8 | 1869 | 33.5% | 1488 | 42.7% | 79.6% | 1.27× |
+| path · gap<=16 | 2438 | 43.7% | 1936 | 55.5% | 79.4% | 1.27× |
+| path · gap<=32 | 2939 | 52.7% | 2353 | 67.5% | 80.1% | 1.28× |
+| path · any pre-plan ref (gap!=null) | 5112 | 91.6% | 3313 | 95.0% | 64.8% | 1.04× |
+| command · gap<=4 | 110 | 1.6% | 70 | 8.5% | 63.6% | 5.34× |
+| command · gap<=8 | 130 | 1.9% | 85 | 10.3% | 65.4% | 5.49× |
+| command · gap<=16 | 233 | 3.4% | 162 | 19.6% | 69.5% | 5.84× |
+| command · gap<=32 | 381 | 5.5% | 268 | 32.5% | 70.3% | 5.90× |
+| command · any pre-plan ref (gap!=null) | 1367 | 19.7% | 581 | 70.4% | 42.5% | 3.57× |
+
+## 6. 免费模型子集（WorkBuddy free models）
 
 模型：deepseek-v4.1-flash-free, glm-5.3-flash-free, hy4-flash-free, hy4.1-flash-free；有键被压缩节点 7466 个，needed 2676（35.8%）；AUC(readCount)=0.489、AUC(recencyGap)=0.870。
 
-## 6. 按模型
+## 7. 按模型
 
 | 模型 | 压缩 | 有键节点 | needed | neededRate | AUC(readCount) | AUC(recencyGap) |
 |---|---:|---:|---:|---:|---:|---:|

@@ -162,6 +162,17 @@ node workbuddy/tools/g2-rereference.mjs \
 
 **曝光匹配对照**：节点之后同窗口 ≥4 次工具调用时，被压缩节点 needed 35.1%（n=12,270），压缩后新产生并保留的节点 needed 48.8%（n=12,013）。
 
-**结论边界**：这是独立于 DSH 的第二个宿主样本，支持「`lastReferencedSeq`/gap 具备节点级预测力、`readCount` 单独不足、span 级判据失效」；但 `reread`/`research` 只是资源键字符串级下界，`error`/`correction` 是失败弱代理，不能据此断言「因遗忘导致任务失败」，且 WorkBuddy 自动压缩与方向层主动 forget 并非同一决策。阈值标定仅观测，不接入门控。
+### 4.2 按资源键类型拆分（诊断修正，报告 §5）
+
+拆分仅用于诊断，不改变 `lib/forget-timing.js` 定义：`path` = 原工具为 Read/Edit/Grep/Write 等、`resourceKeyOfCall` 返回文件路径；`command` = 原工具为 Bash/PowerShell、返回整条归一化命令。
+
+| 类型 | 节点 | needed | neededRate | 冷但被需要 | 占该组 needed | AUC(readCount) | AUC(recencyGap) | AUC(prePlanReferenced) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| path | 5,582 | 3,486 | 62.5% | 173 | 5.0% | 0.409 | 0.725 | 0.546 |
+| command | 6,925 | 825 | 11.9% | 244 | 29.6% | 0.506 | 0.806 | 0.788 |
+
+**重要修正**：合并样本的 `recencyGap` AUC 0.860 含有显著的组间基线混合效应——仅凭「是否路径键」这一二值特征即可得 AUC ≈ 0.776（路径 62.5% vs 命令 11.9%）；组内 `gap` 仍单调有效（两组在 `gap<=4..128` 精确率分别稳定 75.7–81.1% 与 56.3–71.1%），但幅度远小于合并值。对路径节点，`readCount` 0.409、`prePlanReferenced` 0.546 均无预测力；对命令节点，`gap` 强区分「重复执行的命令」与一次性命令，但其 244 条冷但被需要节点属于命令键口径伪「冷」。417 条冷节点明细见 `workbuddy/results/wb-g2-cold-needed-20270101.{md,csv,json}`（导出层已脱敏凭据形态子串）。
+
+**结论边界**：这是独立于 DSH 的第二个宿主样本，支持「节点级 `lastReferencedSeq`/gap 具备预测力、`readCount` 单独不足、span 级判据失效」；但 `reread`/`research` 只是资源键字符串级下界，`error`/`correction` 是失败弱代理，不能据此断言「因遗忘导致任务失败」，且 WorkBuddy 自动压缩与方向层主动 forget 并非同一决策。阈值标定仅观测，不接入门控。
 
 测试：`workbuddy/test/g2-rereference.test.mjs` 5 项（预计划信号与 `lib/forget-timing.js` 逐项一致且无未来泄漏、horizon 边界、标签语义、AUC 方向与 ties、阈值精确率/召回率）；全部合成夹具，无真实会话内容，已加入 CI。

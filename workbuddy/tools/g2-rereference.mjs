@@ -15,7 +15,7 @@ import { readFileSync, writeFileSync, readdirSync, statSync, existsSync, mkdirSy
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { parseTranscriptJsonl, buildEvents, extractCompactions, shortHash } from '../lib/transcript-adapter.mjs';
-import { labelCompactionG2, signalStats, thresholdTable, describeCall, callMatchesKey, aliasesOf, auc } from '../lib/g2-rereference.mjs';
+import { labelCompactionG2, signalStats, thresholdTable, describeCall, callMatchesKey, aliasesOf, auc, SHELL_TOOLS } from '../lib/g2-rereference.mjs';
 import { computeForgetTiming } from '../../lib/forget-timing.js';
 
 function parseArgs(argv) {
@@ -114,6 +114,8 @@ function main() {
     ms.sessions += 1;
     const mn = modelNodes.get(model) || [];
     const sessionCalls = events.filter((e) => e.type === 'tool/call');
+    const callNameByCallId = new Map(sessionCalls.filter((c) => c.data?.callId).map((c) => [c.data.callId, c.data.name ?? null]));
+    const origToolByResultSeq = new Map(events.filter((e) => e.type === 'tool/result').map((e) => [e.seq, e.data?.toolCallId ? (callNameByCallId.get(e.data.toolCallId) ?? '?') : '?']));
 
     for (let i = 0; i < comps.length; i += 1) {
       const c = comps[i];
@@ -132,8 +134,12 @@ function main() {
       ms.research += cnt('research');
       ms.repoint += cnt('repoint');
       ms.error += cnt('error');
-      mn.push(...g2.nodes);
-      allNodes.push(...g2.nodes);
+      const decorated = g2.nodes.map((n) => {
+        const origTool = origToolByResultSeq.get(n.seq) ?? '?';
+        return { ...n, origTool, keyKind: SHELL_TOOLS.has(origTool) ? 'command' : 'path' };
+      });
+      mn.push(...decorated);
+      allNodes.push(...decorated);
       compactions.push({
         sessionKey,
         model,
@@ -193,6 +199,36 @@ function main() {
   const freeNodes = modelNodes instanceof Map
     ? [...modelNodes.entries()].filter(([m]) => m.endsWith('-free')).flatMap(([, ns]) => ns)
     : [];
+
+  const keyKindSummary = (rows) => {
+    const c = (k) => rows.filter((n) => n[k]).length;
+    const coldNeeded = rows.filter((n) => n.needed && n.gap == null).length;
+    return {
+      nodes: rows.length,
+      labels: {
+        reread: c('reread'), research: c('research'), rewrite: c('rewrite'),
+        repoint: c('repoint'), reuse: c('reuse'), needed: c('needed'),
+        error: c('error'), correction: c('correction'),
+      },
+      rates: {
+        reread: rate(c('reread'), rows.length), research: rate(c('research'), rows.length),
+        rewrite: rate(c('rewrite'), rows.length), repoint: rate(c('repoint'), rows.length),
+        reuse: rate(c('reuse'), rows.length), needed: rate(c('needed'), rows.length),
+        error: rate(c('error'), rows.length), correction: rate(c('correction'), rows.length),
+      },
+      coldNeeded,
+      coldShareOfNeeded: rate(coldNeeded, c('needed')),
+      predictive: {
+        needed: signalStats(rows, 'needed'),
+        reuse: signalStats(rows, 'reuse'),
+        reread: signalStats(rows, 'reread'),
+        error: signalStats(rows, 'error'),
+      },
+      calibrationNeeded: thresholdTable(rows, 'needed'),
+    };
+  };
+  const pathRows = allNodes.filter((n) => n.keyKind === 'path');
+  const commandRows = allNodes.filter((n) => n.keyKind === 'command');
 
   const report = {
     schema: 'dsh-direction-layer/workbuddy-g2@1',
@@ -254,6 +290,11 @@ function main() {
         aucReadMaxVsNeededRate: r3(auc(spanReadMaxRate.map((r) => r.readMax), spanReadMaxRate.map((r) => r.neededRate >= 0.5))),
         aucRecencyGapVsNeededRate: r3(auc(spanGapRate.map((r) => -r.gap), spanGapRate.map((r) => r.neededRate >= 0.5))),
         meanNeededRate: r3(spanRows.reduce((a, r) => a + (r.neededRate ?? 0), 0) / (spanRows.length || 1)),
+      },
+      byKeyKind: {
+        definition: 'path = origTool in {Read,Edit,Grep,Write,...} (resourceKeyOfCall returns a normalized file path); command = origTool in {Bash,PowerShell} (resourceKeyOfCall returns the whole normalized command). Same lib/forget-timing.js definition, split for diagnosis only.',
+        path: keyKindSummary(pathRows),
+        command: keyKindSummary(commandRows),
       },
       exposureMatchedControl: {
         minCallsAfterNode: MIN_CALLS,
@@ -357,11 +398,42 @@ function renderMd(r) {
     '',
     `仅统计节点之后同窗口内至少 ${o.exposureMatchedControl.minCallsAfterNode} 次工具调用的节点：被压缩节点 ${o.exposureMatchedControl.shadowed.eligible} 个，needed ${p(o.exposureMatchedControl.shadowed.rate)}；压缩后新产生并保留的节点 ${o.exposureMatchedControl.retained.eligible} 个，needed ${p(o.exposureMatchedControl.retained.rate)}。`,
     '',
-    '## 5. 免费模型子集（WorkBuddy free models）',
+    '## 5. 按资源键类型拆分（path vs command）',
+    '',
+    '拆分只用于诊断，不改变 `lib/forget-timing.js` 口径：`path` = 原工具返回归一化文件路径（Read/Edit/Grep/Write 等）；`command` = 原工具为 Bash/PowerShell，`resourceKeyOfCall` 返回整条归一化命令。',
+    '',
+    '| 类型 | 节点 | needed | neededRate | reread | research | rewrite | error | 冷但被需要 (gap=null ∧ needed) | 占该组 needed |',
+    '|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|',
+    ...['path', 'command'].map((k) => {
+      const g = o.byKeyKind[k];
+      return `| ${k} | ${g.nodes} | ${g.labels.needed} | ${p(g.rates.needed)} | ${g.labels.reread} | ${g.labels.research} | ${g.labels.rewrite} | ${g.labels.error} | ${g.coldNeeded} | ${p(g.coldShareOfNeeded)} |`;
+    }),
+    '',
+    '### 预测力拆分（AUC · needed）',
+    '',
+    '| 类型 | readCount | recencyGap | recencyAge | prePlanReferenced |',
+    '|---|---:|---:|---:|---:|',
+    ...['path', 'command'].map((k) => {
+      const st = o.byKeyKind[k].predictive.needed.auc;
+      return `| ${k} | ${a(st.readCount)} | ${a(st.recencyGap)} | ${a(st.recencyAge)} | ${a(st.prePlanReferenced)} |`;
+    }),
+    '',
+    '### 阈值召回拆分（needed）',
+    '',
+    '| 类型 / 规则 | 保留节点 | 占比 | 召回 needed | 召回率 | 精确率 | 提升倍数 |',
+    '|---|---:|---:|---:|---:|---:|---:|',
+    ...['path', 'command'].flatMap((k) => {
+      const g = o.byKeyKind[k];
+      const rows = [...g.calibrationNeeded.gap.filter((r) => ['gap<=4', 'gap<=8', 'gap<=16', 'gap<=32'].includes(r.threshold)),
+        ...g.calibrationNeeded.baseline.slice(0, 1)];
+      return rows.map((r) => `| ${k} · ${r.threshold} | ${r.kept} | ${p(r.keptShare)} | ${r.recalled} | ${p(r.recall)} | ${p(r.precision)} | ${r.lift.toFixed(2)}× |`);
+    }),
+    '',
+    '## 6. 免费模型子集（WorkBuddy free models）',
     '',
     `模型：${r.scope.freeModels.length ? r.scope.freeModels.join(', ') : '（无）'}；有键被压缩节点 ${o.freeModels.nodes} 个，needed ${o.freeModels.needed}（${p(o.freeModels.neededRate)}）；AUC(readCount)=${a(o.freeModels.predictiveNeeded?.auc.readCount)}、AUC(recencyGap)=${a(o.freeModels.predictiveNeeded?.auc.recencyGap)}。`,
     '',
-    '## 6. 按模型',
+    '## 7. 按模型',
     '',
     '| 模型 | 压缩 | 有键节点 | needed | neededRate | AUC(readCount) | AUC(recencyGap) |',
     '|---|---:|---:|---:|---:|---:|---:|',
