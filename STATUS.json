@@ -1,11 +1,11 @@
 {
   "schema": "dsh-direction-layer/status@1",
-  "updatedAt": "2027-01-01T21:12:05+08:00",
+  "updatedAt": "2027-01-01T21:14:48+08:00",
   "repository": "buxiangzhishang/dsh-direction-layer",
   "branch": "main",
   "commit": "5d73f24538d808f93d2bd91149a6b4ff923ab42c",
   "direction": "docs/DIRECTION-20270101.md",
-  "summary": "正式收口（方案 A，维持 STOP、不接门控）：G1 C-A 81/81、C-B 112/112 固化；G2 DSH 侧 recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向，WorkBuddy 第二宿主独立复现（gap 0.815、readCount 0.453 反向、span 级失效、指针索引存在率不足不接入）。gap-only 预注册影子回放 C2a 11,906 chars/needed、C3 63/81=77.8% FAIL → STOP；事后 D1/D2 诊断（C2a 降至 3,079 chars/needed 仅超门槛 2.6%、但 18/81 批违反 factor=2；C2b 三口径均 PASS）确认瓶颈为固定 tailChars + 多段墓碑的摊销账目结构，微调阈值等于事后改判据，原 STOP 不变。独立只读复审的 P0/P1 已分阶段修复（真实 DSH 退出码硬证据、证据账本持久化与引用感知淘汰、overflow 摘要回退保护、外部候选 brief 隔离、risk_tier 用户级降级、文档/配置契约、prune 工具名解析与刷新代次），独立复审第二节的中优先级清单亦已分阶段修复（stale artifact 重 promote 新鲜证据与 Host hash、pending 队列自动消解、brief 预算激活与前缀截断、分句否定完成守卫与诚实绕过审计、/compact 空结果摘要回退、durable surface intent 与对账审计、tokenMeter 阴影价格、动作门禁脚本块递归扫描）；代码基线推进至 5d73f24；干净检出可复现 523 项断言与夹具。12 个 Phase-2 门控原型 WIP 仍隔离在本地分支 wip/phase2-shared-gate，不属于收口范围；随后按方向层完成 WorkBuddy 第二宿主 gap-only 预注册影子回放（docs/WB-G2-GAP-ONLY-PREREG-20270101.md 运行前冻结、主成本模型 M-abstract、会话级留出）：108 批 / 13,529 有键节点 / 7,663 needed，C1a 34.0% FAIL、C1b 0.660 FAIL、C2a 2,597 PASS、C2b 42.9% PASS、C3 58.3% FAIL，留出同向 → STOP 不改判据不接门控，将「gap 有预测力但按节点拆分不可部署」升级为双宿主一致结论；合成回归夹具 8 项已接入 ci.yml，干净复核 531 项断言/夹具全过（仍不含 engine-smoke 11 项）。P1 会话级留出与曝光匹配稳健性预注册（docs/WB-G2-P1-ROBUSTNESS-20270101.md 运行前冻结）实测：19 会话 / 2 留出 / 109 批 / 13,794 有键节点（留出 2,065），recencyGap needed AUC 0.823→分层 0.840、reuse 0.789→0.814；留出 needed 0.827、reuse 0.802；readCount 0.438→0.398（留出 0.489→0.485），R1–R4 全成立，说明预测力非会话泄漏或窗口活跃度混杂所致；按评审补记 R1 功效边界（holdout 仅 2 会话 / 17 批，仅作「无反向」证据、不作为独立复现）与 W0 reuse n_pos=4 不可解读标记；readCount–age 探索性前置检查 Pearson 0.696 / Spearman 0.730（>0.7，readCount 大概率为 age 代理），据此不启动 P2；7+4 项合成/归档夹具接入 ci.yml，全套件复核实测 542 项断言/夹具全过；P0 STOP 与不接门控约束不变，engine-smoke 11 项在 ci.yml 为显式条件跳过（需自托管 Electron Node）。",
+  "summary": "正式收口（方案 A，维持 STOP、不接门控）：G1 C-A 81/81、C-B 112/112 固化；G2 DSH 侧 recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向，WorkBuddy 第二宿主独立复现（gap 0.815、readCount 0.453 反向、span 级失效、指针索引存在率不足不接入）。gap-only 预注册影子回放 C2a 11,906 chars/needed、C3 63/81=77.8% FAIL → STOP；事后 D1/D2 诊断（C2a 降至 3,079 chars/needed 仅超门槛 2.6%、但 18/81 批违反 factor=2；C2b 三口径均 PASS）确认瓶颈为固定 tailChars + 多段墓碑的摊销账目结构，微调阈值等于事后改判据，原 STOP 不变。独立只读复审的 P0/P1 已分阶段修复（真实 DSH 退出码硬证据、证据账本持久化与引用感知淘汰、overflow 摘要回退保护、外部候选 brief 隔离、risk_tier 用户级降级、文档/配置契约、prune 工具名解析与刷新代次），独立复审第二节的中优先级清单亦已分阶段修复（stale artifact 重 promote 新鲜证据与 Host hash、pending 队列自动消解、brief 预算激活与前缀截断、分句否定完成守卫与诚实绕过审计、/compact 空结果摘要回退、durable surface intent 与对账审计、tokenMeter 阴影价格、动作门禁脚本块递归扫描）；代码基线推进至 5d73f24；干净检出可复现 523 项断言与夹具。12 个 Phase-2 门控原型 WIP 仍隔离在本地分支 wip/phase2-shared-gate，不属于收口范围；随后按方向层完成 WorkBuddy 第二宿主 gap-only 预注册影子回放（docs/WB-G2-GAP-ONLY-PREREG-20270101.md 运行前冻结、主成本模型 M-abstract、会话级留出）：108 批 / 13,529 有键节点 / 7,663 needed，C1a 34.0% FAIL、C1b 0.660 FAIL、C2a 2,597 PASS、C2b 42.9% PASS、C3 58.3% FAIL，留出同向 → STOP 不改判据不接门控，将「gap 有预测力但按节点拆分不可部署」升级为双宿主一致结论；合成回归夹具 8 项已接入 ci.yml，干净复核 531 项断言/夹具全过（仍不含 engine-smoke 11 项）。P1 会话级留出与曝光匹配稳健性预注册（docs/WB-G2-P1-ROBUSTNESS-20270101.md 运行前冻结）实测：19 会话 / 2 留出 / 109 批 / 13,794 有键节点（留出 2,065），recencyGap needed AUC 0.823→分层 0.840、reuse 0.789→0.814；留出 needed 0.827、reuse 0.802；readCount 0.438→0.398（留出 0.489→0.485），R1–R4 全成立，说明预测力非会话泄漏或窗口活跃度混杂所致；按评审补记 R1 功效边界（holdout 仅 2 会话 / 17 批，仅作「无反向」证据、不作为独立复现）与 W0 reuse n_pos=4 不可解读标记；readCount–age 探索性前置检查 Pearson 0.696 / Spearman 0.730（>0.7，readCount 大概率为 age 代理），据此不启动 P2；7+4 项合成/归档夹具接入 ci.yml，全套件复核实测 542 项断言/夹具全过；P0 STOP 与不接门控约束不变，engine-smoke 11 项在 ci.yml 为显式条件跳过（需自托管 Electron Node）。本地已用 Electron Node（`ELECTRON_RUN_AS_NODE=1` + `D:/deepseek/DeepSeek Harness.exe` 读 app.asar）补跑 `test/engine-smoke.mjs`，**11/11 全过**，合计 **553 项断言/夹具全通过**。",
   "closure": {
     "decision": "A: formal closure; maintain STOP; no gate integration; no threshold retuning",
     "closedAt": "2027-01-01T19:30:00+08:00",
@@ -23,8 +23,8 @@
     "reproduction": {
       "environment": "plain Node 22.23.4, Windows; clean checkout of 5d73f24 (or the doc-only commit on top of it)",
       "ciEquivalent": "见 .github/workflows/ci.yml test job（含 engine-smoke 以外的全部命令）",
-      "localVerified": "429 (test/run.mjs) + 11+15+14+6+1 (DSH node-test) + 8+10+5+3 (WorkBuddy node-test) + 2+6+4 (DSH synthetic) + 4+5+8+7+4 (WorkBuddy synthetic, incl. gap-only replay, P1 robustness & readCount-age precheck) = 542 passed, 0 failed",
-      "verifiedAt": "2027-01-01T21:12:05+08:00"
+      "localVerified": "429 (test/run.mjs) + 11+15+14+6+1 (DSH node-test) + 8+10+5+3 (WorkBuddy node-test) + 2+6+4 (DSH synthetic) + 4+5+8+7+4 (WorkBuddy synthetic, incl. gap-only replay, P1 robustness & readCount-age precheck) = 542 plain-Node passed + 11 engine-smoke (Electron Node) passed = 553 passed, 0 failed",
+      "verifiedAt": "2027-01-01T21:14:48+08:00"
     },
     "independentAuditFixes": [
       "P0: shellOutcomeOf parses result.value (kind=foreground, exitCode=0, !timedOut/aborted/stopped); meta-only exit code is never hard evidence",
@@ -219,15 +219,13 @@
       {
         "file": "experiments/h1/validate-tasks.mjs",
         "result": "ALL H1/P1 TASK DEFINITIONS VALID (12 definitions, 1 template)"
-      }
-    ],
-    "notRerun": [
+      },
       {
         "file": "test/engine-smoke.mjs",
-        "checks": 11,
-        "reason": "需 Electron Node（读 app.asar），本轮普通 Node 校验未重跑"
+        "result": "11 engine smoke checks passed (Electron Node: ELECTRON_RUN_AS_NODE=1 + D:/deepseek/DeepSeek Harness.exe, real app.asar runtime)"
       }
     ],
+    "notRerun": [],
     "ci": {
       "workflow": ".github/workflows/ci.yml",
       "job": "test",
@@ -241,7 +239,7 @@
       },
       "includesTimingTests": true,
       "remoteHeadShaNote": "远端 CI 成功记录对应 f605034；5fb520e 收口代码基线已在本地干净检出复核",
-      "note": "CI test job 含 timing/G2/WorkBuddy 全部套件（含 g2-gap-only-replay.test.mjs、g2-robustness.test.mjs 与 g2-readcount-age-precheck.test.mjs）；除 engine-smoke 外的 476 项基础断言 + 26 项 WorkBuddy 断言 + 40 组合成夹具 = 542 项均为普通 Node 可复现；engine-smoke job 显式条件跳过（vars.DSH_NODE_EXECUTABLE/DSH_INSTALL_DIR 为空，runs-on self-hosted windows）"
+      "note": "CI test job 含 timing/G2/WorkBuddy 全部套件（含 g2-gap-only-replay.test.mjs、g2-robustness.test.mjs 与 g2-readcount-age-precheck.test.mjs）；除 engine-smoke 外的 476 项基础断言 + 26 项 WorkBuddy 断言 + 40 组合成夹具 = 542 项均为普通 Node 可复现；engine-smoke job 显式条件跳过（vars.DSH_NODE_EXECUTABLE/DSH_INSTALL_DIR 为空，runs-on self-hosted windows），但本地 Electron Node 已补跑 11/11 通过，合计 553 项"
     }
   },
   "experiments": {
@@ -585,13 +583,14 @@
     "C2b 按 D2 口径重跑：释放牺牲 8.49%（留出 6.80%）、81/81 恒等式零差，4 批逐批 >50%、净收益牺牲 19.96%；C2b 三口径均 PASS，原 STOP 判定不变",
     "正式收口（方案 A）：维持 STOP，不接门控、不微调阈值重试（18/81 批违反 factor=2 属分布问题，微调等于事后改判据）；三条未达里程碑统一标为 blocked-on-criterion；G3/Phase-2/统计功效均不启动，B 仅在重新预注册换问题定义时才可评估",
     "独立只读复审 P0/P1 与 M1-M3 分阶段修复完成，代码基线推进至 5d73f24：P0 真实 DSH 退出码硬证据判定；P1 证据账本持久化/引用感知淘汰、overflow 摘要回退保护、外部候选 brief 隔离、risk_tier 用户级降级、README/配置 29 项契约、prune 工具名索引、provider 刷新代次；M1 stale 重 promote 新鲜证据与 Host hash、pending 自动消解、brief 预算与截断；M2 分句否定守卫与诚实绕过审计、/compact 摘要回退与错误分类；M3 durable surface intent/对账审计、tokenMeter 阴影价格、动作门禁脚本块递归扫描",
-    "5d73f24 干净检出复核：429+47+26+21=523 项断言/夹具全过、语法扫描 0 失败、任务校验器全过、凭据扫描 0；engine-smoke 11 项仍需 Electron Node，本地未重跑；G2/gap-only STOP、三条 blocked-on-criterion 与 Phase-2 WIP 归属均不变",
+    "5d73f24 干净检出复核：429+47+26+21=523 项断言/夹具全过、语法扫描 0 失败、任务校验器全过、凭据扫描 0；engine-smoke 11 项已用 Electron Node 本地重跑并全过；G2/gap-only STOP、三条 blocked-on-criterion 与 Phase-2 WIP 归属均不变",
     "WorkBuddy 侧 gap-only 预注册影子回放完成并 STOP：docs/WB-G2-GAP-ONLY-PREREG-20270101.md 运行前冻结（M-abstract tombstoneChars=64、GAP_PROTECT=16、factor=2、whole-reject、会话级留出）；108 批 / 13,529 有键 / 7,663 needed，C1a 34.0% FAIL、C1b 0.660 FAIL、C2a 2,597 PASS、C2b 42.9% PASS、C3 58.3% FAIL，留出同向；残余门拒绝占额外保留 75.4%，双宿主确认账目结构瓶颈，不微调判据不接门控",
-    "合成回归夹具 workbuddy/test/g2-gap-only-replay.test.mjs（8 项）已接入 ci.yml；全套件 CI 等价本地复核 429+47+26+21+8=531 项断言/夹具全过；engine-smoke 11 项仍需 Electron Node，本地未重跑",
+    "合成回归夹具 workbuddy/test/g2-gap-only-replay.test.mjs（8 项）已接入 ci.yml；全套件 CI 等价本地复核 429+47+26+21+8=531 项断言/夹具全过；engine-smoke 11 项已用 Electron Node 本地重跑并全过",
     "P1 会话级留出与曝光匹配稳健性预注册并实测（docs/WB-G2-P1-ROBUSTNESS-20270101.md 运行前冻结）：19 会话 / 2 留出 / 109 批 / 13,794 有键节点；recencyGap needed AUC 0.823→分层 0.840、reuse 0.789→0.814，留出 0.827/0.802；readCount 0.438→0.398，留出 0.489→0.485；R1–R4 全成立，预测力非会话泄漏或窗口活跃度混杂所致，仅诊断判读、P0 STOP 不变",
     "按评审补记 P1 判读边界：R1 成立但 holdout 仅 2 会话 / 17 批，不足以支撑独立功效，仅作「无反向」证据而非独立复现；W0 [0,10) reuse 层 n_pos=4（AUC 0.416）标记不可解读、不进入主表判读（分层明细新增 n_pos 列与 n_pos<10 标记）",
     "readCount–age 探索性前置检查（workbuddy/tools/g2-readcount-age-precheck.mjs）：overall Pearson 0.696 / Spearman 0.730（train 0.728、holdout 0.794），readCount 大概率是 age 代理；P2 仅改善机制说明而不改变 P0 STOP，据此不启动 P2",
-    "合成回归夹具 workbuddy/test/g2-robustness.test.mjs（7 项）与 g2-readcount-age-precheck.test.mjs（4 项）已接入 ci.yml；全套件 CI 等价本地复核 429+47+26+21+8+7+4=542 项断言/夹具全过；.github/workflows/ci.yml 的 engine-smoke job 显式条件跳过（vars.DSH_NODE_EXECUTABLE/DSH_INSTALL_DIR 为空、self-hosted windows），11 项仍需 Electron Node，本地未重跑"
+    "合成回归夹具 workbuddy/test/g2-robustness.test.mjs（7 项）与 g2-readcount-age-precheck.test.mjs（4 项）已接入 ci.yml；全套件 CI 等价本地复核 429+47+26+21+8+7+4=542 项断言/夹具全过；.github/workflows/ci.yml 的 engine-smoke job 显式条件跳过（vars.DSH_NODE_EXECUTABLE/DSH_INSTALL_DIR 为空、self-hosted windows）",
+    "engine-smoke 本地重跑：ELECTRON_RUN_AS_NODE=1 \"D:/deepseek/DeepSeek Harness.exe\" test/engine-smoke.mjs（读取真实 app.asar DSH 运行时），退出码 0，11 条 PASS + \"11 engine smoke checks passed.\"；与 542 项普通 Node 断言合计 553 项全过"
   ],
   "futureExpectations": {
     "direction": "JIT-Forget 时机判据优先，摊销门退居兜底与计量；先验证预测力，再接入门控，再做剂量梯",
