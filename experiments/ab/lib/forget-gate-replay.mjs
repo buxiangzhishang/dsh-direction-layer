@@ -47,6 +47,7 @@
  */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { computeForgetTiming } from '../../../lib/forget-timing.js';
 
 // ---------------------------------------------------------------------------
 // parsing
@@ -137,76 +138,6 @@ export function resultPayload(event) {
 }
 
 // ---------------------------------------------------------------------------
-// timing signals (G1 follow-up): readCount / lastReferencedSeq
-// ---------------------------------------------------------------------------
-function safeJsonParse(v) {
-  if (typeof v !== 'string') return v;
-  try { return JSON.parse(v); } catch { return null; }
-}
-
-function flattenStrings(v, out = []) {
-  if (typeof v === 'string') out.push(v);
-  else if (Array.isArray(v)) { for (const x of v) flattenStrings(x, out); }
-  else if (v && typeof v === 'object') { for (const k of Object.keys(v)) flattenStrings(v[k], out); }
-  return out;
-}
-
-/** Lower-case + forward slashes so Windows paths and commands compare stably. */
-export function normalizeText(s) {
-  return String(s ?? '').replace(/\\\\/g, '/').replace(/\\/g, '/').toLowerCase();
-}
-
-/**
- * Resource key of a tool/call: the identity of the thing the call touches.
- *   read/write/edit style : file_path | path | target_file | file (path-normalized)
- *   shell style            : command (text-normalized)
- *   apply_patch style      : first "*** Add|Update|Delete File: X" target
- * Returns null for calls with no stable resource (direction_*, memory tools, ...).
- */
-export function resourceKeyOfCall(argsRaw) {
-  const args = safeJsonParse(argsRaw);
-  if (!args || typeof args !== 'object') return null;
-  const pick = (v) => (typeof v === 'string' && v.trim() ? v.trim() : null);
-  const file = pick(args.file_path) ?? pick(args.path) ?? pick(args.target_file) ?? pick(args.file);
-  if (file) return normalizeText(file);
-  const command = pick(args.command);
-  if (command) return normalizeText(command);
-  if (typeof args.input === 'string') {
-    const m = args.input.match(/^\*\*\* (?:Add|Update|Delete) File: (.+)$/m);
-    if (m && m[1].trim()) return normalizeText(m[1].trim());
-  }
-  return null;
-}
-
-/**
- * Match aliases for a resource key: the full key plus, for paths, the file
- * basename (so a later assistant message that mentions "rules.json" counts as
- * a reference to the call that read that file). Keys shorter than 6 chars are
- * ignored as too collidable to be evidence.
- */
-export function keyAliases(key) {
-  if (!key || key.length < 6) return [];
-  const out = [key];
-  const slash = key.lastIndexOf('/');
-  if (slash >= 0) {
-    const base = key.slice(slash + 1);
-    if (base.length >= 6 && base !== key && !out.includes(base)) out.push(base);
-  }
-  return out;
-}
-
-function messageTextOf(event) {
-  if (!event) return '';
-  const content = event.type === 'assistant/message'
-    ? event.data?.message?.content
-    : (event.data?.content ?? event.data?.message?.content);
-  if (typeof content === 'string') return content;
-  if (!Array.isArray(content)) return '';
-  // Only visible text blocks count; reasoning/thinking blocks are internal.
-  return content.filter((b) => b?.type === 'text' && typeof b.text === 'string').map((b) => b.text).join('\n');
-}
-
-// ---------------------------------------------------------------------------
 // surface replay
 // ---------------------------------------------------------------------------
 export function replaySurface(events) {
@@ -256,58 +187,6 @@ export function analyzeRecords({ runId, events, audit }) {
   const charsOf = (seq) => {
     if (!charsCache.has(seq)) charsCache.set(seq, nodeCharsOf(bySeq.get(seq)));
     return charsCache.get(seq);
-  };
-
-  // ---- timing signals (G1 follow-up: readCount / lastReferencedSeq) ------
-  // readCount(node, planSeq) = number of assistant/message steps in
-  //   (nodeSeq, planSeq): every step reads the whole surface once, so this is
-  //   how many times the model saw the node before it was forgotten.
-  // lastReferencedSeq(node, planSeq) = largest seq in (nodeSeq, planSeq) of a
-  //   later tool/call or visible message text that re-points at the node's
-  //   resource key (same file path basename or same command text); null when
-  //   never referenced before the plan. Both look strictly backwards from the
-  //   plan point, so they are observable at decision time.
-  const assistantSeqs = events.filter((e) => e.type === 'assistant/message').map((e) => e.seq);
-  const toolCalls = events.filter((e) => e.type === 'tool/call').map((e) => {
-    const args = e.data?.arguments;
-    const parsed = safeJsonParse(args);
-    return {
-      seq: e.seq,
-      callId: e.data?.callId ?? null,
-      key: resourceKeyOfCall(args),
-      haystack: normalizeText(flattenStrings(parsed ?? args ?? '').join('\n')),
-    };
-  });
-  const callByCallId = new Map(toolCalls.filter((c) => c.callId).map((c) => [c.callId, c]));
-  const nodeKeyBySeq = new Map();
-  for (const e of events) {
-    if (e.type !== 'tool/result') continue;
-    const id = e.data?.message?.toolCallId ?? e.data?.toolCallId ?? null;
-    const call = id ? callByCallId.get(id) : null;
-    if (call && call.key) nodeKeyBySeq.set(e.seq, call.key);
-  }
-  const textEvents = events
-    .filter((e) => e.type === 'assistant/message' || e.type === 'user/message')
-    .map((e) => ({ seq: e.seq, haystack: normalizeText(messageTextOf(e)) }));
-  const nodeTiming = (seq, planSeq) => {
-    let readCount = 0;
-    for (const s of assistantSeqs) if (s > seq && s < planSeq) readCount += 1;
-    const key = nodeKeyBySeq.get(seq) ?? null;
-    let lastReferencedSeq = null;
-    if (key) {
-      const aliases = keyAliases(key);
-      if (aliases.length) {
-        for (const c of toolCalls) {
-          if (c.seq <= seq || c.seq >= planSeq) continue;
-          if (aliases.some((a) => c.haystack.includes(a))) lastReferencedSeq = Math.max(lastReferencedSeq ?? 0, c.seq);
-        }
-        for (const t of textEvents) {
-          if (t.seq <= seq || t.seq >= planSeq) continue;
-          if (aliases.some((a) => t.haystack.includes(a))) lastReferencedSeq = Math.max(lastReferencedSeq ?? 0, t.seq);
-        }
-      }
-    }
-    return { readCount, key, lastReferencedSeq };
   };
 
   // ---- prune calibration (C-B) ------------------------------------------
@@ -413,28 +292,9 @@ export function analyzeRecords({ runId, events, audit }) {
     else if (cCok === false) res.calibrations.cC_bad += 1;
 
     // ---- timing signals over the shadowed span ---------------------------
-    const perNode = slice.map((s) => {
-      const t = nodeTiming(s, startEventSeq);
-      return {
-        seq: s,
-        type: bySeq.get(s)?.type ?? null,
-        key: t.key,
-        readCount: t.readCount,
-        lastReferencedSeq: t.lastReferencedSeq,
-      };
-    });
-    const readSorted = perNode.map((p) => p.readCount).sort((a, b) => a - b);
-    const readMin = readSorted.length ? readSorted[0] : 0;
-    const readMax = readSorted.length ? readSorted[readSorted.length - 1] : 0;
-    const readMedian = !readSorted.length
-      ? 0
-      : (readSorted.length % 2
-        ? readSorted[(readSorted.length - 1) / 2]
-        : (readSorted[readSorted.length / 2 - 1] + readSorted[readSorted.length / 2]) / 2);
-    const referenced = perNode.filter((p) => p.lastReferencedSeq != null);
-    const lastReferencedSeq = referenced.length
-      ? Math.max(...referenced.map((p) => p.lastReferencedSeq))
-      : null;
+    const timing = computeForgetTiming(events, slice, { planSeq: startEventSeq });
+    const readMax = timing ? timing.readCount.max : 0;
+    const lastReferencedSeq = timing ? timing.lastReferencedSeq : null;
 
     res.forget.push({
       auditSeq: rec.seq,
@@ -468,14 +328,7 @@ export function analyzeRecords({ runId, events, audit }) {
       // lastReferencedSeq = latest pre-plan reference among shadowed nodes, or null.
       readCount: readMax,
       lastReferencedSeq,
-      timing: {
-        planSeq: startEventSeq,
-        readCount: { min: readMin, median: readMedian, max: readMax },
-        referencedNodes: referenced.length,
-        lastReferencedSeq,
-        lastReferencedGap: lastReferencedSeq == null ? null : startEventSeq - lastReferencedSeq,
-        perNode,
-      },
+      timing,
     });
   }
   return res;

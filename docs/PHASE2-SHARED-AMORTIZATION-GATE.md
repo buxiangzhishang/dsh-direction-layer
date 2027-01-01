@@ -206,7 +206,7 @@ amortization: { allow: true, releaseTokens, cacheRewriteTokens, ratio, factor, b
 
 ### 8.2 时机信号回算（G1 follow-up：readCount / lastReferencedSeq，2027-01-01）
 
-**口径**（实现在 `experiments/ab/lib/forget-gate-replay.mjs`；对每条 `context/forget` 审计，plan 时刻 = 该 compaction 的 `compaction/start` 事件 seq；**只回看 plan 之前的事件**，决策时即可观测，无未来泄漏）：
+**口径**（实现在 `lib/forget-timing.js`，由离线回放 `experiments/ab/lib/forget-gate-replay.mjs` 与运行时 `index.js#performForget` 共用同一份代码；对每条 `context/forget` 审计，plan 时刻 = 该 compaction 的 `compaction/start` 事件 seq；**只回看 plan 之前的事件**，决策时即可观测，无未来泄漏）：
 
 - **readCount**（节点级）= 事件 seq 落在开区间 `(nodeSeq, planSeq)` 的 `assistant/message` 数——每个模型步都把当前 surface 读一遍，即该节点被模型"读"过多少次。forget 记录顶层 `readCount` = 被 shadow 节点的最大值（最热节点）；`timing.readCount` 给 `{min, median, max}`，`timing.perNode` 给逐节点值。
 - **lastReferencedSeq**（节点级）= 该节点"资源键"在 `(nodeSeq, planSeq)` 内最后一次被后续事件再次指向的 seq；无匹配为 `null`。
@@ -230,6 +230,19 @@ amortization: { allow: true, releaseTokens, cacheRewriteTokens, ratio, factor, b
 2. gap 中位 8 个事件（约 2–4 个模型步）：遗忘时点前一刻仍被提及的引用很常见——时机判据须落到**节点过滤**，不能因 span 内个别近引用就整批拒绝。
 3. PF 的 readCount 中位（12）高于 F（7）：prune 后节点以替换文本形式驻留更久，被读步数更多。
 4. 这两个字段是"决策输入"；它们的**预测力**（能否预测遗忘后的再引用 / recall / 重读）待 G2 再引用任务检验，本轮不下结论。
+
+### 8.3 运行时接入（2027-01-01）
+
+- **共享实现**：`lib/forget-timing.js` 导出 `normalizeText` / `resourceKeyOfCall` / `keyAliases` / `computeForgetTiming(events, shadowedSeqs, { planSeq })` / `collectSessionEvents` / `forgetTimingForSession(session, shadowedSeqs, { planSeq })`。离线回放与运行时审计调用同一函数，口径不会再分叉；重构后 88 run 回算 JSON 与已提交产物除 `generatedAt` 外逐字节一致（371,682 B）。
+- **接入点**：`index.js#performForget` 在 `executeForgetRange` 成功返回后，以 `planSeq = result.startSeq`（本次事务 `compaction/start` 的 seq）读取 `eventAt(0..startSeq-1)` 计算 timing，写入 `context/forget` 审计 detail：
+  - `detail.readCount`：span 内最热 shadowed 节点的 readCount（与离线回放每条 forget 的顶层 `readCount` 同口径）；
+  - `detail.lastReferencedSeq`：span 内最晚的前置引用 seq（无引用为 `null`）；
+  - `detail.timing`：`{ planSeq, readCount:{min,median,max}, referencedNodes, lastReferencedSeq, lastReferencedGap, perNode:[{seq,type,key,readCount,lastReferencedSeq}] }`，与离线回放 `timing` 同构。
+  - 计算仅在 `try/catch` 内运行，任何异常/缺失 `eventAt` 时 `timing = null`，不影响遗忘事务；**仅记录字段，不参与门控决策**（时机判据接入留待 G2 验证预测力后）。
+- **测试**：
+  - `test/forget-timing.test.mjs`（4 项）：资源键/别名语义；合成事件流上的窗口边界（`(nodeSeq, planSeq)` 开区间、reasoning 不计引用、plan 之后事件忽略）；`forgetTimingForSession` 会话适配与降级；**3 个 golden run 上运行时入口与离线回放 `golden.json` 的 timing 逐字节深比较**。
+  - `test/forget-timing-runtime.test.mjs`（1 项）：真实 `apply()` + `/direction forget` 路径（临时 DSH helper 桩），断言 audit detail 字段、`timing.planSeq === compaction/start seq`、与 `computeForgetTiming` 独立复算一致。
+  - 两项均已加入 `.github/workflows/ci.yml` test job。
 
 
 ## 9. 风险与回滚

@@ -44,6 +44,7 @@ import {
   shouldRecordForgetDecision,
 } from './lib/context.js';
 import { executeToolOutputPrune, planToolOutputPrune, pruneHandledSeqs } from './lib/prune.js';
+import { forgetTimingForSession } from './lib/forget-timing.js';
 import { registerDirectionHost } from './lib/compaction-runtime.js';
 import { createStateRoutes } from './lib/state-routes.js';
 import { UsageTracker, estimateTokens, normalizeUsage, renderUsageReport } from './lib/usage.js';
@@ -1670,6 +1671,13 @@ export function apply(ctx, rawConfig = {}) {
       mode,
       sourceCommandId,
     });
+    // Pre-plan timing signals (G1 follow-up): computed strictly against the
+    // event log before this transaction's compaction/start seq, so runtime
+    // and offline replay share one definition (lib/forget-timing.js).
+    let forgetTiming = null;
+    try {
+      forgetTiming = forgetTimingForSession(agent.session, result.shadowedSeqs, { planSeq: result.startSeq });
+    } catch { /* observability only: never break forget */ }
     const tombstone = recordForget(state, {
       ...auditBase,
       shadowedSeqs: result.shadowedSeqs,
@@ -1703,6 +1711,9 @@ export function apply(ctx, rawConfig = {}) {
       protectedSeqs: policy?.protectedSeqs?.length ?? 0,
       cache: policy?.cache || null,
       pruneOverlap,
+      readCount: forgetTiming ? forgetTiming.readCount.max : null,
+      lastReferencedSeq: forgetTiming ? forgetTiming.lastReferencedSeq : null,
+      timing: forgetTiming,
     });
     return { tombstone, result, kinds, evaluation };
   }
