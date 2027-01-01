@@ -1,0 +1,747 @@
+{
+  "schema": "dsh-direction-layer/workbuddy-g2-robustness@1",
+  "generatedAt": "2027-01-01T13:04:14.453Z",
+  "preRegistration": "docs/WB-G2-P1-ROBUSTNESS-20270101.md",
+  "timingSource": "lib/forget-timing.js",
+  "scope": {
+    "rootLabel": "~/.workbuddy/projects",
+    "transcriptsScanned": 110,
+    "transcriptsWithCompaction": 19,
+    "badLines": 0,
+    "sessions": 19,
+    "holdoutSessions": 2,
+    "compactions": 109,
+    "holdoutCompactions": 17,
+    "keyedNodes": 13794,
+    "holdoutNodes": 2065,
+    "holdoutRule": "sha256(sessionKey)[0] mod 5 == 0 (identical to P0 pre-registration)"
+  },
+  "method": {
+    "labels": "needed = reread|research|repoint (broad); reuse = reread|research (conservative)",
+    "primaryStratum": "S-window: #tool/call in (planSeq, nextPlanSeq), frozen bins [0,10) [10,25) [25,60) [60,150) [150,inf)",
+    "auxiliaryStratum": "S-node: #tool/call after max(nodeSeq,planSeq) within horizon, min 4, bins [4,10) [10,25) [25,60) [60,inf); equals horizonCalls for all shadowed nodes (nodeSeq < planSeq), so it is a bin-boundary sensitivity only, not an independent exposure dimension",
+    "statistic": "Mann-Whitney U AUC with ties=0.5 (lib/g2-rereference.mjs#auc); stratified AUC = sum_k wins_k / sum_k(pos_k*neg_k), comparing positives and negatives only inside the same exposure stratum",
+    "noGate": true,
+    "modelCalls": 0,
+    "dshTokens": 0
+  },
+  "frozenBins": {
+    "window": [
+      "W0 [0,10)",
+      "W1 [10,25)",
+      "W2 [25,60)",
+      "W3 [60,150)",
+      "W4 [150,inf)"
+    ],
+    "node": [
+      "N0 [4,10)",
+      "N1 [10,25)",
+      "N2 [25,60)",
+      "N3 [60,inf)"
+    ],
+    "nodeMinCalls": 4
+  },
+  "byScope": {
+    "overall": {
+      "needed": {
+        "label": "needed",
+        "n": 13794,
+        "positive": 7757,
+        "signals": {
+          "recencyGap": {
+            "raw": 0.822,
+            "windowStratified": 0.838,
+            "windowDelta": -0.016,
+            "windowPairs": 15353093,
+            "nodeStratified": 0.833,
+            "nodeDelta": -0.011,
+            "nodePairs": 29737571
+          },
+          "readCount": {
+            "raw": 0.439,
+            "windowStratified": 0.401,
+            "windowDelta": 0.038,
+            "windowPairs": 15353093,
+            "nodeStratified": 0.422,
+            "nodeDelta": 0.017,
+            "nodePairs": 29737571
+          },
+          "recencyAge": {
+            "raw": 0.599,
+            "windowStratified": 0.603,
+            "windowDelta": -0.004,
+            "windowPairs": 15353093,
+            "nodeStratified": 0.593,
+            "nodeDelta": 0.006,
+            "nodePairs": 29737571
+          },
+          "prePlanReferenced": {
+            "raw": 0.673,
+            "windowStratified": 0.686,
+            "windowDelta": -0.013,
+            "windowPairs": 15353093,
+            "nodeStratified": 0.687,
+            "nodeDelta": -0.014,
+            "nodePairs": 29737571
+          }
+        }
+      },
+      "reuse": {
+        "label": "reuse",
+        "n": 13794,
+        "positive": 6787,
+        "signals": {
+          "recencyGap": {
+            "raw": 0.789,
+            "windowStratified": 0.812,
+            "windowDelta": -0.023,
+            "windowPairs": 15661797,
+            "nodeStratified": 0.805,
+            "nodeDelta": -0.016,
+            "nodePairs": 30574266
+          },
+          "readCount": {
+            "raw": 0.451,
+            "windowStratified": 0.411,
+            "windowDelta": 0.04,
+            "windowPairs": 15661797,
+            "nodeStratified": 0.436,
+            "nodeDelta": 0.015,
+            "nodePairs": 30574266
+          },
+          "recencyAge": {
+            "raw": 0.587,
+            "windowStratified": 0.597,
+            "windowDelta": -0.01,
+            "windowPairs": 15661797,
+            "nodeStratified": 0.585,
+            "nodeDelta": 0.002,
+            "nodePairs": 30574266
+          },
+          "prePlanReferenced": {
+            "raw": 0.651,
+            "windowStratified": 0.663,
+            "windowDelta": -0.012,
+            "windowPairs": 15661797,
+            "nodeStratified": 0.663,
+            "nodeDelta": -0.012,
+            "nodePairs": 30574266
+          }
+        }
+      }
+    },
+    "train": {
+      "needed": {
+        "label": "needed",
+        "n": 11729,
+        "positive": 6879,
+        "signals": {
+          "recencyGap": {
+            "raw": 0.817,
+            "windowStratified": 0.838,
+            "windowDelta": -0.021,
+            "windowPairs": 10652404,
+            "nodeStratified": 0.832,
+            "nodeDelta": -0.015,
+            "nodePairs": 20566127
+          },
+          "readCount": {
+            "raw": 0.421,
+            "windowStratified": 0.38,
+            "windowDelta": 0.041,
+            "windowPairs": 10652404,
+            "nodeStratified": 0.403,
+            "nodeDelta": 0.018,
+            "nodePairs": 20566127
+          },
+          "recencyAge": {
+            "raw": 0.606,
+            "windowStratified": 0.612,
+            "windowDelta": -0.006,
+            "windowPairs": 10652404,
+            "nodeStratified": 0.606,
+            "nodeDelta": 0,
+            "nodePairs": 20566127
+          },
+          "prePlanReferenced": {
+            "raw": 0.667,
+            "windowStratified": 0.683,
+            "windowDelta": -0.016,
+            "windowPairs": 10652404,
+            "nodeStratified": 0.683,
+            "nodeDelta": -0.016,
+            "nodePairs": 20566127
+          }
+        }
+      },
+      "reuse": {
+        "label": "reuse",
+        "n": 11729,
+        "positive": 6074,
+        "signals": {
+          "recencyGap": {
+            "raw": 0.782,
+            "windowStratified": 0.812,
+            "windowDelta": -0.03,
+            "windowPairs": 11038290,
+            "nodeStratified": 0.804,
+            "nodeDelta": -0.022,
+            "nodePairs": 21458670
+          },
+          "readCount": {
+            "raw": 0.436,
+            "windowStratified": 0.392,
+            "windowDelta": 0.044,
+            "windowPairs": 11038290,
+            "nodeStratified": 0.421,
+            "nodeDelta": 0.015,
+            "nodePairs": 21458670
+          },
+          "recencyAge": {
+            "raw": 0.592,
+            "windowStratified": 0.607,
+            "windowDelta": -0.015,
+            "windowPairs": 11038290,
+            "nodeStratified": 0.597,
+            "nodeDelta": -0.005,
+            "nodePairs": 21458670
+          },
+          "prePlanReferenced": {
+            "raw": 0.645,
+            "windowStratified": 0.66,
+            "windowDelta": -0.015,
+            "windowPairs": 11038290,
+            "nodeStratified": 0.66,
+            "nodeDelta": -0.015,
+            "nodePairs": 21458670
+          }
+        }
+      }
+    },
+    "holdout": {
+      "needed": {
+        "label": "needed",
+        "n": 2065,
+        "positive": 878,
+        "signals": {
+          "recencyGap": {
+            "raw": 0.827,
+            "windowStratified": 0.821,
+            "windowDelta": 0.006,
+            "windowPairs": 388107,
+            "nodeStratified": 0.821,
+            "nodeDelta": 0.006,
+            "nodePairs": 756907
+          },
+          "readCount": {
+            "raw": 0.489,
+            "windowStratified": 0.485,
+            "windowDelta": 0.004,
+            "windowPairs": 388107,
+            "nodeStratified": 0.472,
+            "nodeDelta": 0.017,
+            "nodePairs": 756907
+          },
+          "recencyAge": {
+            "raw": 0.607,
+            "windowStratified": 0.592,
+            "windowDelta": 0.015,
+            "windowPairs": 388107,
+            "nodeStratified": 0.585,
+            "nodeDelta": 0.022,
+            "nodePairs": 756907
+          },
+          "prePlanReferenced": {
+            "raw": 0.691,
+            "windowStratified": 0.693,
+            "windowDelta": -0.002,
+            "windowPairs": 388107,
+            "nodeStratified": 0.694,
+            "nodeDelta": -0.003,
+            "nodePairs": 756907
+          }
+        }
+      },
+      "reuse": {
+        "label": "reuse",
+        "n": 2065,
+        "positive": 713,
+        "signals": {
+          "recencyGap": {
+            "raw": 0.802,
+            "windowStratified": 0.793,
+            "windowDelta": 0.009,
+            "windowPairs": 356845,
+            "nodeStratified": 0.793,
+            "nodeDelta": 0.009,
+            "nodePairs": 706163
+          },
+          "readCount": {
+            "raw": 0.487,
+            "windowStratified": 0.483,
+            "windowDelta": 0.004,
+            "windowPairs": 356845,
+            "nodeStratified": 0.468,
+            "nodeDelta": 0.019,
+            "nodePairs": 706163
+          },
+          "recencyAge": {
+            "raw": 0.604,
+            "windowStratified": 0.587,
+            "windowDelta": 0.017,
+            "windowPairs": 356845,
+            "nodeStratified": 0.58,
+            "nodeDelta": 0.024,
+            "nodePairs": 706163
+          },
+          "prePlanReferenced": {
+            "raw": 0.667,
+            "windowStratified": 0.668,
+            "windowDelta": -0.001,
+            "windowPairs": 356845,
+            "nodeStratified": 0.669,
+            "nodeDelta": -0.002,
+            "nodePairs": 706163
+          }
+        }
+      }
+    }
+  },
+  "strata": {
+    "overall": {
+      "needed": {
+        "window": [
+          {
+            "bin": 0,
+            "n": 237,
+            "pos": 10,
+            "neg": 227,
+            "pairs": 2270,
+            "auc": 0.681,
+            "label": "W0 [0,10)"
+          },
+          {
+            "bin": 1,
+            "n": 675,
+            "pos": 292,
+            "neg": 383,
+            "pairs": 111836,
+            "auc": 0.87,
+            "label": "W1 [10,25)"
+          },
+          {
+            "bin": 2,
+            "n": 2000,
+            "pos": 1025,
+            "neg": 975,
+            "pairs": 999375,
+            "auc": 0.85,
+            "label": "W2 [25,60)"
+          },
+          {
+            "bin": 3,
+            "n": 5351,
+            "pos": 2973,
+            "neg": 2378,
+            "pairs": 7069794,
+            "auc": 0.841,
+            "label": "W3 [60,150)"
+          },
+          {
+            "bin": 4,
+            "n": 5531,
+            "pos": 3457,
+            "neg": 2074,
+            "pairs": 7169818,
+            "auc": 0.833,
+            "label": "W4 [150,inf)"
+          }
+        ],
+        "node": [
+          {
+            "bin": 1,
+            "n": 675,
+            "pos": 292,
+            "neg": 383,
+            "pairs": 111836,
+            "auc": 0.87,
+            "label": "N1 [10,25)"
+          },
+          {
+            "bin": 2,
+            "n": 2000,
+            "pos": 1025,
+            "neg": 975,
+            "pairs": 999375,
+            "auc": 0.85,
+            "label": "N2 [25,60)"
+          },
+          {
+            "bin": 3,
+            "n": 10882,
+            "pos": 6430,
+            "neg": 4452,
+            "pairs": 28626360,
+            "auc": 0.832,
+            "label": "N3 [60,inf)"
+          }
+        ]
+      },
+      "reuse": {
+        "window": [
+          {
+            "bin": 0,
+            "n": 237,
+            "pos": 4,
+            "neg": 233,
+            "pairs": 932,
+            "auc": 0.416,
+            "label": "W0 [0,10)"
+          },
+          {
+            "bin": 1,
+            "n": 675,
+            "pos": 269,
+            "neg": 406,
+            "pairs": 109214,
+            "auc": 0.854,
+            "label": "W1 [10,25)"
+          },
+          {
+            "bin": 2,
+            "n": 2000,
+            "pos": 775,
+            "neg": 1225,
+            "pairs": 949375,
+            "auc": 0.763,
+            "label": "W2 [25,60)"
+          },
+          {
+            "bin": 3,
+            "n": 5351,
+            "pos": 2542,
+            "neg": 2809,
+            "pairs": 7140478,
+            "auc": 0.804,
+            "label": "W3 [60,150)"
+          },
+          {
+            "bin": 4,
+            "n": 5531,
+            "pos": 3197,
+            "neg": 2334,
+            "pairs": 7461798,
+            "auc": 0.825,
+            "label": "W4 [150,inf)"
+          }
+        ],
+        "node": [
+          {
+            "bin": 1,
+            "n": 675,
+            "pos": 269,
+            "neg": 406,
+            "pairs": 109214,
+            "auc": 0.854,
+            "label": "N1 [10,25)"
+          },
+          {
+            "bin": 2,
+            "n": 2000,
+            "pos": 775,
+            "neg": 1225,
+            "pairs": 949375,
+            "auc": 0.763,
+            "label": "N2 [25,60)"
+          },
+          {
+            "bin": 3,
+            "n": 10882,
+            "pos": 5739,
+            "neg": 5143,
+            "pairs": 29515677,
+            "auc": 0.806,
+            "label": "N3 [60,inf)"
+          }
+        ]
+      }
+    },
+    "train": {
+      "needed": {
+        "window": [
+          {
+            "bin": 0,
+            "n": 237,
+            "pos": 10,
+            "neg": 227,
+            "pairs": 2270,
+            "auc": 0.681,
+            "label": "W0 [0,10)"
+          },
+          {
+            "bin": 1,
+            "n": 675,
+            "pos": 292,
+            "neg": 383,
+            "pairs": 111836,
+            "auc": 0.87,
+            "label": "W1 [10,25)"
+          },
+          {
+            "bin": 2,
+            "n": 1657,
+            "pos": 900,
+            "neg": 757,
+            "pairs": 681300,
+            "auc": 0.838,
+            "label": "W2 [25,60)"
+          },
+          {
+            "bin": 3,
+            "n": 4429,
+            "pos": 2620,
+            "neg": 1809,
+            "pairs": 4739580,
+            "auc": 0.831,
+            "label": "W3 [60,150)"
+          },
+          {
+            "bin": 4,
+            "n": 4731,
+            "pos": 3057,
+            "neg": 1674,
+            "pairs": 5117418,
+            "auc": 0.845,
+            "label": "W4 [150,inf)"
+          }
+        ],
+        "node": [
+          {
+            "bin": 1,
+            "n": 675,
+            "pos": 292,
+            "neg": 383,
+            "pairs": 111836,
+            "auc": 0.87,
+            "label": "N1 [10,25)"
+          },
+          {
+            "bin": 2,
+            "n": 1657,
+            "pos": 900,
+            "neg": 757,
+            "pairs": 681300,
+            "auc": 0.838,
+            "label": "N2 [25,60)"
+          },
+          {
+            "bin": 3,
+            "n": 9160,
+            "pos": 5677,
+            "neg": 3483,
+            "pairs": 19772991,
+            "auc": 0.832,
+            "label": "N3 [60,inf)"
+          }
+        ]
+      },
+      "reuse": {
+        "window": [
+          {
+            "bin": 0,
+            "n": 237,
+            "pos": 4,
+            "neg": 233,
+            "pairs": 932,
+            "auc": 0.416,
+            "label": "W0 [0,10)"
+          },
+          {
+            "bin": 1,
+            "n": 675,
+            "pos": 269,
+            "neg": 406,
+            "pairs": 109214,
+            "auc": 0.854,
+            "label": "W1 [10,25)"
+          },
+          {
+            "bin": 2,
+            "n": 1657,
+            "pos": 681,
+            "neg": 976,
+            "pairs": 664656,
+            "auc": 0.733,
+            "label": "W2 [25,60)"
+          },
+          {
+            "bin": 3,
+            "n": 4429,
+            "pos": 2272,
+            "neg": 2157,
+            "pairs": 4900704,
+            "auc": 0.79,
+            "label": "W3 [60,150)"
+          },
+          {
+            "bin": 4,
+            "n": 4731,
+            "pos": 2848,
+            "neg": 1883,
+            "pairs": 5362784,
+            "auc": 0.842,
+            "label": "W4 [150,inf)"
+          }
+        ],
+        "node": [
+          {
+            "bin": 1,
+            "n": 675,
+            "pos": 269,
+            "neg": 406,
+            "pairs": 109214,
+            "auc": 0.854,
+            "label": "N1 [10,25)"
+          },
+          {
+            "bin": 2,
+            "n": 1657,
+            "pos": 681,
+            "neg": 976,
+            "pairs": 664656,
+            "auc": 0.733,
+            "label": "N2 [25,60)"
+          },
+          {
+            "bin": 3,
+            "n": 9160,
+            "pos": 5120,
+            "neg": 4040,
+            "pairs": 20684800,
+            "auc": 0.806,
+            "label": "N3 [60,inf)"
+          }
+        ]
+      }
+    },
+    "holdout": {
+      "needed": {
+        "window": [
+          {
+            "bin": 2,
+            "n": 343,
+            "pos": 125,
+            "neg": 218,
+            "pairs": 27250,
+            "auc": 0.868,
+            "label": "W2 [25,60)"
+          },
+          {
+            "bin": 3,
+            "n": 922,
+            "pos": 353,
+            "neg": 569,
+            "pairs": 200857,
+            "auc": 0.845,
+            "label": "W3 [60,150)"
+          },
+          {
+            "bin": 4,
+            "n": 800,
+            "pos": 400,
+            "neg": 400,
+            "pairs": 160000,
+            "auc": 0.783,
+            "label": "W4 [150,inf)"
+          }
+        ],
+        "node": [
+          {
+            "bin": 2,
+            "n": 343,
+            "pos": 125,
+            "neg": 218,
+            "pairs": 27250,
+            "auc": 0.868,
+            "label": "N2 [25,60)"
+          },
+          {
+            "bin": 3,
+            "n": 1722,
+            "pos": 753,
+            "neg": 969,
+            "pairs": 729657,
+            "auc": 0.819,
+            "label": "N3 [60,inf)"
+          }
+        ]
+      },
+      "reuse": {
+        "window": [
+          {
+            "bin": 2,
+            "n": 343,
+            "pos": 94,
+            "neg": 249,
+            "pairs": 23406,
+            "auc": 0.858,
+            "label": "W2 [25,60)"
+          },
+          {
+            "bin": 3,
+            "n": 922,
+            "pos": 270,
+            "neg": 652,
+            "pairs": 176040,
+            "auc": 0.828,
+            "label": "W3 [60,150)"
+          },
+          {
+            "bin": 4,
+            "n": 800,
+            "pos": 349,
+            "neg": 451,
+            "pairs": 157399,
+            "auc": 0.745,
+            "label": "W4 [150,inf)"
+          }
+        ],
+        "node": [
+          {
+            "bin": 2,
+            "n": 343,
+            "pos": 94,
+            "neg": 249,
+            "pairs": 23406,
+            "auc": 0.858,
+            "label": "N2 [25,60)"
+          },
+          {
+            "bin": 3,
+            "n": 1722,
+            "pos": 619,
+            "neg": 1103,
+            "pairs": 682757,
+            "auc": 0.79,
+            "label": "N3 [60,inf)"
+          }
+        ]
+      }
+    }
+  },
+  "verdicts": {
+    "R1_sessionHoldout": true,
+    "R2_exposureStratified": true,
+    "R3_readCountReverseRobust": true,
+    "R4_labelConsistency": true,
+    "robust": true,
+    "note": "仅作诊断稳健性判读：P0 STOP（C1a/C1b/C3 FAIL）保持冻结，任何信号均不接入门控、不微调阈值。"
+  },
+  "honestBoundaries": [
+    "Session-level holdout prevents same-session event leakage but is not an independent user cohort; holdout size is reported verbatim.",
+    "Stratification controls observable tool-call exposure only; task semantics and model policy remain uncontrolled confounders.",
+    "needed/reuse are resource-key string matches, not semantic reuse; high AUC does not imply deployability (P0 STOP on C1a/C1b/C3 remains frozen).",
+    "S-node shares the same callsAfter=horizonCalls value as S-window for every shadowed node; it only tests alternative bin boundaries.",
+    "No model calls, zero DSH tokens, no gate integration, no threshold retuning; span-level reference is never used."
+  ]
+}
