@@ -47,6 +47,13 @@
       "workflow": ".github/workflows/ci.yml",
       "job": "test",
       "runsOn": "windows-latest",
+      "remoteSuccessRun": {
+        "id": 53101804763,
+        "headSha": "f60503438dbde2a97a04e5c821d7749088847de0",
+        "conclusion": "success",
+        "timingStepConclusion": "success",
+        "url": "https://github.com/buxiangzhishang/dsh-direction-layer/actions/runs/53101804763"
+      },
       "includesTimingTests": true,
       "note": "两项 timing 测试已加入 CI test job；除 engine-smoke 外的 434 项断言均为普通 Node 可复现"
     }
@@ -116,7 +123,7 @@
     "G1 完成：C-A/C-B 固化为 3-run golden 回归（14 项），运行时与离线共用 lib/forget-timing.js，审计写入 readCount / lastReferencedSeq / timing（只观测不门控）",
     "H1 四臂 88 run 全部完成：prune 降 token 约 40%–45%，forget 单开 +33%，PF≈P，200k 默认阈值 forget 仅 1/4 任务触发",
     "Phase-2 共享摊销门控仅有设计草案，代码未接入 forget 路径（prune 已接入）",
-    "CI 已含全部测试步骤，但 GitHub Actions 尚未在推送后产出一次远端绿灯记录（本机无 gh；本地 clean checkout 验证全部通过）"
+    "GitHub Actions 已在 f605034 上跑通 CI test job（run 53101804763，conclusion success；Forget timing signals 步骤 success），engine-smoke job 因未配置 self-hosted runner 被跳过"
   ],
   "futureExpectations": {
     "direction": "JIT-Forget 时机判据优先，摊销门退居兜底与计量；先验证预测力，再接入门控，再做剂量梯",
