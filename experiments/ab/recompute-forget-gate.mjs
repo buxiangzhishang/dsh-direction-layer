@@ -9,16 +9,10 @@
  *                        nodeChars over the plan-time surface from the
  *                        tombstone start node to the surface tail.
  *
- * nodeChars mirrors lib/context.js#nodeChars exactly:
- *   deriveEventMessage(event) -> JSON.stringify(message).length, with
- *   fallback JSON.stringify(event.data).length. (user/message -> data,
- *   system/developer/assistant -> data.message (null when content empty),
- *   tool/result -> data.message.)
- *
- * Surface replay mirrors dsh-session foldSurface: an event with
- * surfaceOp 'append' joins the tail; surfaceOp {op:'replace',startSeq,endSeq}
- * removes the nodes whose seq lies in [startSeq,endSeq] and inserts the new
- * node at the first removed position; events without surfaceOp are log-only.
+ * The replay core lives in experiments/ab/lib/forget-gate-replay.mjs so the
+ * same code runs the full sweep, the golden-fixture snapshot, and the
+ * regression test (test/forget-gate-calibration.test.mjs). See that module
+ * for the exact nodeChars / surface-fold / calibration definitions.
  *
  * Two calibrations are reported so the reconstruction is not taken on faith:
  *   C-A  sum(nodeChars) over the audit's shadowed seqs == shadowedChars
@@ -30,9 +24,10 @@
  *   node experiments/ab/recompute-forget-gate.mjs [--json=out.json]
  *        [--md=out.md] [--quiet]
  */
-import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadRunDir, analyzeRecords } from './lib/forget-gate-replay.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const RESULTS = join(HERE, 'results');
@@ -44,115 +39,7 @@ const args = Object.fromEntries(process.argv.slice(2).map((a) => {
 }));
 
 // ---------------------------------------------------------------------------
-// audit + event loading
-// ---------------------------------------------------------------------------
-function loadEvents(runDir) {
-  const p = join(runDir, 'events.jsonl');
-  const events = [];
-  const raw = readFileSync(p, 'utf8').split('\n');
-  for (const line of raw) {
-    const t = line.trim();
-    if (!t) continue;
-    let rec;
-    try { rec = JSON.parse(t); } catch { continue; }
-    const e = rec.event ?? rec;
-    if (e && typeof e.seq === 'number') events.push(e);
-  }
-  events.sort((a, b) => a.seq - b.seq);
-  return events;
-}
-
-function loadAudit(runDir) {
-  const dir = join(runDir, 'direction', 'sessions');
-  if (!existsSync(dir)) return [];
-  const out = [];
-  for (const f of readdirSync(dir)) {
-    if (!f.endsWith('.jsonl')) continue;
-    for (const line of readFileSync(join(dir, f), 'utf8').split('\n')) {
-      const t = line.trim();
-      if (!t) continue;
-      let rec;
-      try { rec = JSON.parse(t); } catch { continue; }
-      if (rec && typeof rec.type === 'string') out.push(rec);
-    }
-  }
-  return out;
-}
-
-// ---------------------------------------------------------------------------
-// deriveEventMessage + nodeChars (mirror of dsh-session / lib/context.js)
-// ---------------------------------------------------------------------------
-function deriveEventMessage(event) {
-  if (!event) return null;
-  switch (event.type) {
-    case 'user/message': return event.data ?? null;
-    case 'system/message':
-    case 'developer/message':
-    case 'assistant/message': {
-      const m = event.data?.message;
-      if (!m || !Array.isArray(m.content) || m.content.length === 0) return null;
-      return m;
-    }
-    case 'tool/result': return event.data?.message ?? null;
-    default: return null;
-  }
-}
-
-function nodeCharsOf(event) {
-  const message = deriveEventMessage(event);
-  try {
-    return message ? JSON.stringify(message).length : JSON.stringify(event.data ?? {}).length;
-  } catch {
-    return 0;
-  }
-}
-
-// lib/prune.js#resultPayload text sizing (used only for calibration C-B)
-function resultPayload(event) {
-  if (!event || event.type !== 'tool/result') return null;
-  const d = event.data ?? {};
-  const message = d.message ?? d;
-  const rawContent = message?.content ?? d.content ?? d.output ?? d.text ?? '';
-  let text;
-  if (typeof rawContent === 'string') text = rawContent;
-  else if (Array.isArray(rawContent)) text = rawContent.map((b) => (b?.type === 'text' ? String(b.text ?? '') : '')).join('\n');
-  else text = JSON.stringify(rawContent ?? '');
-  return text;
-}
-
-// ---------------------------------------------------------------------------
-// surface replay
-// ---------------------------------------------------------------------------
-function replaySurface(events) {
-  // snapshots[seq] = surface node list just BEFORE event seq is applied
-  // store lazily: we only need it for a handful of seqs, so build a full map
-  // of seq -> surface copy references. Copy cost is fine for ~500 events.
-  const snapshots = new Map();
-  let surface = [];
-  for (const e of events) {
-    snapshots.set(e.seq, surface.slice());
-    const op = e.surfaceOp;
-    if (op === 'append') {
-      surface.push(e.seq);
-    } else if (op && typeof op === 'object' && op.op === 'replace') {
-      const inRange = (s) => s >= op.startSeq && s <= op.endSeq;
-      const first = surface.findIndex(inRange);
-      if (first < 0) {
-        // replacement target already gone: no-op on node identity
-        continue;
-      }
-      const kept = surface.filter((s) => !inRange(s));
-      const before = surface.slice(0, first).filter((s) => !inRange(s)).length;
-      kept.splice(before, 0, e.seq);
-      surface = kept;
-    }
-  }
-  snapshots.set(Number.POSITIVE_INFINITY, surface);
-  return snapshots;
-}
-
-// ---------------------------------------------------------------------------
-// per-run recomputation
+// run discovery + per-run analysis
 // ---------------------------------------------------------------------------
 function collectRunIds() {
   const ids = [];
@@ -168,159 +55,29 @@ function collectRunIds() {
 
 function analyzeRun(runId) {
   const runDir = join(RAW, runId);
-  const res = {
-    runId,
-    arm: runId.match(/-(B|P|F|PF)-\d+$/)?.[1] ?? '?',
-    task: runId.match(/-(T-\d{3})-/)?.[1] ?? '?',
-    forget: [],
-    prune: [],
-    calibrations: { cA_ok: 0, cA_bad: 0, cB_ok: 0, cB_bad: 0, cC_ok: 0, cC_bad: 0 },
-    errors: [],
-  };
-  if (!existsSync(join(runDir, 'events.jsonl'))) { res.errors.push('no events.jsonl'); return res; }
-  let events, audit;
-  try { events = loadEvents(runDir); audit = loadAudit(runDir); }
-  catch (err) { res.errors.push(String(err?.message ?? err)); return res; }
-
-  const bySeq = new Map(events.map((e) => [e.seq, e]));
-  const snapshots = replaySurface(events);
-  const charsCache = new Map();
-  const charsOf = (seq) => {
-    if (!charsCache.has(seq)) charsCache.set(seq, nodeCharsOf(bySeq.get(seq)));
-    return charsCache.get(seq);
-  };
-
-  // ---- prune calibration (C-B) ------------------------------------------
-  const pruneEvents = events.filter((e) => e.type === 'compaction/prune');
-  const pruneBatches = new Map(); // at -> array of prune events
-  for (const e of pruneEvents) {
-    const key = String(e.data?.at ?? '');
-    if (!pruneBatches.has(key)) pruneBatches.set(key, []);
-    pruneBatches.get(key).push(e);
+  if (!existsSync(join(runDir, 'events.jsonl'))) {
+    return {
+      runId,
+      arm: runId.match(/-(B|P|F|PF)-\d+$/)?.[1] ?? '?',
+      task: runId.match(/-(T-\d{3})-/)?.[1] ?? '?',
+      forget: [], prune: [],
+      calibrations: { cA_ok: 0, cA_bad: 0, cB_ok: 0, cB_bad: 0, cC_ok: 0, cC_bad: 0 },
+      errors: ['no events.jsonl'],
+    };
   }
-  for (const rec of audit) {
-    if (rec.type !== 'context/prune') continue;
-    const detail = rec.detail ?? {};
-    const pruned = detail.pruned ?? [];
-    if (!pruned.length || detail.cacheRewriteTokens == null) continue;
-    const seqs = pruned.map((p) => p.seq).sort((a, b) => a - b);
-    const first = seqs[0];
-    // locate the prune event whose shadowed seq is `first`
-    const anchor = pruneEvents.find((e) => (e.data?.shadowedSeqs ?? [e.data?.shadowedRange?.start]).includes(first));
-    if (!anchor) continue;
-    const planSurface = snapshots.get(anchor.seq) ?? [];
-    const prunedSet = new Set(seqs);
-    const eligible = new Map(pruned.map((p) => [p.seq, p]));
-    let reSend = 0;
-    let started = false;
-    for (const seq of planSurface) {
-      if (seq === first) started = true;
-      if (!started) continue;
-      const ev = bySeq.get(seq);
-      const text = resultPayload(ev);
-      if (text !== null && prunedSet.has(seq)) continue;
-      reSend += text !== null ? text.length : JSON.stringify(ev?.data ?? {}).length;
-    }
-    // replacements: use recorded charsAfter (replacement text length)
-    for (const p of pruned) reSend += p.charsAfter ?? 0;
-    const tokens = Math.ceil(reSend / 4);
-    const ok = tokens === detail.cacheRewriteTokens;
-    res.calibrations[ok ? 'cB_ok' : 'cB_bad'] += 1;
-    res.prune.push({ auditSeq: rec.seq, at: detail.at ?? null, planSurfaceLen: planSurface.length, reSendChars: reSend, tokens, recorded: detail.cacheRewriteTokens, ok });
+  try {
+    const { events, audit } = loadRunDir(runDir);
+    return analyzeRecords({ runId, events, audit });
+  } catch (err) {
+    return {
+      runId,
+      arm: runId.match(/-(B|P|F|PF)-\d+$/)?.[1] ?? '?',
+      task: runId.match(/-(T-\d{3})-/)?.[1] ?? '?',
+      forget: [], prune: [],
+      calibrations: { cA_ok: 0, cA_bad: 0, cB_ok: 0, cB_bad: 0, cC_ok: 0, cC_bad: 0 },
+      errors: [String(err?.message ?? err)],
+    };
   }
-
-  // ---- forget recomputation ---------------------------------------------
-  const compactionStarts = new Map();
-  for (const e of events) {
-    if (e.type === 'compaction/start' && e.data?.compactionId) compactionStarts.set(e.data.compactionId, e.seq);
-  }
-  const forgetAudits = audit.filter((r) => r.type === 'context/forget');
-  for (const rec of forgetAudits) {
-    const detail = rec.detail ?? {};
-    const compactionId = detail.compactionId;
-    const startEventSeq = compactionId != null ? compactionStarts.get(compactionId) : undefined;
-    if (startEventSeq == null) { res.errors.push(`forget audit seq=${rec.seq}: no compaction/start for ${compactionId}`); continue; }
-    const planSurface = snapshots.get(startEventSeq) ?? [];
-    // audit detail lists only the count + boundary seqs; the shadowed seq list
-    // lives on the compaction/summary event of the same compactionId
-    const summaryEvent = events.find((e) => e.type === 'compaction/summary' && e.data?.compactionId === compactionId);
-    const shadowedSeqs = summaryEvent?.data?.shadowedSeqs ?? [];
-    const startSeq = detail.phase?.completed_start_seq ?? shadowedSeqs[0];
-    const endSeq = detail.phase?.completed_end_seq ?? shadowedSeqs[shadowedSeqs.length - 1];
-
-    const startIdx = planSurface.indexOf(startSeq);
-    const endIdx = planSurface.indexOf(endSeq);
-    if (startIdx < 0 || endIdx < 0) {
-      res.errors.push(`forget audit seq=${rec.seq}: start/end not on surface (${startSeq}/${endSeq})`);
-      continue;
-    }
-    const slice = planSurface.slice(startIdx, endIdx + 1);
-    const contiguous = shadowedSeqs.length === 0
-      || (slice.length === shadowedSeqs.length && slice.every((s, i) => s === shadowedSeqs[i]));
-    // rewrite: start node -> surface tail at plan time
-    let rewriteChars = 0;
-    for (let i = startIdx; i < planSurface.length; i += 1) rewriteChars += charsOf(planSurface[i]);
-    let cumBefore = 0;
-    for (let i = 0; i < startIdx; i += 1) cumBefore += charsOf(planSurface[i]);
-    const shadowedComputed = slice.reduce((a, s) => a + charsOf(s), 0);
-    const shadowedChars = detail.shadowedChars ?? shadowedComputed;
-
-    const cAok = shadowedComputed === shadowedChars;
-    res.calibrations[cAok ? 'cA_ok' : 'cA_bad'] += 1;
-
-    // tombstone replacement text = the checkpoint node that replaced the range
-    const checkpoint = events.find((e) => e.type === 'user/message' && e.surfaceOp && typeof e.surfaceOp === 'object'
-      && e.surfaceOp.startSeq === startSeq && e.surfaceOp.endSeq === endSeq);
-    let tombstoneChars = 0;
-    if (checkpoint && Array.isArray(checkpoint.data?.content)) {
-      tombstoneChars = checkpoint.data.content.reduce((a, b) => a + (b?.type === 'text' ? String(b.text ?? '').length : 0), 0);
-    }
-
-    const releaseChars = Math.max(0, shadowedChars - tombstoneChars);
-    const releaseTokens = Math.ceil(releaseChars / 4);
-    const rewriteTokens = Math.ceil(rewriteChars / 4);
-    const ratio = rewriteTokens > 0 ? releaseTokens / rewriteTokens : null;
-    const tailChars = rewriteChars - shadowedComputed;
-    const consistentRewriteChars = tombstoneChars + tailChars;
-    const consistentRewriteTokens = Math.ceil(consistentRewriteChars / 4);
-    const consistentRatio = consistentRewriteTokens > 0 ? releaseTokens / consistentRewriteTokens : null;
-
-    const cCok = detail.cache?.startTokenOffset != null
-      ? Math.round(cumBefore / 4) === detail.cache.startTokenOffset
-      : null;
-    if (cCok === true) res.calibrations.cC_ok += 1;
-    else if (cCok === false) res.calibrations.cC_bad += 1;
-
-    res.forget.push({
-      auditSeq: rec.seq,
-      at: detail.at ?? rec.at ?? null,
-      mode: detail.mode ?? null,
-      trigger: detail.trigger ?? null,
-      startSeq, endSeq,
-      shadowedNodes: slice.length,
-      shadowedChars, shadowedComputed,
-      tombstoneChars,
-      releaseChars, releaseTokens,
-      rewriteChars, rewriteTokens,
-      tailNodes: planSurface.length - (endIdx + 1),
-      surfaceNodesAtPlan: planSurface.length,
-      ratio,
-      pass: { f1: releaseTokens >= rewriteTokens, f15: releaseTokens >= 1.5 * rewriteTokens, f2: releaseTokens >= 2 * rewriteTokens },
-      contiguous, cAok, cCok,
-      cumBeforeTokens: Math.round(cumBefore / 4),
-      recordedStartTokenOffset: detail.cache?.startTokenOffset ?? null,
-      checkpointSeq: checkpoint?.seq ?? null,
-      compactionId,
-      // prune-consistent rewrite: what is actually re-sent after the tombstone
-      // (tombstone text + retained tail nodes after endIdx), mirroring
-      // lib/prune.js#reSendChars which skips shadowed originals.
-      tailChars,
-      consistentRewriteChars,
-      consistentRewriteTokens,
-      consistentRatio,
-    });
-  }
-  return res;
 }
 
 // ---------------------------------------------------------------------------
@@ -454,8 +211,6 @@ lines.push('');
 for (const [arm, v] of Object.entries(byArm)) {
   lines.push(`arm ${arm}: forgetEvents=${v.forgetEvents} runs=${v.runsWithForget} | A ratio med=${f2(v.ratioDraft.median)} pass@2=${v.draftPass_f2}/${v.forgetEvents} | B ratio med=${f2(v.ratioConsistent.median)} min=${f2(v.ratioConsistent.min)} pass@2=${v.consPass_f2}/${v.forgetEvents} pass@1.5=${v.consPass_f15}/${v.forgetEvents} pass@1=${v.consPass_f1}/${v.forgetEvents}`);
 }
-
-function outer(v) { return v == null ? '—' : String(Math.round(v)); }
 
 if (!args.quiet) {
   for (const l of lines) console.log(l);

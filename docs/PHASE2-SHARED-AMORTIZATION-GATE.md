@@ -182,8 +182,27 @@ amortization: { allow: true, releaseTokens, cacheRewriteTokens, ratio, factor, b
 
 1. **`rewriteChars` 必须改为 `tombstoneChars + Σ nodeChars(tail)`**，不得计入被遮蔽原节点（否则与 prune 的 `reSendChars` 双重计数、且任何 factor≥1 恒拒）。
 2. **factor 维持 2**。修正后门控在 forget 路径只拒 1/81（边界样本），**摊销门对 forget 近乎无约束**：它只拦 tail 与释放量同量级的极端情形。G1 的"时机判据"不能被摊销门替代，需要单独做（读/引用计数）。
-3. 接入按 §1/§3 方案走 auto 路径，bypass 白名单照旧；上线前把 C-A/C-B 的复算逻辑固化为回归夹具（取 2–3 个 run 的审计作为 golden）。
+3. 接入按 §1/§3 方案走 auto 路径，bypass 白名单照旧；C-A/C-B 复算已固化为回归夹具（见下）。
 4. 已知限制：C-C 的 12 例偏差（start 之前，5.6k–83.5k chars）不影响 release/rewrite，但请勿用 `cache.startTokenOffset` 做跨实现对账。
+
+### 8.1 回归夹具（2027-01-01 固化）
+
+- 回放核心抽至 `experiments/ab/lib/forget-gate-replay.mjs`（`nodeCharsOf` / `resultPayload` / `replaySurface` / `analyzeRecords`），`experiments/ab/recompute-forget-gate.mjs` 改为引用；重构后重跑 88 run 回算产物与已提交 `results/forget-gate-recompute-20270101.json` 除 `generatedAt` 外逐字节一致（74,879 B）。
+- 导出工具 `experiments/ab/snapshot-forget-gate-fixtures.mjs`：从 `results/raw/<runId>` 生成 `experiments/ab/fixtures/forget-gate-golden/`（约 3.6 MB，已提交）：
+  - `<runId>.events.jsonl.gz`：原始 `events.jsonl` 全文（gzip）；
+  - `<runId>.audit.jsonl.gz`：仅保留 `context/forget` + `context/prune` 记录（回放核心实际读取的两类审计）；
+  - `golden.json`：每个 run 的 `calibrations`、逐条 `forget`/`prune` 期望值、fixture sha256 与选择理由。
+- 选中 3 个 run（均 120k、grade 4/4）：
+
+  | run | 臂 | 覆盖点 | forget | prune |
+  |---|---|---|---|---|
+  | `h1-3arm-120k-t008-T-008-template-engine-F-01` | F | 纯 forget 路径（无 prune 审计） | 1（C-A 1/1） | 0 |
+  | `h1-3arm-120k-t011-T-011-cache-consistency-PF-01` | PF | 含 §8 唯一 factor=2 拒绝（seq 33，ratio 1.95） | 4（C-A 4/4） | 4（C-B 4/4） |
+  | `h1-3arm-120k-t009-T-009-token-bucket-PF-02` | PF | forget+prune 混合、ratio 临界带 2.14–2.33 | 4（C-A 4/4） | 6（C-B 6/6） |
+
+- 覆盖汇总：3 run / 9 条 forget（C-A **9/9**，`shadowedComputed === shadowedChars` 精确到 0 字节、span 连续）+ 10 条 prune（C-B **10/10**，`ceil(reSendChars/4) === recorded`）。锚点：T-011 seq 33（shadowed 124,648 / tombstone 1,392 / tail 61,800 chars、7 节点 / consistentRatio 1.95 / @2 拒绝）；T-008 无 prune 审计；9 条 forget 按初稿字面公式 @2 全拒（结果 1）。
+- 测试 `test/forget-gate-calibration.test.mjs`（12 项，纯 Node、不读 raw 归档）：fixture 摘要完整性 → 每 run 的 C-A / C-B / golden 逐条深比较 → 聚合 9/9 与 10/10 → §8 锚点。已加入 `.github/workflows/ci.yml` test job。变异校验：破坏 `nodeCharsOf` 的 `user/message` 分支 → 7 项红；破坏 prune 文本尺寸 → 5 项红；还原后 12/12。
+- 修改回放核心后重生成夹具：`node experiments/ab/snapshot-forget-gate-fixtures.mjs`（需本机存在 raw 归档；raw 目录仍 gitignored，测试不依赖它）。
 
 ## 9. 风险与回滚
 

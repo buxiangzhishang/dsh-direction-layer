@@ -155,3 +155,9 @@ B2 真实运行前请确认启动该命令的进程环境中存在 `DIRECTION_AP
 | `context-pilot-priority-emitter-B1-02` | direction + 统一引擎 | 原 `priority-emitter`，阈值 30000 | 28/28；`below_threshold` 未遗忘；owner=`DirectionCompactionEngine` |
 
 V0.6 专用两阶段任务的提示、夹具与评分器放在 `experiments/v06/phased/`，避免改变正式 8 任务集合与 `validate-tasks.mjs` 的计数；需要复跑时把它们临时复制到 `experiments/ab/tasks|fixtures|hidden` 并使用 `--mode=v06-...` 即可。真实运行的 `patch.yml` 与 `events.jsonl` 都在对应 raw 目录，可直接复核 compaction 事件、tombstone 审计与 brief 注入。
+
+## G1 离线回算与回归夹具（2027-01-01）
+
+- `recompute-forget-gate.mjs`：对 88 个有效 H1 run 的 `results/raw/<runId>/` 做离线回算（G1 标定，见 `docs/PHASE2-SHARED-AMORTIZATION-GATE.md` §8）；核心逻辑在 `lib/forget-gate-replay.mjs`（`nodeCharsOf` / `resultPayload` / `replaySurface` / `analyzeRecords`），脚本只做聚合与报告。
+- `snapshot-forget-gate-fixtures.mjs`：从 raw 归档导出 3 个 run 的回归夹具到 `fixtures/forget-gate-golden/`（`<runId>.events.jsonl.gz` 原始事件全文、`<runId>.audit.jsonl.gz` 仅 `context/forget` + `context/prune`、`golden.json` 期望值；约 3.6 MB，已提交）。raw 目录仍 gitignored，重生成需本机存在 raw 归档。
+- `test/forget-gate-calibration.test.mjs`：C-A（`Σ nodeChars(shadowedSeqs) === detail.shadowedChars`）与 C-B（`ceil(reSendChars/4) === detail.cacheRewriteTokens`）的 golden 回归，12 项，已加入 CI。

@@ -32,6 +32,8 @@ jobs:
         run: node test/amortization.test.mjs
       - name: Prune tests
         run: node test/prune.test.mjs
+      - name: Forget-gate C-A/C-B calibration regression (golden fixtures)
+        run: node test/forget-gate-calibration.test.mjs
       - name: Validate A/B task fixtures
         run: node experiments/ab/validate-tasks.mjs
       - name: H1/P1 scoping self-test

@@ -373,7 +373,7 @@ safe = min(base, contextWindow − reserved − headroomTokens)
 
 ## 十二、实验证据与诚实结论
 
-- **自动化测试**：`node test/run.mjs` → **389 checks passed**（22 个测试组；新增 12 项 artifact 生命周期/复活/旧状态迁移/GC + 1 项 below-threshold 采样）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 A/B tasks; multi-turn H1 task T-002 delegated)**；`node experiments/h1/selftest.mjs` → **8 checks passed**；`node experiments/h1/validate-tasks.mjs` → **ALL H1/P1 TASK DEFINITIONS VALID (3 definitions, 1 template)**；`node test/amortization.test.mjs` → **11 pass**（共享摊销门控）；`node test/prune.test.mjs` → **15 pass**（prune 执行/影子事件/审计字段/持久化拒绝/重叠观测）；两者均已加入 CI test job；Electron Node 下 `test/engine-smoke.mjs` → **11 checks passed**（含 `direction-noforget` 的 0.7 压力线主动摘要、overflow 摘要兜底、auto pre-step 门控回归）。
+- **自动化测试**：`node test/run.mjs` → **389 checks passed**（22 个测试组；新增 12 项 artifact 生命周期/复活/旧状态迁移/GC + 1 项 below-threshold 采样）；`node experiments/ab/validate-tasks.mjs` → **ALL TASKS VALID (8 A/B tasks; multi-turn H1 task T-002 delegated)**；`node experiments/h1/selftest.mjs` → **8 checks passed**；`node experiments/h1/validate-tasks.mjs` → **ALL H1/P1 TASK DEFINITIONS VALID (3 definitions, 1 template)**；`node test/amortization.test.mjs` → **11 pass**（共享摊销门控）；`node test/prune.test.mjs` → **15 pass**（prune 执行/影子事件/审计字段/持久化拒绝/重叠观测）；`node test/forget-gate-calibration.test.mjs` → **12 pass**（G1 回放标定 C-A 9/9、C-B 10/10 的 3-run golden 回归，fixtures 在 `experiments/ab/fixtures/forget-gate-golden/`）；三者均已加入 CI test job；Electron Node 下 `test/engine-smoke.mjs` → **11 checks passed**（含 `direction-noforget` 的 0.7 压力线主动摘要、overflow 摘要兜底、auto pre-step 门控回归）。
 - **H1 任务集起步（真实会话 sanity）**：`T-001-log-aggregator` 为功能正确性用例；`T-002-multispan-ledger` 为 3 条真实用户轮次 × 约 310k chars dump 的多段压力任务。**T-002 真实 DSH B1 会话 attempt 2**：`real_user_turns=3`、`modelUpdates=2`、`context/forget` 2 次（`forget-28` 100,147 tokens + `forget-49` 51,753 tokens，合计 151,900）、`grade 4/4`、耗时 150.2s、observer total tokens 4,902,046；`check-multispan` 显示 segments=3、total ceiling 311,043 tokens。attempt 1 因模型在第 1 轮提前 `direction_complete` 导致 `forget=0`，已修复多轮提示并保留为反例。详见 [T-002 NOTES](experiments/h1/tasks/T-002-multispan-ledger/NOTES.md)。这仍是 T-002 单臂 sanity，**不是 H1 三臂实验，H1 尚无结论**。
 - **配对 A/B（2026-12-29，8 个单文件 JS 任务 × 2 重复 × 3 组 = 48 runs）**：
   - A 基线 15/16，B1 仅方向层 16/16，B2 方向层+外部 15/16；成功率差异均无统计证据（McNemar p=1）；
@@ -420,6 +420,7 @@ test/
   run.mjs                     389 项断言
   amortization.test.mjs       11 项断言（共享摊销门控）
   prune.test.mjs              15 项断言（prune 执行/影子事件/审计/门控/重叠）
+  forget-gate-calibration.test.mjs  12 项断言（C-A/C-B 回放标定 golden 回归）
   engine-smoke.mjs            Electron Node 下 11 项引擎 smoke
 ```
 
@@ -429,6 +430,7 @@ test/
 node test/run.mjs
 node test/amortization.test.mjs             # 11 pass（共享摊销门控）
 node test/prune.test.mjs                    # 15 pass（prune 执行/审计/门控）
+node test/forget-gate-calibration.test.mjs  # 12 pass（C-A/C-B 回放标定 golden 回归；纯 fixture，无需 raw 归档）
 node experiments/ab/validate-tasks.mjs
 node experiments/h1/selftest.mjs            # H1 scoping 判定器 8 checks
 node experiments/h1/validate-tasks.mjs      # 当前 3 个 definitions（T-001/T-002 + T-000 模板）
@@ -438,7 +440,7 @@ $env:ELECTRON_RUN_AS_NODE = '1'
 & $env:DSH_NODE_EXECUTABLE test/engine-smoke.mjs   # 11 checks passed
 ```
 
-CI（`.github/workflows/ci.yml`）：普通 Node job 运行语法检查 + `test/run.mjs` + `test/amortization.test.mjs` + `test/prune.test.mjs` + A/B `validate-tasks.mjs` + H1 scoping `selftest.mjs` + H1/P1 任务契约校验；`engine-smoke` 作为可选 self-hosted job，仅在配置 `DSH_NODE_EXECUTABLE`/`DSH_INSTALL_DIR` 时运行。
+CI（`.github/workflows/ci.yml`）：普通 Node job 运行语法检查 + `test/run.mjs` + `test/amortization.test.mjs` + `test/prune.test.mjs` + `test/forget-gate-calibration.test.mjs` + A/B `validate-tasks.mjs` + H1 scoping `selftest.mjs` + H1/P1 任务契约校验；`engine-smoke` 作为可选 self-hosted job，仅在配置 `DSH_NODE_EXECUTABLE`/`DSH_INSTALL_DIR` 时运行。
 
 ### 开源
 
