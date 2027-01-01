@@ -212,7 +212,8 @@ function main() {
       const bal = policies.find((p) => p.name.startsWith('P_balanced'));
       const g48 = policies.find((p) => p.name === 'hot-only gap<=48');
       return [
-        `- 冷层规则在相同保留预算下并不显著优于单纯放宽 \`gap\` 阈值（\`${bal.name}\` 保留 ${bal.overall.kept} / 召回 ${bal.overall.recalled}，与 \`${g48.name}\` 的 ${g48.overall.kept} / ${g48.overall.recalled} 接近）；其价值在于**把「为什么冷节点仍被需要」拆成可解释、可分型的机制**：路径型靠「年轻 + 低 readCount」，命令型靠「短命令 + 代码/记忆文件」。`,
+        `- **干净口径下冷层规则被证伪**：键语义修复后重跑，冷层规则的增量价值仍不成立；C1/C2 单条提升完全由冷命令基线从 4.4% 降到 7.3%（以及伪冷被清除）解释，不是规则本身变好。\`${bal.name}\` 保留 ${bal.overall.kept} / 召回 ${bal.overall.recalled}（召回率 ${pct(bal.overall.recall)}、精确率 ${pct(bal.overall.precision)}），对比 \`${g48.name}\` 的 ${g48.overall.kept} / ${g48.overall.recalled}（召回率 ${pct(g48.overall.recall)}、精确率 ${pct(g48.overall.precision)}），在召回与精确率两项均不占优。`,
+        '- `readCount` 的 AUC 低于 0.5（反向预测），它不是单调冷度指标，而是历史被引用次数指标；因此 P1/P2/C2 只在 `age × readCount` 交互中低权重使用 `readCount<=2`，不得把 `readCount` 单独当主特征或冷度排序。',
         '- 命令型键语义已在 `lib/forget-timing.js` 修正为「命令 + 命令内文件路径」，本表是修正后的重跑结果；剩余冷命令漏检不再是单个命令文本键造成的口径伪冷，而是命令中确实未出现被复用文件路径。',
       ];
     })(),

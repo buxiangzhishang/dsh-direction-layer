@@ -1,7 +1,7 @@
 {
   "schema": "forget-gate-golden/v1",
   "generatedBy": "node experiments/ab/snapshot-forget-gate-fixtures.mjs",
-  "generatedAt": "2027-01-01T08:29:24.434Z",
+  "generatedAt": "2027-01-01T08:39:43.287Z",
   "source": "experiments/ab/results/raw/<runId> (gitignored 2027-01-01 H1 sweep archive)",
   "calibrations": {
     "cA": "sum(nodeChars over shadowedSeqs) === detail.shadowedChars (exact, 0-byte tolerance)",

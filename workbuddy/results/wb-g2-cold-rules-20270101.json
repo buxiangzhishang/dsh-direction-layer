@@ -1,13 +1,13 @@
 {
   "schema": "dsh-direction-layer/workbuddy-g2-cold-rules@1",
-  "generatedAt": "2027-01-01T08:32:50.647Z",
+  "generatedAt": "2027-01-01T08:47:28.081Z",
   "scope": {
     "rootLabel": "~/.workbuddy/projects",
     "transcriptsScanned": 110,
     "transcriptsWithCompaction": 19,
-    "keyedShadowedNodes": 12619,
-    "coldNodes": 2844,
-    "coldNeeded": 343,
+    "keyedShadowedNodes": 12719,
+    "coldNodes": 2650,
+    "coldNeeded": 348,
     "baseline": "gap<=T hot gate + cold-tier predicates; signals from lib/forget-timing.js",
     "caveat": "Shadow/offline design only, NOT wired into any runtime gate. Credential-like substrings in keys are redacted. Path and command rules are complementary, not a second definition of readCount/lastReferencedSeq/gap. Resource-key labels are string-level lower bounds on semantic re-use."
   },
@@ -31,11 +31,11 @@
   },
   "featureContrast": {
     "path": {
-      "cold": 492,
-      "needed": 171,
-      "baseRate": 0.348,
+      "cold": 475,
+      "needed": 174,
+      "baseRate": 0.366,
       "age": {
-        "needed": 100,
+        "needed": 99.5,
         "notNeeded": 254
       },
       "readCount": {
@@ -44,31 +44,31 @@
       },
       "keyChars": {
         "needed": 70,
-        "notNeeded": 71
+        "notNeeded": 72
       },
-      "codeLift": 1.06,
-      "memoryLift": 2.26,
-      "codeOrMemoryLift": 1.06
+      "codeLift": 1,
+      "memoryLift": 2.15,
+      "codeOrMemoryLift": 1
     },
     "command": {
-      "cold": 2352,
-      "needed": 172,
-      "baseRate": 0.073,
+      "cold": 2175,
+      "needed": 174,
+      "baseRate": 0.08,
       "age": {
         "needed": 77,
-        "notNeeded": 273
+        "notNeeded": 276
       },
       "readCount": {
         "needed": 2,
         "notNeeded": 8
       },
       "keyChars": {
-        "needed": 240.5,
-        "notNeeded": 295.5
+        "needed": 228.5,
+        "notNeeded": 289
       },
-      "codeLift": 1.99,
-      "memoryLift": 1.49,
-      "codeOrMemoryLift": 1.93
+      "codeLift": 2.14,
+      "memoryLift": 1.47,
+      "codeOrMemoryLift": 2.08
     }
   },
   "ruleStats": [
@@ -76,45 +76,45 @@
       "rule": "P1",
       "keyKind": "path",
       "description": "cold path, age<=50 & readCount<=2 (recently created, not yet cited)",
-      "coldPopulation": 492,
-      "kept": 76,
-      "recalled": 58,
-      "recallOfColdNeeded": 0.339,
-      "precision": 0.763,
-      "lift": 2.2
+      "coldPopulation": 475,
+      "kept": 77,
+      "recalled": 60,
+      "recallOfColdNeeded": 0.345,
+      "precision": 0.779,
+      "lift": 2.13
     },
     {
       "rule": "P2",
       "keyKind": "path",
       "description": "cold path, age<=200 & readCount<=2",
-      "coldPopulation": 492,
+      "coldPopulation": 475,
       "kept": 151,
-      "recalled": 98,
-      "recallOfColdNeeded": 0.573,
-      "precision": 0.649,
-      "lift": 1.87
+      "recalled": 101,
+      "recallOfColdNeeded": 0.58,
+      "precision": 0.669,
+      "lift": 1.83
     },
     {
       "rule": "C1",
       "keyKind": "command",
       "description": "cold command, keyChars<=150 & age<=200 & mentions code/memory file",
-      "coldPopulation": 2352,
-      "kept": 95,
+      "coldPopulation": 2175,
+      "kept": 90,
       "recalled": 25,
-      "recallOfColdNeeded": 0.145,
-      "precision": 0.263,
-      "lift": 3.6
+      "recallOfColdNeeded": 0.144,
+      "precision": 0.278,
+      "lift": 3.47
     },
     {
       "rule": "C2",
       "keyKind": "command",
       "description": "cold command, age<=100 & readCount<=2",
-      "coldPopulation": 2352,
-      "kept": 322,
+      "coldPopulation": 2175,
+      "kept": 297,
       "recalled": 81,
-      "recallOfColdNeeded": 0.471,
-      "precision": 0.252,
-      "lift": 3.44
+      "recallOfColdNeeded": 0.466,
+      "precision": 0.273,
+      "lift": 3.41
     }
   ],
   "policies": [
@@ -123,54 +123,54 @@
       "hotGap": 8,
       "coldRules": [],
       "overall": {
-        "nodes": 12619,
-        "kept": 3388,
-        "keptShare": 0.268,
-        "recalled": 2814,
-        "needed": 6778,
-        "recall": 0.415,
-        "precision": 0.831,
-        "lift": 1.55
+        "nodes": 12719,
+        "kept": 3547,
+        "keptShare": 0.279,
+        "recalled": 2966,
+        "needed": 7030,
+        "recall": 0.422,
+        "precision": 0.836,
+        "lift": 1.51
       },
       "coldTier": {
-        "nodes": 2844,
+        "nodes": 2650,
         "kept": 0,
         "keptShare": 0,
         "recalled": 0,
-        "needed": 343,
+        "needed": 348,
         "recall": 0,
         "precision": 0,
         "lift": null
       },
       "hotTier": {
-        "nodes": 9775,
-        "kept": 3388,
-        "keptShare": 0.347,
-        "recalled": 2814,
-        "needed": 6435,
-        "recall": 0.437,
-        "precision": 0.831,
+        "nodes": 10069,
+        "kept": 3547,
+        "keptShare": 0.352,
+        "recalled": 2966,
+        "needed": 6682,
+        "recall": 0.444,
+        "precision": 0.836,
         "lift": 1.26
       },
       "path": {
-        "nodes": 5648,
-        "kept": 1851,
-        "keptShare": 0.328,
-        "recalled": 1471,
-        "needed": 3514,
-        "recall": 0.419,
-        "precision": 0.795,
-        "lift": 1.28
+        "nodes": 5714,
+        "kept": 1907,
+        "keptShare": 0.334,
+        "recalled": 1526,
+        "needed": 3599,
+        "recall": 0.424,
+        "precision": 0.8,
+        "lift": 1.27
       },
       "command": {
-        "nodes": 6971,
-        "kept": 1537,
-        "keptShare": 0.22,
-        "recalled": 1343,
-        "needed": 3264,
-        "recall": 0.411,
-        "precision": 0.874,
-        "lift": 1.87
+        "nodes": 7005,
+        "kept": 1640,
+        "keptShare": 0.234,
+        "recalled": 1440,
+        "needed": 3431,
+        "recall": 0.42,
+        "precision": 0.878,
+        "lift": 1.79
       }
     },
     {
@@ -178,54 +178,54 @@
       "hotGap": 32,
       "coldRules": [],
       "overall": {
-        "nodes": 12619,
-        "kept": 5491,
-        "keptShare": 0.435,
-        "recalled": 4485,
-        "needed": 6778,
-        "recall": 0.662,
-        "precision": 0.817,
-        "lift": 1.52
+        "nodes": 12719,
+        "kept": 5708,
+        "keptShare": 0.449,
+        "recalled": 4678,
+        "needed": 7030,
+        "recall": 0.665,
+        "precision": 0.82,
+        "lift": 1.48
       },
       "coldTier": {
-        "nodes": 2844,
+        "nodes": 2650,
         "kept": 0,
         "keptShare": 0,
         "recalled": 0,
-        "needed": 343,
+        "needed": 348,
         "recall": 0,
         "precision": 0,
         "lift": null
       },
       "hotTier": {
-        "nodes": 9775,
-        "kept": 5491,
-        "keptShare": 0.562,
-        "recalled": 4485,
-        "needed": 6435,
-        "recall": 0.697,
-        "precision": 0.817,
-        "lift": 1.24
+        "nodes": 10069,
+        "kept": 5708,
+        "keptShare": 0.567,
+        "recalled": 4678,
+        "needed": 6682,
+        "recall": 0.7,
+        "precision": 0.82,
+        "lift": 1.23
       },
       "path": {
-        "nodes": 5648,
-        "kept": 2937,
-        "keptShare": 0.52,
-        "recalled": 2349,
-        "needed": 3514,
-        "recall": 0.668,
-        "precision": 0.8,
-        "lift": 1.29
+        "nodes": 5714,
+        "kept": 3024,
+        "keptShare": 0.529,
+        "recalled": 2430,
+        "needed": 3599,
+        "recall": 0.675,
+        "precision": 0.804,
+        "lift": 1.28
       },
       "command": {
-        "nodes": 6971,
-        "kept": 2554,
-        "keptShare": 0.366,
-        "recalled": 2136,
-        "needed": 3264,
-        "recall": 0.654,
-        "precision": 0.836,
-        "lift": 1.79
+        "nodes": 7005,
+        "kept": 2684,
+        "keptShare": 0.383,
+        "recalled": 2248,
+        "needed": 3431,
+        "recall": 0.655,
+        "precision": 0.838,
+        "lift": 1.71
       }
     },
     {
@@ -233,54 +233,54 @@
       "hotGap": 48,
       "coldRules": [],
       "overall": {
-        "nodes": 12619,
-        "kept": 5864,
-        "keptShare": 0.465,
-        "recalled": 4728,
-        "needed": 6778,
-        "recall": 0.698,
-        "precision": 0.806,
-        "lift": 1.5
+        "nodes": 12719,
+        "kept": 6110,
+        "keptShare": 0.48,
+        "recalled": 4948,
+        "needed": 7030,
+        "recall": 0.704,
+        "precision": 0.81,
+        "lift": 1.47
       },
       "coldTier": {
-        "nodes": 2844,
+        "nodes": 2650,
         "kept": 0,
         "keptShare": 0,
         "recalled": 0,
-        "needed": 343,
+        "needed": 348,
         "recall": 0,
         "precision": 0,
         "lift": null
       },
       "hotTier": {
-        "nodes": 9775,
-        "kept": 5864,
-        "keptShare": 0.6,
-        "recalled": 4728,
-        "needed": 6435,
-        "recall": 0.735,
-        "precision": 0.806,
+        "nodes": 10069,
+        "kept": 6110,
+        "keptShare": 0.607,
+        "recalled": 4948,
+        "needed": 6682,
+        "recall": 0.74,
+        "precision": 0.81,
         "lift": 1.22
       },
       "path": {
-        "nodes": 5648,
-        "kept": 3090,
-        "keptShare": 0.547,
-        "recalled": 2436,
-        "needed": 3514,
-        "recall": 0.693,
-        "precision": 0.788,
-        "lift": 1.27
+        "nodes": 5714,
+        "kept": 3174,
+        "keptShare": 0.555,
+        "recalled": 2519,
+        "needed": 3599,
+        "recall": 0.7,
+        "precision": 0.794,
+        "lift": 1.26
       },
       "command": {
-        "nodes": 6971,
-        "kept": 2774,
-        "keptShare": 0.398,
-        "recalled": 2292,
-        "needed": 3264,
-        "recall": 0.702,
-        "precision": 0.826,
-        "lift": 1.76
+        "nodes": 7005,
+        "kept": 2936,
+        "keptShare": 0.419,
+        "recalled": 2429,
+        "needed": 3431,
+        "recall": 0.708,
+        "precision": 0.827,
+        "lift": 1.69
       }
     },
     {
@@ -291,54 +291,54 @@
         "C1"
       ],
       "overall": {
-        "nodes": 12619,
-        "kept": 3559,
-        "keptShare": 0.282,
-        "recalled": 2897,
-        "needed": 6778,
-        "recall": 0.427,
-        "precision": 0.814,
-        "lift": 1.52
+        "nodes": 12719,
+        "kept": 3714,
+        "keptShare": 0.292,
+        "recalled": 3051,
+        "needed": 7030,
+        "recall": 0.434,
+        "precision": 0.821,
+        "lift": 1.49
       },
       "coldTier": {
-        "nodes": 2844,
-        "kept": 171,
-        "keptShare": 0.06,
-        "recalled": 83,
-        "needed": 343,
-        "recall": 0.242,
-        "precision": 0.485,
-        "lift": 4.02
+        "nodes": 2650,
+        "kept": 167,
+        "keptShare": 0.063,
+        "recalled": 85,
+        "needed": 348,
+        "recall": 0.244,
+        "precision": 0.509,
+        "lift": 3.88
       },
       "hotTier": {
-        "nodes": 9775,
-        "kept": 3388,
-        "keptShare": 0.347,
-        "recalled": 2814,
-        "needed": 6435,
-        "recall": 0.437,
-        "precision": 0.831,
+        "nodes": 10069,
+        "kept": 3547,
+        "keptShare": 0.352,
+        "recalled": 2966,
+        "needed": 6682,
+        "recall": 0.444,
+        "precision": 0.836,
         "lift": 1.26
       },
       "path": {
-        "nodes": 5648,
-        "kept": 1927,
-        "keptShare": 0.341,
-        "recalled": 1529,
-        "needed": 3514,
-        "recall": 0.435,
-        "precision": 0.793,
-        "lift": 1.28
+        "nodes": 5714,
+        "kept": 1984,
+        "keptShare": 0.347,
+        "recalled": 1586,
+        "needed": 3599,
+        "recall": 0.441,
+        "precision": 0.799,
+        "lift": 1.27
       },
       "command": {
-        "nodes": 6971,
-        "kept": 1632,
-        "keptShare": 0.234,
-        "recalled": 1368,
-        "needed": 3264,
-        "recall": 0.419,
-        "precision": 0.838,
-        "lift": 1.79
+        "nodes": 7005,
+        "kept": 1730,
+        "keptShare": 0.247,
+        "recalled": 1465,
+        "needed": 3431,
+        "recall": 0.427,
+        "precision": 0.847,
+        "lift": 1.73
       }
     },
     {
@@ -349,54 +349,54 @@
         "C1"
       ],
       "overall": {
-        "nodes": 12619,
-        "kept": 5737,
-        "keptShare": 0.455,
-        "recalled": 4608,
-        "needed": 6778,
-        "recall": 0.68,
-        "precision": 0.803,
-        "lift": 1.5
+        "nodes": 12719,
+        "kept": 5949,
+        "keptShare": 0.468,
+        "recalled": 4804,
+        "needed": 7030,
+        "recall": 0.683,
+        "precision": 0.808,
+        "lift": 1.46
       },
       "coldTier": {
-        "nodes": 2844,
-        "kept": 246,
-        "keptShare": 0.086,
-        "recalled": 123,
-        "needed": 343,
-        "recall": 0.359,
-        "precision": 0.5,
-        "lift": 4.15
+        "nodes": 2650,
+        "kept": 241,
+        "keptShare": 0.091,
+        "recalled": 126,
+        "needed": 348,
+        "recall": 0.362,
+        "precision": 0.523,
+        "lift": 3.98
       },
       "hotTier": {
-        "nodes": 9775,
-        "kept": 5491,
-        "keptShare": 0.562,
-        "recalled": 4485,
-        "needed": 6435,
-        "recall": 0.697,
-        "precision": 0.817,
-        "lift": 1.24
+        "nodes": 10069,
+        "kept": 5708,
+        "keptShare": 0.567,
+        "recalled": 4678,
+        "needed": 6682,
+        "recall": 0.7,
+        "precision": 0.82,
+        "lift": 1.23
       },
       "path": {
-        "nodes": 5648,
-        "kept": 3088,
-        "keptShare": 0.547,
-        "recalled": 2447,
-        "needed": 3514,
-        "recall": 0.696,
-        "precision": 0.792,
+        "nodes": 5714,
+        "kept": 3175,
+        "keptShare": 0.556,
+        "recalled": 2531,
+        "needed": 3599,
+        "recall": 0.703,
+        "precision": 0.797,
         "lift": 1.27
       },
       "command": {
-        "nodes": 6971,
-        "kept": 2649,
-        "keptShare": 0.38,
-        "recalled": 2161,
-        "needed": 3264,
+        "nodes": 7005,
+        "kept": 2774,
+        "keptShare": 0.396,
+        "recalled": 2273,
+        "needed": 3431,
         "recall": 0.662,
-        "precision": 0.816,
-        "lift": 1.74
+        "precision": 0.819,
+        "lift": 1.67
       }
     },
     {
@@ -407,54 +407,54 @@
         "C2"
       ],
       "overall": {
-        "nodes": 12619,
-        "kept": 5964,
-        "keptShare": 0.473,
-        "recalled": 4664,
-        "needed": 6778,
-        "recall": 0.688,
-        "precision": 0.782,
-        "lift": 1.46
+        "nodes": 12719,
+        "kept": 6156,
+        "keptShare": 0.484,
+        "recalled": 4860,
+        "needed": 7030,
+        "recall": 0.691,
+        "precision": 0.789,
+        "lift": 1.43
       },
       "coldTier": {
-        "nodes": 2844,
-        "kept": 473,
-        "keptShare": 0.166,
-        "recalled": 179,
-        "needed": 343,
-        "recall": 0.522,
-        "precision": 0.378,
-        "lift": 3.14
+        "nodes": 2650,
+        "kept": 448,
+        "keptShare": 0.169,
+        "recalled": 182,
+        "needed": 348,
+        "recall": 0.523,
+        "precision": 0.406,
+        "lift": 3.09
       },
       "hotTier": {
-        "nodes": 9775,
-        "kept": 5491,
-        "keptShare": 0.562,
-        "recalled": 4485,
-        "needed": 6435,
-        "recall": 0.697,
-        "precision": 0.817,
-        "lift": 1.24
+        "nodes": 10069,
+        "kept": 5708,
+        "keptShare": 0.567,
+        "recalled": 4678,
+        "needed": 6682,
+        "recall": 0.7,
+        "precision": 0.82,
+        "lift": 1.23
       },
       "path": {
-        "nodes": 5648,
-        "kept": 3088,
-        "keptShare": 0.547,
-        "recalled": 2447,
-        "needed": 3514,
-        "recall": 0.696,
-        "precision": 0.792,
+        "nodes": 5714,
+        "kept": 3175,
+        "keptShare": 0.556,
+        "recalled": 2531,
+        "needed": 3599,
+        "recall": 0.703,
+        "precision": 0.797,
         "lift": 1.27
       },
       "command": {
-        "nodes": 6971,
-        "kept": 2876,
-        "keptShare": 0.413,
-        "recalled": 2217,
-        "needed": 3264,
+        "nodes": 7005,
+        "kept": 2981,
+        "keptShare": 0.426,
+        "recalled": 2329,
+        "needed": 3431,
         "recall": 0.679,
-        "precision": 0.771,
-        "lift": 1.65
+        "precision": 0.781,
+        "lift": 1.6
       }
     }
   ]

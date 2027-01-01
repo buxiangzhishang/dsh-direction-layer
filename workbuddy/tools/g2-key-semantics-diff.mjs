@@ -176,7 +176,8 @@ async function main() {
     '',
     '- 旧：`resourceKeyOfCall` 对 shell 调用返回整条归一化命令；只要后续命令文本不同，即使操作同一批文件也会被判为 plan 前「从未引用」。',
     '- 新：`lib/forget-timing.js` 对 shell 调用返回「归一化命令 + 命令文本中显式文件名的路径集合（可选按 cwd 解析为绝对路径）」，由 `keyAliases` 拆分复合键，后续对任一路径的引用都计为对该节点的引用。解释器/二进制扩展名（`.exe`/`.dll`/`.so`/`.pyc`）不纳入文件集合。',
-    '- 同时收紧 `keyAliases`：旧实现对任何含 `/` 的键都取「最后一个 `/` 之后」作 basename，长命令会产出 `"null | head"` 一类伪别名；新实现只对真实文件路径生成 basename 别名，消除这部分偶发误命中。',
+    '- 同时修正 `keyAliases`：旧实现对任何含 `/` 的键（含整条 shell 命令）都取「最后一个 `/` 之后」作 basename，长命令会产出 `"null | head"` 一类伪别名；新实现仅对路径键与复合键中的路径部分生成 basename，且不再按扩展名白名单误删 `.sql`/`.miora`/`.clean`/`.gitignore`/无扩展名文件与目录的合法 basename。',
+    '- 路径抽取补充：`/tmp/<file>` 视为真实临时文件，`$VAR/` 前缀剥离后取稳定相对路径后缀，扩展名表纳入 `.sql`/`.clean`/`.miora`；解释器二进制仍排除。',
     '- 官方 WorkBuddy transcript 无 `sourceEventSeqs` 或结构化路径字段，路径只能从 `function_call.arguments` 与 `cwd` 提取；`readCount` / `lastReferencedSeq` / `gap` 定义不变，仍只看 plan 之前。',
     '',
     '## 2. 配对节点迁移表',
@@ -209,7 +210,7 @@ async function main() {
     '## 5. 边界',
     '',
     '- 「伪冷」指旧键定义下 `gap == null`、修正后 `gap != null`；这不等于所有修正后仍冷的节点都是真实语义冷，路径抽取基于命令文本字符串，不含命令输出中的隐含路径。',
-    '- 反向迁移（旧热→现冷）来自移除长命令的伪 basename 别名，属精度修正；两类迁移在同一配对表中同时可见。',
+    '- 反向迁移（旧热→现冷）**不能笼统称为精度修正**：抽检发现中间版 `3dfdf72` 的 237 条中有 20 条为路径型合法 basename 被过紧白名单丢弃的真实精度回退，已通过「仅对路径部分生成 basename、纳入 `/tmp/<file>`、`$VAR/` 后缀及 `.sql`/`.clean`/`.miora`」修复（恢复 75 条）。当前残余 162 条全部来自移除长命令尾伪别名，逐条抽检见 `workbuddy/results/wb-g2-key-audit-20270101.{md,json}`。',
     '- `needed` 仍是资源键字符串级下界，`error`/`correction` 仅为失败弱代理；纯观测回测，未接入任何门控。',
     '',
   ];

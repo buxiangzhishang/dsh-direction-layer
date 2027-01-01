@@ -85,6 +85,23 @@ test('shell resource key binds command + operated file paths, excluding binaries
   assert.equal(aliases.includes('null'), false);
   // Long commands must not emit junk basename aliases from the last slash.
   assert.deepEqual(keyAliases('ls "c:/work/proj" 2>/dev/null | head'), ['ls "c:/work/proj" 2>/dev/null | head']);
+  // /tmp/<file>, .sql/.clean/.miora and $VAR-prefixed path suffixes are real files.
+  assert.ok(commandPathsOf('curl ... -o /tmp/t2.json').includes('/tmp/t2.json'));
+  assert.ok(commandPathsOf('grep -n x db/schema.sql').includes('db/schema.sql'));
+  assert.ok(commandPathsOf('grep -n x "$SK/scripts/quant_guard.py"').includes('scripts/quant_guard.py'));
+  // Path keys must keep their basename aliases regardless of extension whitelist.
+  for (const p of [
+    'c:/proj/db/schema.sql',
+    'c:/proj/.gitignore',
+    'c:/proj/scripts/pre-commit',
+    'c:/proj/engine',
+    'c:/proj/信息量心电图_第01章.miora',
+  ]) {
+    assert.ok(keyAliases(p).includes(p.slice(p.lastIndexOf('/') + 1)), `basename alias for ${p}`);
+  }
+  const cmdKey = resourceKeyOfCall({ command: 'cd "c:/proj" && sed -n 1,80p db/schema.sql' }, { cwd: 'c:/proj' });
+  assert.equal(keyAliases(cmdKey).includes('null | head'), false);
+  assert.ok(keyAliases(cmdKey).includes('schema.sql'));
 });
 
 test('computeForgetTiming: a later Read on a shell-bound path counts as a pre-plan reference', () => {
