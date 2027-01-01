@@ -1,13 +1,31 @@
 {
   "schema": "dsh-direction-layer/status@1",
-  "updatedAt": "2027-01-01T19:00:00+08:00",
+  "updatedAt": "2027-01-01T19:30:00+08:00",
   "repository": "buxiangzhishang/dsh-direction-layer",
   "branch": "main",
-  "commit": "f60503438dbde2a97a04e5c821d7749088847de0",
+  "commit": "5fb520ecd9f58d8cbc6d6ec85dd96f71e3fcce2b",
   "direction": "docs/DIRECTION-20270101.md",
-  "summary": "G1/G2 与 gap-only 预注册影子回放均已完成：DSH 侧 recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向；gap-only 节点拆分误忘降幅 91.6% 但单位成本 11,906 chars/needed、残余门通过 77.8%，C2a/C3 未过 → STOP，不接门控。开源互补性分析仅作实现层储备。WorkBuddy 第二宿主独立复现三条规律，指针索引不接入。",
+  "summary": "正式收口（方案 A，维持 STOP、不接门控）：G1 C-A 81/81、C-B 112/112 固化；G2 DSH 侧 recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向，WorkBuddy 第二宿主独立复现（gap 0.815、readCount 0.453 反向、span 级失效、指针索引存在率不足不接入）。gap-only 预注册影子回放 C2a 11,906 chars/needed、C3 63/81=77.8% FAIL → STOP；事后 D1/D2 诊断（C2a 降至 3,079 chars/needed 仅超门槛 2.6%、但 18/81 批违反 factor=2；C2b 三口径均 PASS）确认瓶颈为固定 tailChars + 多段墓碑的摊销账目结构，微调阈值等于事后改判据，原 STOP 不变。开源互补性审查仅作实现层储备。12 个本轮之前存在的 Phase-2 门控原型 WIP 已隔离至本地分支 wip/phase2-shared-gate，不属于收口范围；main 工作树干净。",
+  "closure": {
+    "decision": "A: formal closure; maintain STOP; no gate integration; no threshold retuning",
+    "closedAt": "2027-01-01T19:30:00+08:00",
+    "codeBaseline": "5fb520ecd9f58d8cbc6d6ec85dd96f71e3fcce2b",
+    "reproducibleTree": "clean main, zero uncommitted changes",
+    "c2aReading": "D2 3,079 vs 3,000 chars/needed (+2.6%) is a distribution problem: 18/81 batches violate the pre-registered factor=2 single-batch constraint; tuning a threshold lowers the mean without changing the distribution and constitutes post-hoc criterion change",
+    "isolatedWip": {
+      "branch": "wip/phase2-shared-gate",
+      "commit": "3fce16210d16c61c1e236c8e1cee2a443182d258",
+      "files": 12,
+      "insertions": 1021,
+      "deletions": 43,
+      "origin": "pre-existing Phase-2 shared amortization gate / cache-cost governance prototype (core WIP mtimes 2027-01-01 10:17-10:32, before this round's G2/gap-only experiments at 16:09-18:59); not produced by this round",
+      "scope": "unvalidated, unmerged, not pushed; corresponds to the blocked phase2-shared-gate milestone and is explicitly outside closure",
+      "pushed": false
+    },
+    "deferredOptionB": "re-register rewrite-cost structure study (shorten tombstone text, split monolithic compaction transaction); not started because it changes the problem definition and requires executor transaction/cache-prefix validation"
+  },
   "status": {
-    "phase": "G1 + G2 + gap-only 影子回放完成（均 STOP 不接门控）；开源互补性审查完成；无待执行门控实现",
+    "phase": "正式收口：G1 + G2 + gap-only 影子回放与 D1/D2 诊断均 STOP 不接门控；Phase-2/G3/统计功效为 blocked-on-criterion；main 基线干净",
     "implemented": [
       "统一 CompactionEngine：standard 自动摘要，direction 优先 tombstone 遗忘、overflow 摘要兜底",
       "方向感知遗忘：保护规则（阶段边界/tail/用户消息/被引用证据）、批量与 cache block 对齐、tombstone 审计与 recall 升级",
@@ -20,13 +38,14 @@
     "limitations": [
       "H1 四臂实验仅 2 reps，且最后 8 个 run 走已弃用的百炼路由（历史数据保留），功效不足，只能作方向性观察",
       "Phase-2 共享摊销门控尚未接入 forget 路径（仅 prune 接入）；设计草案已提交",
-      "readCount / lastReferencedSeq 的预测力未验证（待 G2），当前不参与门控",
+      "G2 已证 readCount 反向（DSH AUC 0.328、留出 0.310；WorkBuddy 0.453）；gap 有预测力但 gap-only 影子回放 C2a/C3 FAIL，故目前没有可接入门控的时机判据",
+      "12 个本轮之前存在的 Phase-2 门控原型 WIP 已隔离在本地分支 wip/phase2-shared-gate（3fce162），未验证、未合并、不属于收口范围；main 无未提交改动",
       "200k 部署对照只有 F/PF 两臂，不能分离 prune 单独效应",
       "cache.startTokenOffset 不可跨实现对账（G1 C-C 69/81，12 例偏差均在 start 之前，不影响 release/tail 结论）"
     ]
   },
   "tests": {
-    "verifiedOn": "clean checkout at f605034 (origin/main), plain Node 22, Windows",
+    "verifiedOn": "clean checkout at 5fb520e (closure code baseline), plain Node 22.23.4, Windows",
     "allPass": true,
     "suites": [
       {
@@ -60,8 +79,8 @@
       {
         "file": "test/forget-timing.test.mjs",
         "kind": "node-test",
-        "count": 4,
-        "passed": 4,
+        "count": 6,
+        "passed": 6,
         "failed": 0
       },
       {
@@ -69,6 +88,69 @@
         "kind": "node-test",
         "count": 1,
         "passed": 1,
+        "failed": 0
+      },
+      {
+        "file": "test/g2-dsh-rereference.test.mjs",
+        "kind": "synthetic-fixture",
+        "count": 2,
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "file": "test/g2-gap-only-split.test.mjs",
+        "kind": "synthetic-fixture",
+        "count": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      {
+        "file": "test/g2-gap-only-c2b.test.mjs",
+        "kind": "synthetic-fixture",
+        "count": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "file": "workbuddy/test/adapter.test.mjs",
+        "kind": "node-test",
+        "count": 8,
+        "passed": 8,
+        "failed": 0
+      },
+      {
+        "file": "workbuddy/test/hooks.test.mjs",
+        "kind": "node-test",
+        "count": 10,
+        "passed": 10,
+        "failed": 0
+      },
+      {
+        "file": "workbuddy/test/g2-rereference.test.mjs",
+        "kind": "node-test",
+        "count": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      {
+        "file": "workbuddy/test/g2-cold-rules.test.mjs",
+        "kind": "node-test",
+        "count": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "file": "workbuddy/test/g2-tombstone.test.mjs",
+        "kind": "synthetic-fixture",
+        "count": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "file": "workbuddy/test/g2-path-index.test.mjs",
+        "kind": "synthetic-fixture",
+        "count": 5,
+        "passed": 5,
         "failed": 0
       }
     ],
@@ -105,7 +187,8 @@
         "url": "https://github.com/buxiangzhishang/dsh-direction-layer/actions/runs/53101804763"
       },
       "includesTimingTests": true,
-      "note": "两项 timing 测试已加入 CI test job；除 engine-smoke 外的 434 项断言均为普通 Node 可复现"
+      "remoteHeadShaNote": "远端 CI 成功记录对应 f605034；5fb520e 收口代码基线已在本地干净检出复核",
+      "note": "CI test job 含 timing/G2/WorkBuddy 全部套件；除 engine-smoke 外的 436 项基础断言 + 26 项 WorkBuddy 断言 + 21 组合成夹具均为普通 Node 可复现"
     }
   },
   "experiments": {
@@ -375,7 +458,7 @@
     }
   },
   "currentState": [
-    "已推送 origin/main（含 G1/G2 与 WorkBuddy 第二宿主验证；工作区另有无关未提交 WIP，未含在提交中）",
+    "已推送 origin/main 至 5fb520e（含 G1/G2 与 WorkBuddy 第二宿主验证）；main 工作树干净、无未提交改动；12 个本轮之前存在的 Phase-2 门控原型 WIP 已隔离至本地分支 wip/phase2-shared-gate（3fce162，未推送），不属于收口范围",
     "G1 完成：C-A/C-B 固化为 3-run golden 回归（14 项），运行时与离线共用 lib/forget-timing.js，审计写入 readCount / lastReferencedSeq / timing（只观测不门控）",
     "H1 四臂 88 run 全部完成：prune 降 token 约 40%–45%，forget 单开 +33%，PF≈P，200k 默认阈值 forget 仅 1/4 任务触发",
     "Phase-2 共享摊销门控仅有设计草案，代码未接入 forget 路径（prune 已接入）",
@@ -384,7 +467,8 @@
     "gap-only 预注册影子回放 STOP：误忘降 91.6%，但单位成本 11,906 chars/needed、残余门通过 77.8%（C2a/C3 FAIL）；不进入 Phase-2 门控实现",
     "C2a/C3 失败批节点级拆分诊断（事后敏感性）：18 批剔除 446 节点后仅 1 批执行 5 节点遗忘，误忘仍 32、额外保留仅降 4.7%、C2a 仍 FAIL，单节点独立过门 0/451；原 STOP 判定不变",
     "C2a 按节点拆分口径重跑（D2 诊断）：3,079 chars/needed（留出 2,579，仅超门槛 2.6%），额外保留降 63.7%、误忘 32→45，但 18/81 批违反 factor=2；原 STOP 判定不变",
-    "C2b 按 D2 口径重跑：释放牺牲 8.49%（留出 6.80%）、81/81 恒等式零差，4 批逐批 >50%、净收益牺牲 19.96%；C2b 三口径均 PASS，原 STOP 判定不变"
+    "C2b 按 D2 口径重跑：释放牺牲 8.49%（留出 6.80%）、81/81 恒等式零差，4 批逐批 >50%、净收益牺牲 19.96%；C2b 三口径均 PASS，原 STOP 判定不变",
+    "正式收口（方案 A）：维持 STOP，不接门控、不微调阈值重试（18/81 批违反 factor=2 属分布问题，微调等于事后改判据）；三条未达里程碑统一标为 blocked-on-criterion；G3/Phase-2/统计功效均不启动，B 仅在重新预注册换问题定义时才可评估"
   ],
   "futureExpectations": {
     "direction": "JIT-Forget 时机判据优先，摊销门退居兜底与计量；先验证预测力，再接入门控，再做剂量梯",
@@ -402,26 +486,29 @@
         "goal": "为每条 forget 的每个 shadowed 节点标注遗忘后是否被再引用/recall/重读，检验 readCount 与 lastReferencedSeq 的预测力",
         "deliverables": "再引用分析脚本、报告、预注册判据、回归夹具",
         "acceptance": "给出各字段与 reReferenced 的 AUC/分箱错误遗忘率；只有在留出运行上同时满足召回与误忘约束的节点级阈值才允许进入门控实现",
-        "result": "DSH 侧 recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向；联合判据未全过，不接门控；gap-only 影子回放为下一步"
+        "result": "DSH 侧 recencyGap AUC 0.933（留出 0.951）、readCount 0.328 反向；gap-only 预注册影子回放 C2a/C3 FAIL → STOP；D1/D2 事后诊断不改判；WorkBuddy 第二宿主复现同一方向"
       },
       {
         "id": "G3",
         "title": "阈值剂量梯（80k / 120k / 200k）",
-        "status": "planned",
+        "status": "blocked-on-criterion",
+        "blockedBy": "无可用时机判据；且真实模型调用与「不消耗 DSH token」约束冲突",
         "goal": "在可用时机判据下测量遗忘触发频率的剂量效应与净收益",
         "acceptance": "预注册主指标（总 token、成功率、约束违背），同任务集同 provider ≥2 reps，记录 forget 激活率与 C1/C2"
       },
       {
         "id": "phase2-shared-gate",
         "title": "Phase-2 共享摊销门控接入 forget",
-        "status": "planned-after-G2",
+        "status": "blocked-on-criterion",
+        "blockedBy": "预注册 C2a（11,906 chars/needed）与 C3（77.8%）FAIL；D2 仍有 18/81 批违反 factor=2；§10「仅 T-011 PF-01 seq 33 被拒」预期基于旧口径，已失效",
         "goal": "按 docs/PHASE2-SHARED-AMORTIZATION-GATE.md §10 实现，统一 prune/forget 计量与拒绝归因（amortization_gate_denied）",
-        "acceptance": "factor=2 下预期仅 T-011 PF-01 seq 33 被拒；bypass 白名单保留；既有 389 项断言与 engine smoke 不回归"
+        "acceptance": "原 §10 预期作废；需在新预注册判据与摊销账目结构验证通过后才可重启；既有原型 WIP 隔离于 wip/phase2-shared-gate，未合并"
       },
       {
         "id": "statistical-power",
         "title": "统计功效补强",
-        "status": "planned",
+        "status": "blocked-on-criterion",
+        "blockedBy": "需正确时机判据就位，否则扩大无效观测",
         "goal": "在正确判据就位后扩 reps/任务数并统一 provider，消除跨路由与 2 reps 的口径限制",
         "acceptance": "预注册功效分析（MDE、配对单位数），报告效应量与区间"
       }
@@ -434,6 +521,13 @@
     ]
   },
   "artifacts": [
-    "docs/OPEN-SOURCE-COMPLEMENTARITY-20270101.md"
+    "docs/DIRECTION-20270101.md",
+    "docs/OPEN-SOURCE-COMPLEMENTARITY-20270101.md",
+    "experiments/ab/results/g2-dsh-rereference-20270101.{json,md}",
+    "experiments/ab/results/g2-gap-only-split-20270101.{json,md}",
+    "experiments/ab/results/g2-gap-only-node-degrade-20270101.{json,md}",
+    "experiments/ab/results/g2-gap-only-c2a-20270101.{json,md}",
+    "experiments/ab/results/g2-gap-only-c2b-20270101.{json,md}",
+    "workbuddy/results/wb-g2-path-index-20270101.{json,md}"
   ]
 }
