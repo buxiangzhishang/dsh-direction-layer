@@ -173,6 +173,21 @@ node workbuddy/tools/g2-rereference.mjs \
 
 **重要修正**：合并样本的 `recencyGap` AUC 0.860 含有显著的组间基线混合效应——仅凭「是否路径键」这一二值特征即可得 AUC ≈ 0.776（路径 62.5% vs 命令 11.9%）；组内 `gap` 仍单调有效（两组在 `gap<=4..128` 精确率分别稳定 75.7–81.1% 与 56.3–71.1%），但幅度远小于合并值。对路径节点，`readCount` 0.409、`prePlanReferenced` 0.546 均无预测力；对命令节点，`gap` 强区分「重复执行的命令」与一次性命令，但其 244 条冷但被需要节点属于命令键口径伪「冷」。417 条冷节点明细见 `workbuddy/results/wb-g2-cold-needed-20270101.{md,csv,json}`（导出层已脱敏凭据形态子串）。
 
-**结论边界**：这是独立于 DSH 的第二个宿主样本，支持「节点级 `lastReferencedSeq`/gap 具备预测力、`readCount` 单独不足、span 级判据失效」；但 `reread`/`research` 只是资源键字符串级下界，`error`/`correction` 是失败弱代理，不能据此断言「因遗忘导致任务失败」，且 WorkBuddy 自动压缩与方向层主动 forget 并非同一决策。阈值标定仅观测，不接入门控。
+### 4.3 漏检规则设计（path / command 分离，影子回测）
 
-测试：`workbuddy/test/g2-rereference.test.mjs` 5 项（预计划信号与 `lib/forget-timing.js` 逐项一致且无未来泄漏、horizon 边界、标签语义、AUC 方向与 ties、阈值精确率/召回率）；全部合成夹具，无真实会话内容，已加入 CI。
+6,028 个冷节点（`gap == null`）中 417 个压缩后仍被需要（基线 6.9%）。按组内基线对照后设计两类补充保留判据（**核心信号仍唯一来自 `lib/forget-timing.js`**，仅新增纯 plan 前节点局部特征；离线影子回测，未接入门控）：
+
+| 规则 | 类型 | 判据（仅冷层生效） | 保留冷节点 | 召回冷 needed | 精确率 | 组内提升 |
+|---|---|---|---:|---:|---:|---:|
+| P1 | path | `age<=50 & readCount<=2` | 75 / 470 | 59（34.1%） | 78.7% | 2.14×（冷路径基线 36.8%） |
+| P2 | path | `age<=200 & readCount<=2` | 149 / 470 | 100（57.8%） | 67.1% | 1.82× |
+| C1 | command | `keyChars<=150 & age<=200 & mentionsCodeOrMemory` | 242 / 5,558 | 34（13.9%） | 14.0% | 3.20×（冷命令基线 4.4%） |
+| C2 | command | `age<=100 & readCount<=2` | 863 / 5,558 | 75（30.7%） | 8.7% | 1.98× |
+
+机制：冷路径漏检节点中位 `age` 100 vs 未需要 245、中位 `readCount` 2 vs 10（近期新建/改写但尚未被显式引用的文件）；冷命令漏检节点中位 `keyChars` 220 vs 424、`age` 139 vs 247（短命令且指向代码/记忆文件）。组合策略：`gap<=32 + P2 + C1` 保留 3,711 / 召回 2,755（63.9%，精确率 74.2%），与仅放松 `gap<=48` 的 3,582 / 2,761（64.0%）接近——冷层规则的价值在于**分型可解释性**，而非超越单纯调阈值；命令型 244 条漏检的根本缓解手段是把命令与所操作文件绑定（可恢复 tombstone / 文件路径索引）。
+
+实现与产物：`workbuddy/lib/g2-cold-rules.mjs`、`workbuddy/tools/g2-cold-rules-backtest.mjs`、`workbuddy/results/wb-g2-cold-rules-20270101.{json,md}`；测试 `workbuddy/test/g2-cold-rules.test.mjs` 3 项。
+
+**结论边界**：这是独立于 DSH 的第二个宿主样本，支持「节点级 `lastReferencedSeq`/gap 具备预测力、`readCount` 单独不足、span 级判据失效」；但 `reread`/`research` 只是资源键字符串级下界，`error`/`correction` 是失败弱代理，不能据此断言「因遗忘导致任务失败」，且 WorkBuddy 自动压缩与方向层主动 forget 并非同一决策。阈值与规则标定仅观测，不接入门控。
+
+测试：`workbuddy/test/g2-rereference.test.mjs` 5 项（预计划信号与 `lib/forget-timing.js` 逐项一致且无未来泄漏、horizon 边界、标签语义、AUC 方向与 ties、阈值精确率/召回率）与 `g2-cold-rules.test.mjs` 3 项（冷层边界、类型判定、组合策略精确计数）；全部合成夹具，无真实会话内容，已加入 CI。

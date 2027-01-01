@@ -43,6 +43,7 @@ jobs:
           node workbuddy/test/adapter.test.mjs
           node workbuddy/test/hooks.test.mjs
           node workbuddy/test/g2-rereference.test.mjs
+          node workbuddy/test/g2-cold-rules.test.mjs
       - name: Validate A/B task fixtures
         run: node experiments/ab/validate-tasks.mjs
       - name: H1/P1 scoping self-test
