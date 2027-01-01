@@ -38,10 +38,11 @@ jobs:
         run: |
           node test/forget-timing.test.mjs
           node test/forget-timing-runtime.test.mjs
-      - name: WorkBuddy port tests (transcript adapter + hooks)
+      - name: WorkBuddy port tests (transcript adapter + hooks + G2)
         run: |
           node workbuddy/test/adapter.test.mjs
           node workbuddy/test/hooks.test.mjs
+          node workbuddy/test/g2-rereference.test.mjs
       - name: Validate A/B task fixtures
         run: node experiments/ab/validate-tasks.mjs
       - name: H1/P1 scoping self-test

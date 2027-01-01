@@ -2,7 +2,7 @@
 
 目标：**在 WorkBuddy 上继续验证「遗忘时机」理论**，取得独立于 DSH 的第二个宿主样本。
 范围：层 B（离线回算，零模型调用）与层 A（hooks：约束固定 + 入口剪枝，纯本地脚本）。
-不包含：原样移植（WorkBuddy 无事件 surface / compaction 事务 / 缓存计量，见下表）、在线摊销门、G2 结果实验（下一步）。
+不包含：原样移植（WorkBuddy 无事件 surface / compaction 事务 / 缓存计量，见下表）、在线摊销门；G2 压缩后再引用结果实验已以离线 transcript 标定方式完成（§4）。
 
 ## 0. 能力边界（为什么是 B + A）
 
@@ -127,6 +127,41 @@ node workbuddy/tools/recompute-wb-timing.mjs --json=workbuddy/results/wb-timing-
 
 两项测试已加入 `.github/workflows/ci.yml` 的普通 Node job。全部为本地计算，**不消耗任何模型 token**（WorkBuddy 与 DSH 都没有被调用）。
 
-## 4. 下一步（G2 on WorkBuddy，需真实会话，建议用 free 模型）
+## 4. G2：压缩后再引用实测（离线，零模型调用）
 
-层 A 落地后即可埋点测量「压缩后是否真的需要被丢掉的节点」：`PreCompact` 已记录 `planSeq` 级审计，`PostCompact`/下一轮 `PostToolUse` 可记录压缩后是否出现对同一资源键的重读（Read 同路径）、重查（Grep 命中）或任务失败。以「压缩后 5 步内是否重读」为结果标签，检验节点级 readCount / age / 是否被 PreCompact 前引用等信号的 AUC——这才是 DSH G1 意义上「时机判据」的 WorkBuddy 版本。当前建议只用 WorkBuddy 免费模型（本机 transcript 显示 `*-flash-free` 可用），不触碰 DSH 配额。
+实现：`workbuddy/lib/g2-rereference.mjs`（纯函数 + 合成夹具测试）与 `workbuddy/tools/g2-rereference.mjs`（只读扫描 `~/.workbuddy/projects/**/*.jsonl`）。压缩前信号全部调用 `lib/forget-timing.js` 的 `computeForgetTiming()`（与 DSH 运行时/离线回放同一份实现，严格只看 `planSeq` 之前）；结果标签只看 `(planSeq, nextPlanSeq)`，按同源 `keyAliases`/`normalizeText` 匹配资源键，分为 `reread`（Read/读式 shell）、`research`（Grep/Glob）、`rewrite`（Edit/Write）、`repoint`（任意工具再提到资源键）、`error`（incomplete 结果命中键）与 `correction`（用户纠正弱代理）。**全部信号仅观测，不接入门控；不调用 WorkBuddy 或 DSH 的任何模型。**
+
+```bash
+node workbuddy/tools/g2-rereference.mjs \
+  --json=workbuddy/results/wb-g2-rereference-20270101.json \
+  --md=workbuddy/results/wb-g2-rereference-20270101.md
+```
+
+### 4.1 首次真实结果（2027-01-01，本机 100 次压缩 / 12,507 个有键被压缩节点）
+
+| 结果标签 | 数量 | 占比 |
+|---|---:|---:|
+| 重读 reread | 3,774 | 30.2% |
+| 重查 research | 448 | 3.6% |
+| 改写 rewrite | 2,986 | 23.9% |
+| 再指向 repoint | 4,311 | 34.5% |
+| 需要 needed = reuse ∨ repoint | 4,311 | 34.5% |
+| 出错 error（incomplete 命中键） | 422 | 3.4% |
+| 用户纠正 correction | 558 | 4.5% |
+
+压缩前节点级信号对「压缩后是否需要」的预测力（AUC，统一为「越热/越近 → 越可能需要」，>0.5 为有区分度）：
+
+| 信号 | AUC (needed) | AUC (reuse) | 判读 |
+|---|---:|---:|---|
+| `recencyGap = -gap`（`lastReferencedSeq` 越近越好） | **0.860** | 0.848 | 强预测力；`gap<=8` 保留 16.0% 节点，精确率 78.7%（2.28× 基线）、召回 36.5% |
+| `prePlanReferenced`（是否被引用过） | 0.794 | 0.780 | 有区分度，但粗于 gap |
+| `recencyAge = -age` | 0.564 | 0.560 | 弱 |
+| `readCount` | **0.458** | 0.463 | 无区分度（甚至略反向）；阈值 `readCount>=4..20` 提升倍数 0.91–0.95× |
+
+**跨度级对照（约束 4 的直接检验）**：跨度级 `lastReferencedGap` 只有 11 个取值、`readMax` 46 个，以「该压缩事件 neededRate ≥ 50%」为标签，跨度级 AUC 分别为 0.439 与 0.493（无区分度）；节点级 `recencyGap` 为 0.860。免费模型子集（4 个 `*-flash-free`，7,466 节点，needed 35.8%）复现同一方向：`recencyGap` 0.870、`readCount` 0.489。
+
+**曝光匹配对照**：节点之后同窗口 ≥4 次工具调用时，被压缩节点 needed 35.1%（n=12,270），压缩后新产生并保留的节点 needed 48.8%（n=12,013）。
+
+**结论边界**：这是独立于 DSH 的第二个宿主样本，支持「`lastReferencedSeq`/gap 具备节点级预测力、`readCount` 单独不足、span 级判据失效」；但 `reread`/`research` 只是资源键字符串级下界，`error`/`correction` 是失败弱代理，不能据此断言「因遗忘导致任务失败」，且 WorkBuddy 自动压缩与方向层主动 forget 并非同一决策。阈值标定仅观测，不接入门控。
+
+测试：`workbuddy/test/g2-rereference.test.mjs` 5 项（预计划信号与 `lib/forget-timing.js` 逐项一致且无未来泄漏、horizon 边界、标签语义、AUC 方向与 ties、阈值精确率/召回率）；全部合成夹具，无真实会话内容，已加入 CI。
