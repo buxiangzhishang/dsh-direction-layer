@@ -268,6 +268,20 @@ export function apply(ctx, rawConfig = {}) {
    * a reloaded session still has its persisted audit timeline.
    * @type {Map<string, Array<{at:number, kind:string, tone:string, text:string}>>}
    */
+  /**
+   * Monotonic provider-refresh generation per agent. A stale attempt's failure
+   * must not write provider/error (which bumps state.seq) and thereby swallow
+   * a newer in-flight attempt's success.
+   */
+  const providerAttemptGen = new Map();
+  function nextProviderAttempt(agentId) {
+    const attempt = (providerAttemptGen.get(agentId) ?? 0) + 1;
+    providerAttemptGen.set(agentId, attempt);
+    return attempt;
+  }
+  function isLatestProviderAttempt(agentId, attemptId) {
+    return providerAttemptGen.get(agentId) === attemptId;
+  }
   const traceBySession = new Map();
   /** Visible assistant text-deltas per attempt; used only for the completion nudge. */
   /** @type {Map<string, {turn:number|null, text:string}>} */
@@ -967,13 +981,14 @@ export function apply(ctx, rawConfig = {}) {
       tone: 'info',
       text: '外部思考提供方正在分析新的用户输入与最近工具活动（自动刷新；不占用主模型 direction_propose 次数）…',
     });
-    const seqBefore = state.seq;
+    const attemptId = nextProviderAttempt(agent.id);
     const versionBefore = state.card?.version ?? null;
     // A failure from an older in-flight auto refresh must not overwrite a newer
-    // successful refresh / override / pause / completion. Success already checks
-    // this; failures need the same generation guard and only leave a trace.
+    // successful refresh / override / pause / completion. Guard both success and
+    // failure by a dedicated provider generation, NOT state.seq (an older
+    // failure writing provider/error would bump seq and swallow newer success).
     const staleFailure = () => !state.active || state.paused || state.completed
-      || state.seq !== seqBefore || (state.card?.version ?? null) !== versionBefore;
+      || (state.card?.version ?? null) !== versionBefore || !isLatestProviderAttempt(agent.id, attemptId);
     const failAuto = (error) => {
       if (staleFailure()) {
         addTrace(agent.id, {
@@ -987,7 +1002,7 @@ export function apply(ctx, rawConfig = {}) {
       state.providerError = messageOf(error);
       if (!state.card?.initialized) state.degraded = true;
       try {
-        save(agent, state, 'provider/error', 'auto', messageOf(error), { reason: 'auto refresh on user input', fallbackRequested: false });
+        save(agent, state, 'provider/error', 'auto', messageOf(error), { reason: 'auto refresh on user input', fallbackRequested: false, providerAttemptId: attemptId });
       } catch {
         // Best-effort auto update: keep the existing card and let the task run.
       }
@@ -1012,7 +1027,7 @@ export function apply(ctx, rawConfig = {}) {
     clearAutoProgress(agent.id);
     if (disposedIds.has(agent.id)) return false;
     if (signal?.aborted) throw new ProviderCancelledError('已取消自动方向刷新');
-    if (!state.active || state.paused || state.completed || state.seq !== seqBefore || (state.card?.version ?? null) !== versionBefore) return false;
+    if (!state.active || state.paused || state.completed || (state.card?.version ?? null) !== versionBefore || !isLatestProviderAttempt(agent.id, attemptId)) return false;
     try {
       const proposal = normalizeProposal(raw, { source: 'external' });
       const before = state.card;
@@ -1893,10 +1908,10 @@ export function apply(ctx, rawConfig = {}) {
           const reason = parsed.reason || '用户请求刷新方向';
           const at = Date.now();
           const setup = activeProviderSetup();
-          const seqBefore = state.seq;
+          const attemptId = nextProviderAttempt(agent.id);
           const versionBefore = state.card?.version ?? null;
           const stateChanged = () => !state.active || state.paused || state.completed
-            || state.seq !== seqBefore || (state.card?.version ?? null) !== versionBefore;
+            || (state.card?.version ?? null) !== versionBefore || !isLatestProviderAttempt(agent.id, attemptId);
           const cancelled = () => invocation.signal?.aborted === true;
           const disposed = () => disposedIds.has(agent.id);
           const disposedResult = { kind: 'error', text: '会话已释放；已取消方向刷新，未修改状态。' };
@@ -1951,6 +1966,7 @@ export function apply(ctx, rawConfig = {}) {
                   before,
                   after: applied.card,
                   updateIndex: applied.updateIndex,
+                  providerAttemptId: attemptId,
                 });
                 const injected = injectCard(agent, state, interventionSummary(before, applied.card, {
                   kind: '用户刷新方向',
@@ -1995,6 +2011,7 @@ export function apply(ctx, rawConfig = {}) {
             reason,
             fallbackRequested: fallback,
             providerStatus,
+            providerAttemptId: attemptId,
           });
           if (fallback) {
             let text;

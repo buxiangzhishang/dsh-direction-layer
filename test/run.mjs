@@ -30,6 +30,7 @@ import {
   shouldRecordForgetDecision,
 } from '../lib/context.js';
 import { classifyStandardPressure, completeRoute, computeTargetLimit, isModelSwitch } from '../lib/compaction-policy.js';
+import { planToolOutputPrune } from '../lib/prune.js';
 
 let passed = 0;
 function ok(name, condition, extra = '') {
@@ -2218,6 +2219,90 @@ async function testV06DirectionAwareForgetAndBrief() {
   }
 }
 
+async function testStage3Fixes() {
+  // P1-7: resolve real tool names via tool/call.callId -> name index.
+  const events = [];
+  const nodes = [];
+  const session = {
+    get seq() { return events.length; },
+    surface: { nodes, replaceGeneration: 0 },
+    eventAt(i) { return events[i]; },
+    append(type, data) {
+      const ev = { seq: events.length, type, data };
+      events.push(ev);
+      if (type === 'tool/result') nodes.push(ev.seq);
+      return ev;
+    },
+  };
+  const addPair = (callId, name, text, resultCallId = callId) => {
+    session.append('tool/call', { callId, name, arguments: {} });
+    session.append('tool/result', { message: { toolCallId: resultCallId, source: { kind: 'tool', callId: resultCallId }, content: [{ type: 'text', text }] } });
+  };
+  addPair('call_ex', 'direction_memory', 'X'.repeat(50));
+  addPair('call_ok', 'read', 'Y'.repeat(600));
+  addPair('call_unmapped', 'bash', 'Z'.repeat(50), 'call_missing');
+  const plan = planToolOutputPrune(session, {
+    excludeTools: ['direction_memory'], keepLastN: 0, maxCharsPerResult: 100, triggerChars: 0,
+    headChars: 20, tailChars: 10,
+  });
+  ok('P1-7: excludeTools matches real tool names resolved from tool/call, skips unresolved conservatively',
+    plan.allow === true && plan.protectedCounts.excluded_tool === 1
+    && plan.protectedCounts.unresolved_tool_name === 1
+    && plan.plan.pruned.length === 1
+    && plan.plan.pruned[0].name === 'read'
+    && plan.plan.pruned[0].replacement.startsWith('[pruned tool output read: ')
+    && !plan.plan.pruned[0].replacement.includes('call_ok'));
+
+  // P1/P2-8: a stale auto-refresh failure must not swallow a newer success.
+  const dir = tempDir('refresh-generation');
+  let calls = 0;
+  const server = createServer((req, res) => {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      calls += 1;
+      const n = calls;
+      const reply = (status, label) => {
+        const proposal = {
+          leading_item: `外部方向：${label}`, next_verification_action: '运行对应检查',
+          reason_code: 'model_request', reason: '自动刷新', candidates: [], evidence_refs: [],
+          open_questions: [], additional_constraints: [], risk_tier: 'normal',
+        };
+        res.writeHead(status, { 'content-type': 'application/json' });
+        res.end(JSON.stringify(status === 200
+          ? { choices: [{ message: { content: JSON.stringify(proposal) } }] }
+          : { error: { message: 'stale attempt failed' } }));
+      };
+      if (n === 2) reply(500, '');
+      else setTimeout(() => reply(200, n === 3 ? '新成功' : '初始任务'), 60);
+    });
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = server.address().port;
+  try {
+    const a = makeAgent('s-gen', 'direction');
+    currentAgent = a.agent;
+    const h = makeHarness({
+      dataDir: dir, cooldownMs: 0, maxDirectionUpdates: 10,
+      providerBaseUrl: `http://127.0.0.1:${port}/v1`, providerModel: 'mock',
+      keyMode: 'environment', apiKey: 'test-key', providerTimeoutMs: 5000,
+      autoRefreshOnUserInput: true,
+    }, [a.agent]);
+    await runPreStep(h, a.agent, [userMessage('u1', '初始任务')]);
+    await Promise.all([
+      runPreStep(h, a.agent, [userMessage('u2', '旧失败')]),
+      runPreStep(h, a.agent, [userMessage('u3', '新成功')]),
+    ]);
+    const show = await h.command('show');
+    ok('P1/P2-8: newer auto-refresh success survives an older attempt failure',
+      calls === 3 && show.text.includes('外部方向：新成功') && show.text.includes('提供方：ok'));
+  } finally {
+    currentAgent = undefined;
+    server.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 async function testBoundaryFixes() {
   // P1-4: external unverified candidate must never escape into canonical brief.
   const cfg = resolveConfig({ dataDir: tempDir('boundary'), cooldownMs: 0, maxDirectionUpdates: 5 });
@@ -2409,6 +2494,7 @@ async function main() {
   await testV05MemoryAndContext();
   await testEvidenceCorrectness();
   await testBoundaryFixes();
+  await testStage3Fixes();
   await testV06DirectionAwareForgetAndBrief();
   console.log(`\n${passed} checks passed.`);
 }
