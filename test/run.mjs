@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { apply } from '../index.js';
 import {
-  parseCommand, USAGE, renderShow, applyProposal, newState, createStarterCard, resolveConfig,
+  DEFAULT_CONFIG, parseCommand, USAGE, renderShow, applyProposal, newState, createStarterCard, resolveConfig,
   normalizeProposal, autoRefreshCountOf, renderInjectedCard, renderCardBlock, renderBriefBlock,
   renderDirectionBriefMessage, briefFingerprint, hasBriefContent, buildPolicySection,
 } from '../lib/core.js';
@@ -2199,8 +2199,36 @@ async function testV06DirectionAwareForgetAndBrief() {
   }
 }
 
+async function testConfigContract() {
+  const readme = readFileSync(join(process.cwd(), 'README.md'), 'utf8');
+  const configHead = readme.indexOf('### 配置（');
+  const configTable = readme.slice(configHead, readme.indexOf('\n---', configHead));
+  const docKeys = new Set(Array.from(configTable.matchAll(/^\| `([a-zA-Z0-9]+)` \|/gm), (m) => m[1]));
+  const defaultKeys = new Set(Object.keys(DEFAULT_CONFIG));
+  const patch = readFileSync(join(process.cwd(), 'cordis.patch.yml'), 'utf8');
+  const presetBlock = patch.slice(patch.indexOf('id: dsh-direction-layer'), patch.indexOf('id: preset-direction'));
+  const patchKeys = new Set(Array.from(presetBlock.matchAll(/^        ([a-zA-Z0-9]+):/gm), (m) => m[1]));
+  const diff = (a, b) => [...a].filter((k) => !b.has(k));
+  const drift = {
+    docMissing: diff(defaultKeys, docKeys), docExtra: diff(docKeys, defaultKeys),
+    patchMissing: diff(defaultKeys, patchKeys), patchExtra: diff(patchKeys, defaultKeys),
+  };
+  ok('config contract: README table, DEFAULT_CONFIG and cordis.patch.yml key sets match',
+    docKeys.size === defaultKeys.size && patchKeys.size === defaultKeys.size
+    && Object.values(drift).every((d) => d.length === 0), JSON.stringify(drift));
+  const wipKeys = [
+    'contextForgetAmortizationEnabled', 'contextForgetAmortizationFactor', 'contextCacheFeedbackEnabled',
+    'contextClearanceEnabled', 'contextClearanceMaxPerTurn', 'contextClearanceCooldownMs', 'contextClearanceSettleSteps',
+  ];
+  const wipConfig = Object.fromEntries(wipKeys.map((k) => [k, k.endsWith('Enabled')]));
+  ok('config contract: Phase-2 WIP keys are absent from main DEFAULT_CONFIG and ignored by resolveConfig',
+    wipKeys.every((k) => !Object.hasOwn(DEFAULT_CONFIG, k))
+    && Object.keys(resolveConfig(wipConfig)).length === defaultKeys.size);
+}
+
 async function main() {
   await testCoreAndParser();
+  await testConfigContract();
   await testLifecycleAndTools();
   await testCooldownPersistenceCompactionAndOn();
   await testActionGate();
