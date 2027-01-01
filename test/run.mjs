@@ -2469,6 +2469,47 @@ async function testConfigContract() {
     && Object.keys(resolveConfig(wipConfig)).length === defaultKeys.size);
 }
 
+function testMidPriorityMemoryLifecycle() {
+  const at = 50000;
+  const st = newState({ sessionId: 's-m1', mode: 'code_change', goal: 'g', at, config: { briefBudgetChars: 240 } });
+  ok('M1: briefBudgetChars from config is active in state.memory', st.memory.briefBudgetChars === 240);
+  const ev1 = recordHostEvidence(st, { tool: 'pwsh', callId: 'm1-ev1', command: 'node --test', ok: true, exit_code: 0, outputText: 'pass v1', at: at + 1 });
+  const art = promoteCandidate(st, { kind: 'artifact', path: 'src/m1.js', hash: 'h1', evidence_refs: [`evidence:${ev1.id}`] }, { actor: 'model', source: 'model', at: at + 2 });
+  ok('M1: initial artifact promoted', art.ok === true);
+  markArtifactsStale(st, ['src/m1.js'], at + 10);
+  ok('M1: edit marks artifact stale', currentArtifacts(st.memory)[0].status === 'stale');
+  const revive = promoteCandidate(st, { kind: 'artifact', path: 'src/m1.js', hash: 'h2', evidence_refs: [`evidence:${ev1.id}`] }, { actor: 'model', source: 'model', at: at + 11 });
+  ok('M1: stale re-promote with old evidence is rejected as stale_evidence',
+    revive.ok === false && revive.reason === 'stale_evidence' && revive.queued === true);
+  const ev2 = recordHostEvidence(st, { tool: 'pwsh', callId: 'm1-ev2', command: 'node --test', ok: true, exit_code: 0, outputText: 'pass v2', at: at + 20 });
+  const revived = promoteCandidate(st, { kind: 'artifact', path: 'src/m1.js', hash: 'h2', evidence_refs: [`evidence:${ev2.id}`] }, { actor: 'model', source: 'model', at: at + 21 });
+  ok('M1: stale re-promote with fresh evidence succeeds and resolves pending queue',
+    revived.ok === true && (revived.resolvedQueueIds || []).includes(revive.queueId)
+    && isDoneReady(st).ready === true);
+
+  const noEv = promoteCandidate(st, { kind: 'fact', claim: '缺少证据', key: 'm1-fact' }, { actor: 'model', source: 'model', at: at + 30 });
+  ok('M1: missing evidence is queued and blocks done_ready',
+    noEv.ok === false && isDoneReady(st).blockers.includes('pending_promotions'));
+  const ev3 = recordHostEvidence(st, { tool: 'pwsh', callId: 'm1-ev3', command: 'node --test', ok: true, exit_code: 0, outputText: 'pass v3', at: at + 40 });
+  const fixed = promoteCandidate(st, { kind: 'fact', claim: '缺少证据', key: 'm1-fact', evidence_refs: [`evidence:${ev3.id}`] }, { actor: 'model', source: 'model', at: at + 41 });
+  ok('M1: successful retry resolves matching pending queue item',
+    fixed.ok === true && (fixed.resolvedQueueIds || []).includes(noEv.queueId) && isDoneReady(st).ready === true);
+
+  const briefState = newState({ sessionId: 's-m1b', mode: 'code_change', goal: 'g', at, config: { briefBudgetChars: 240 } });
+  for (let i = 0; i < 5; i += 1) {
+    briefState.memory.constraints.push({ id: `hc-${i}`, text: `HARD_${i}_${'X'.repeat(180)}`, source: 'user', strength: 'hard', status: 'active' });
+  }
+  const brief = renderCanonicalBrief(briefState);
+  ok('M1: oversized hard constraints are prefix-truncated, not dropped as a whole block',
+    brief.length <= 240 && (brief.match(/HARD_\d_/gu) || []).length >= 2 && brief.includes('截断'));
+
+  const decState = newState({ sessionId: 's-m1d', mode: 'code_change', goal: 'g', at, config: { briefBudgetChars: 1400 } });
+  for (let i = 1; i <= 8; i += 1) decState.memory.decisions.push({ id: `d${i}`, decision: `D${i}`, status: 'active', created_at: at + i });
+  const decBrief = renderCanonicalBrief(decState);
+  ok('M1: canonical brief keeps the newest 6 decisions',
+    decBrief.includes('- D3') && decBrief.includes('- D8') && !decBrief.includes('- D1') && !decBrief.includes('- D2'));
+}
+
 async function main() {
   await testCoreAndParser();
   await testConfigContract();
@@ -2493,6 +2534,7 @@ async function main() {
   await testCompletionGuardAndTrustBoundary();
   await testV05MemoryAndContext();
   await testEvidenceCorrectness();
+  await testMidPriorityMemoryLifecycle();
   await testBoundaryFixes();
   await testStage3Fixes();
   await testV06DirectionAwareForgetAndBrief();

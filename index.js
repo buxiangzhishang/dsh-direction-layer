@@ -1317,7 +1317,7 @@ export function apply(ctx, rawConfig = {}) {
   async function activate(agent, { mode, goal, steerGoal, signal, deliverCard = true, auto = false }) {
     const at = Date.now();
     const safeMode = normalizeMode(mode) || detectMode(goal);
-    const state = newState({ sessionId: agent.id, mode: safeMode, goal, at });
+    const state = newState({ sessionId: agent.id, mode: safeMode, goal, at, config });
     state.auto = auto === true;
     state.autoDisabled = false;
     state.providerStatus = 'not_configured';
@@ -2313,6 +2313,20 @@ export function apply(ctx, rawConfig = {}) {
         kind: action === 'hypothesis' ? 'hypothesis' : (args.kind || 'fact'),
       };
       if (action === 'hypothesis' && !candidate.hypothesis) candidate.hypothesis = args.claim || args.text || '';
+      // Never trust a model-supplied artifact hash: compute the current file
+      // hash in the Host, exactly as the verify action does.
+      if (candidate.kind === 'artifact' && typeof candidate.path === 'string' && candidate.path.trim()) {
+        let currentHash;
+        try {
+          const cwd = agent.session?.header?.cwd || process.cwd();
+          const full = resolve(cwd, candidate.path);
+          if (!existsSync(full)) throw new Error('artifact missing');
+          currentHash = createHash('sha256').update(readFileSync(full)).digest('hex');
+        } catch (error) {
+          throw new DirectionError(`artifact 当前内容不可读取，无法提升：${messageOf(error)}`);
+        }
+        candidate.hash = currentHash;
+      }
       const result = promoteCandidate(state, candidate, {
         actor: 'model', source: 'model', at: Date.now(), config,
       });
